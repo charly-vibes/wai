@@ -840,7 +840,7 @@ fn print_procedural_gate(pg: &ProceduralGate, live: bool, step_artifacts: &[Arti
     } else {
         pg.review_types.join("/")
     };
-    if live {
+    if live && pg.require_review {
         let reviews: Vec<_> = step_artifacts
             .iter()
             .filter(|a| a.artifact_type == "review")
@@ -866,7 +866,7 @@ fn print_procedural_gate(pg: &ProceduralGate, live: bool, step_artifacts: &[Arti
             type_desc,
             missing.len()
         );
-    } else {
+    } else if pg.require_review {
         println!(
             "    {} Procedural: require review for {} types",
             "•".dimmed(),

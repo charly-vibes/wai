@@ -90,9 +90,25 @@ Rules:
 - Run the narrow test command.
 - Then run the relevant package/module test suite.
 
+The test pass must be a distinct lane (editor≠tester, wai-2how): spawn the
+tester with ONLY the written diff and the test command — never your editor
+context or reasoning:
+
+`wai pipeline spawn "subagent:<topic-slug>:test" "<diff path + test command>" --lane test --budget 15`
+
+Probe it with `wai pipeline spawn-status`; the gate requires the run-tied
+`--lane test` checkpoint on advancement.
+
 Record decision: `wai add design "GREEN: ..."`
 Advance: `wai pipeline next`
 """
+
+[steps.gate.structural]
+min_artifacts = 1
+types = ["design"]
+
+[steps.gate.procedural]
+require_distinct_tester = true
 
 [[steps.gate.oracles]]
 name = "tests-pass"
@@ -115,11 +131,27 @@ Forbidden:
 - unrelated cleanup
 - large architectural rewrites
 
-Run tests after refactoring.
+- Run tests after refactoring.
+
+The test pass must be a distinct lane again (editor≠tester, wai-2how): spawn
+the tester with ONLY the refactor diff and the test command — never your
+editor context:
+
+`wai pipeline spawn "subagent:<topic-slug>:test-refactor" "<diff path + test command>" --lane test --budget 15`
+
+Probe it with `wai pipeline spawn-status`; the gate requires the run-tied
+`--lane test` checkpoint on advancement.
 
 Record refactor note: `wai add design "REFACTOR: ..."`
 Advance: `wai pipeline next`
 """
+
+[steps.gate.structural]
+min_artifacts = 1
+types = ["design"]
+
+[steps.gate.procedural]
+require_distinct_tester = true
 
 [[steps.gate.oracles]]
 name = "tests-pass"
@@ -220,10 +252,15 @@ Do:
 
 Do not push unless project policy or user instruction explicitly says to push.
 
+Record ship: `wai add research "SHIP: <commit/ticket state>"`
+
 This step requires human approval: review the ship evidence, then run `wai pipeline approve` when ready.
 
 Pipeline complete.
 """
+
+[steps.gate.structural]
+min_artifacts = 1
 
 [[steps.gate.oracles]]
 name = "tests-pass"
