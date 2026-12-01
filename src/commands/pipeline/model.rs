@@ -46,7 +46,7 @@ pub struct StructuralGate {
 }
 
 /// Procedural gate: verify review coverage for step artifacts.
-#[derive(Debug, Clone, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct ProceduralGate {
     /// Require a review artifact for each reviewable artifact.
     #[serde(default)]
@@ -58,6 +58,19 @@ pub struct ProceduralGate {
     pub max_critical: Option<u32>,
     /// Maximum allowed high-severity findings (default: no limit).
     pub max_high: Option<u32>,
+    /// Require the test pass to be a distinct spawned lane (editor≠tester,
+    /// wai-2how): a run-tied spawn checkpoint stamped `--lane test` must
+    /// exist for this step, its session must differ from every `--lane edit`
+    /// session of the run, and its brief must not embed editor context.
+    #[serde(default)]
+    pub require_distinct_tester: Option<bool>,
+}
+
+impl ProceduralGate {
+    /// Whether this gate demands the distinct-tester lane proof (wai-2how).
+    pub fn requires_distinct_tester(&self) -> bool {
+        self.require_distinct_tester == Some(true)
+    }
 }
 
 /// Coverage gate: require an input coverage manifest before advancing.

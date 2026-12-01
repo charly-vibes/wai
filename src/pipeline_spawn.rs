@@ -36,6 +36,19 @@ pub struct SpawnCheckpoint {
     pub budget_minutes: u64,
     /// Spawn start time, RFC3339 (Utc).
     pub started_at: String,
+    /// Lane label (e.g. "edit", "test", "review") recorded via `--lane`
+    /// (wai-2how). `None` for legacy checkpoints spawned before lane
+    /// stamping — such checkpoints cannot prove lane separation, so gates
+    /// like `require_distinct_tester` reject them.
+    #[serde(default)]
+    pub lane: Option<String>,
+    /// Active pipeline run id at spawn time (auto-stamped; wai-2how).
+    #[serde(default)]
+    pub run_id: Option<String>,
+    /// Id of the pipeline step that was current at spawn time
+    /// (auto-stamped; wai-2how).
+    #[serde(default)]
+    pub step_id: Option<String>,
 }
 
 impl SpawnCheckpoint {

@@ -325,6 +325,88 @@ fn builtin_template_tdd_ro5_has_autonomous_gates() {
 }
 
 #[test]
+fn builtin_template_tdd_ro5_requires_distinct_tester() {
+    let content = get_builtin_template("tdd-ro5").unwrap();
+    let f = write_toml(content);
+    let def = load_pipeline_toml(f.path()).expect("should parse tdd-ro5 template");
+    // green (idx 3) and refactor (idx 4) steps must gate on the distinct
+    // tester lane: the test pass runs in a spawned tester session.
+    for idx in [3, 4] {
+        let gate = def.steps[idx].gate.as_ref().unwrap();
+        let pg = gate
+            .procedural
+            .as_ref()
+            .unwrap_or_else(|| panic!("step {} should have a procedural gate", def.steps[idx].id));
+        assert_eq!(
+            pg.require_distinct_tester,
+            Some(true),
+            "step {} must require the distinct tester lane",
+            def.steps[idx].id
+        );
+    }
+    // Other steps must not require it (only the test-bearing steps do).
+    for idx in [0, 1, 2, 5, 6, 7, 8] {
+        if let Some(gate) = &def.steps[idx].gate
+            && let Some(pg) = &gate.procedural
+        {
+            assert_ne!(
+                pg.require_distinct_tester,
+                Some(true),
+                "step {} should not require distinct tester",
+                def.steps[idx].id
+            );
+        }
+    }
+}
+
+#[test]
+fn procedural_gate_toml_parses_distinct_tester() {
+    let toml = r#"
+[pipeline]
+name = "with-tester"
+
+[[steps]]
+id = "green"
+prompt = "Implement."
+
+[steps.gate.procedural]
+require_distinct_tester = true
+"#;
+    let f = write_toml(toml);
+    let def = load_pipeline_toml(f.path()).expect("should parse");
+    let pg = def.steps[0]
+        .gate
+        .as_ref()
+        .unwrap()
+        .procedural
+        .as_ref()
+        .unwrap();
+    assert_eq!(pg.require_distinct_tester, Some(true));
+    // Omitted knob deserializes to None (backward compatible).
+    let toml2 = r#"
+[pipeline]
+name = "without-tester"
+
+[[steps]]
+id = "green"
+prompt = "Implement."
+
+[steps.gate.procedural]
+require_review = true
+"#;
+    let f2 = write_toml(toml2);
+    let def2 = load_pipeline_toml(f2.path()).expect("should parse");
+    let pg2 = def2.steps[0]
+        .gate
+        .as_ref()
+        .unwrap()
+        .procedural
+        .as_ref()
+        .unwrap();
+    assert_eq!(pg2.require_distinct_tester, None);
+}
+
+#[test]
 fn builtin_template_unknown_returns_none() {
     assert!(get_builtin_template("nonexistent").is_none());
 }

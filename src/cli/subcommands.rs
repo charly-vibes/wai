@@ -499,6 +499,13 @@ pub enum PipelineCommands {
         /// Wall-clock budget in minutes (enforced by the `timeout` wrapper)
         #[arg(long, value_name = "MINUTES", default_value_t = 30)]
         budget: u64,
+
+        /// Lane label recorded in the spawn checkpoint (e.g. edit, test,
+        /// review). Gates like `require_distinct_tester` (wai-2how) verify
+        /// lane separation from this stamp; a checkpoint without a lane
+        /// cannot prove editor≠tester and is rejected by such gates.
+        #[arg(long, value_name = "LANE")]
+        lane: Option<String>,
     },
 
     /// Classify checkpointed spawns: running / exited / budget-exhausted

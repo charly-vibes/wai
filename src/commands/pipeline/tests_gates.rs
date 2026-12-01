@@ -10,6 +10,7 @@ use crate::commands::pipeline::model::{
     ProceduralGate, StructuralGate, ValidationLevel,
 };
 use crate::commands::pipeline::{PipelineStep, StepGate};
+use crate::pipeline_spawn::SpawnCheckpoint;
 use std::collections::HashMap;
 use std::io::Write;
 use tempfile::NamedTempFile;
@@ -481,6 +482,7 @@ fn format_gate_summary_all_tiers() {
             review_types: vec![],
             max_critical: None,
             max_high: None,
+            require_distinct_tester: None,
         }),
         coverage: Some(CoverageGate {
             require_input_manifest: true,
@@ -500,5 +502,288 @@ fn format_gate_summary_all_tiers() {
     assert_eq!(
         format_gate_summary(&Some(gate)),
         "[structural + procedural + coverage + oracle + approval]"
+    );
+}
+
+// ── distinct-tester gate (wai-2how) ─────────────────────────────────
+
+/// Helper: build a run for distinct-tester tests.
+fn tester_run() -> PipelineRun {
+    PipelineRun {
+        run_id: "test-run".to_string(),
+        pipeline: "tdd-ro5".to_string(),
+        topic: "topic".to_string(),
+        created_at: "2026-12-01T00:00:00Z".to_string(),
+        current_step: 0,
+        approvals: HashMap::new(),
+        epic: None,
+        child_issues: Vec::new(),
+        child_runs: Vec::new(),
+        handoff_artifact: None,
+        bypasses: Vec::new(),
+    }
+}
+
+/// Helper: build a step gated on the distinct-tester knob.
+fn tester_step() -> PipelineStep {
+    let gate = StepGate {
+        procedural: Some(ProceduralGate {
+            require_review: false,
+            review_types: Vec::new(),
+            max_critical: None,
+            max_high: None,
+            require_distinct_tester: Some(true),
+        }),
+        ..Default::default()
+    };
+    PipelineStep {
+        id: "green".to_string(),
+        prompt: "test".to_string(),
+        gate: Some(gate.clone()),
+        lock: false,
+    }
+}
+
+/// Helper: write a checkpoint into the canonical spawns dir for `root`.
+fn write_checkpoint(root: &std::path::Path, name: &str, cp: &SpawnCheckpoint) {
+    let dir = root.join(".wai/pipeline-runs/spawns");
+    std::fs::create_dir_all(&dir).unwrap();
+    cp.save(&dir.join(format!("{name}.json"))).unwrap();
+}
+
+/// Helper: a checkpoint with the given identity (lane/run/step unset).
+fn checkpoint(session: &str, prompt: &str, lane: Option<&str>) -> SpawnCheckpoint {
+    SpawnCheckpoint {
+        session: session.to_string(),
+        pid: 12345,
+        log_path: "/tmp/log".to_string(),
+        prompt: prompt.to_string(),
+        budget_minutes: 5,
+        started_at: "2026-12-01T00:00:00Z".to_string(),
+        lane: lane.map(|s| s.to_string()),
+        run_id: None,
+        step_id: None,
+    }
+}
+
+/// Helper: tie a checkpoint to a run and step (chainable).
+fn tied(mut cp: SpawnCheckpoint, run_id: &str, step_id: &str) -> SpawnCheckpoint {
+    cp.run_id = Some(run_id.to_string());
+    cp.step_id = Some(step_id.to_string());
+    cp
+}
+
+fn tester_def(step: &PipelineStep) -> PipelineDefinition {
+    PipelineDefinition {
+        name: "tdd-ro5".to_string(),
+        description: None,
+        steps: vec![step.clone()],
+        metadata: None,
+    }
+}
+
+#[test]
+fn distinct_tester_gate_fails_without_test_checkpoint() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    write_checkpoint(
+        dir.path(),
+        "edit-lane",
+        &tied(
+            checkpoint("subagent:wai-2how:edit", "editor brief", Some("edit")),
+            "test-run",
+            "green",
+        ),
+    );
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(
+        !failures.is_empty()
+            && failures
+                .iter()
+                .any(|f| f.contains("no distinct tester") && f.contains("lane")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn distinct_tester_gate_passes_with_distinct_tester() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    write_checkpoint(
+        dir.path(),
+        "edit-lane",
+        &tied(
+            checkpoint(
+                "subagent:wai-2how:edit",
+                "editor brief with reasoning",
+                Some("edit"),
+            ),
+            "test-run",
+            "green",
+        ),
+    );
+    write_checkpoint(
+        dir.path(),
+        "test-lane",
+        &tied(
+            checkpoint(
+                "subagent:wai-2how:test",
+                "run cargo test on the diff at diff.patch",
+                Some("test"),
+            ),
+            "test-run",
+            "green",
+        ),
+    );
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(failures.is_empty(), "got: {failures:?}");
+}
+
+#[test]
+fn distinct_tester_gate_fails_on_shared_session() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    // Editor and tester lanes must never share a session name.
+    write_checkpoint(
+        dir.path(),
+        "edit-lane",
+        &tied(
+            checkpoint("subagent:wai-2how:shared", "editor brief", Some("edit")),
+            "test-run",
+            "green",
+        ),
+    );
+    write_checkpoint(
+        dir.path(),
+        "test-lane",
+        &tied(
+            checkpoint("subagent:wai-2how:shared", "tester brief", Some("test")),
+            "test-run",
+            "green",
+        ),
+    );
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(
+        !failures.is_empty()
+            && failures
+                .iter()
+                .any(|f| f.contains("same session") || f.contains("editor lane")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn distinct_tester_gate_fails_on_contaminated_brief() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    let editor_prompt = "editor brief: implement the gate, here is my reasoning ...";
+    write_checkpoint(
+        dir.path(),
+        "edit-lane",
+        &tied(
+            checkpoint("subagent:wai-2how:edit", editor_prompt, Some("edit")),
+            "test-run",
+            "green",
+        ),
+    );
+    // Tester brief must not embed the editor's brief verbatim.
+    write_checkpoint(
+        dir.path(),
+        "test-lane",
+        &tied(
+            checkpoint(
+                "subagent:wai-2how:test",
+                &format!("test the diff; context: {editor_prompt}"),
+                Some("test"),
+            ),
+            "test-run",
+            "green",
+        ),
+    );
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(
+        !failures.is_empty()
+            && failures
+                .iter()
+                .any(|f| f.contains("editor context") || f.contains("brief")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn distinct_tester_gate_fails_on_legacy_checkpoint_without_lane() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    // A lane-less checkpoint tied to THIS run cannot prove who produced
+    // the pass (spawns from other runs are out of scope).
+    write_checkpoint(
+        dir.path(),
+        "old-spawn",
+        &tied(
+            checkpoint("subagent:old", "some prompt", None),
+            "test-run",
+            "green",
+        ),
+    );
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(
+        !failures.is_empty() && failures.iter().any(|f| f.contains("--lane")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn distinct_tester_gate_ignores_checkpoints_from_other_runs_or_steps() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    // A test-lane checkpoint tied to a different run/step does not satisfy
+    // this step's gate.
+    write_checkpoint(
+        dir.path(),
+        "other-run",
+        &tied(
+            checkpoint("subagent:other:test", "tester brief", Some("test")),
+            "other-run",
+            "green",
+        ),
+    );
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(
+        !failures.is_empty() && failures.iter().any(|f| f.contains("no distinct tester")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn format_gate_summary_renders_distinct_tester() {
+    let gate = StepGate {
+        procedural: Some(ProceduralGate {
+            require_distinct_tester: Some(true),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    let summary = format_gate_summary(&Some(gate));
+    assert!(
+        summary.contains("distinct-tester") || summary.contains("require_distinct_tester"),
+        "got: {summary}"
     );
 }

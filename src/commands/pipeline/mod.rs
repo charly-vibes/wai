@@ -7,6 +7,7 @@ use crate::context::current_context;
 
 mod definition;
 mod gates;
+mod gates_distinct_tester;
 mod model;
 pub(crate) mod orchestration;
 mod queries;
@@ -54,7 +55,8 @@ pub fn run(cmd: PipelineCommands) -> Result<()> {
             name,
             prompt,
             budget,
-        } => orchestration::cmd_spawn(&name, &prompt, budget),
+            lane,
+        } => orchestration::cmd_spawn(&name, &prompt, budget, lane.as_deref()),
         PipelineCommands::SpawnStatus { name } => orchestration::cmd_spawn_status(name.as_deref()),
         PipelineCommands::SpawnResume { name, followup } => {
             orchestration::cmd_spawn_resume(&name, followup.as_deref())

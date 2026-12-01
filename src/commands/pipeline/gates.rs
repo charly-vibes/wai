@@ -1,3 +1,4 @@
+use super::gates_distinct_tester::distinct_tester_failures as distinct_tester_tier_failures;
 use crate::commands::pipeline::{ApprovalGate, ProceduralGate, StructuralGate};
 use miette::Result;
 use owo_colors::OwoColorize;
@@ -279,20 +280,23 @@ pub(super) fn evaluate_gates(
     let step_artifacts = find_step_artifacts(project_root, &run.run_id, &step.id);
 
     // Tier 1: Structural
-    if let Some(ref sg) = gate.structural {
-        let failures = structural_failures(sg, step, &step_artifacts);
-        if !failures.is_empty() {
-            return Ok(failures);
-        }
+    if let Some(ref sg) = gate.structural
+        && let Some(f) = non_empty(structural_failures(sg, step, &step_artifacts))
+    {
+        return Ok(f);
     }
 
     // Tier 2: Procedural
-    if let Some(ref pg) = gate.procedural
-        && pg.require_review
-    {
-        let failures = procedural_review_failures(pg, &step_artifacts);
-        if !failures.is_empty() {
-            return Ok(failures);
+    if let Some(ref pg) = gate.procedural {
+        if pg.require_review
+            && let Some(f) = non_empty(procedural_review_failures(pg, &step_artifacts))
+        {
+            return Ok(f);
+        }
+        if pg.requires_distinct_tester()
+            && let Some(f) = non_empty(distinct_tester_tier_failures(step, run, project_root))
+        {
+            return Ok(f);
         }
     }
 
@@ -312,11 +316,9 @@ pub(super) fn evaluate_gates(
     // unsatisfied wedges callers that wrap `wai pipeline next` in a timeout.
     if let Some(ag) = &gate.approval
         && ag.required
+        && let Some(f) = non_empty(approval_failures(ag, run, step, &step_artifacts))
     {
-        let failures = approval_failures(ag, run, step, &step_artifacts);
-        if !failures.is_empty() {
-            return Ok(failures);
-        }
+        return Ok(f);
     }
 
     // Tier 5: Oracles
@@ -327,6 +329,11 @@ pub(super) fn evaluate_gates(
     }
 
     Ok(failures)
+}
+
+/// First failure list worth returning: `None` when the tier passed (empty).
+fn non_empty(failures: Vec<String>) -> Option<Vec<String>> {
+    (!failures.is_empty()).then_some(failures)
 }
 
 /// Tier 1 — structural: minimum artifact count per type.
@@ -716,6 +723,12 @@ pub(super) fn format_gate_summary(gate: &Option<StepGate>) -> String {
     }
     if g.procedural.is_some() {
         parts.push("procedural");
+        if g.procedural
+            .as_ref()
+            .is_some_and(|p| p.requires_distinct_tester())
+        {
+            parts.push("distinct-tester");
+        }
     }
     if g.coverage.is_some() {
         parts.push("coverage");
@@ -764,8 +777,8 @@ pub(super) fn print_gate_status(
     if let Some(ref sg) = gate.structural {
         print_structural_gate(sg, live, &step_artifacts);
     }
-    if let Some(ref pg) = gate.procedural
-        && pg.require_review
+    if let Some(pg) = &gate.procedural
+        && (pg.require_review || pg.requires_distinct_tester())
     {
         print_procedural_gate(pg, live, &step_artifacts);
     }
@@ -865,6 +878,12 @@ fn print_procedural_gate(pg: &ProceduralGate, live: bool, step_artifacts: &[Arti
     }
     if let Some(mh) = pg.max_high {
         println!("      {} max_high: {}", "•".dimmed(), mh);
+    }
+    if pg.requires_distinct_tester() {
+        println!(
+            "      {} require_distinct_tester: true (editor≠tester, wai-2how)",
+            "•".dimmed()
+        );
     }
 }
 

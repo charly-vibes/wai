@@ -1,12 +1,43 @@
 use miette::Result;
 
+/// Best-effort run tie for a spawn launched mid-run (wai-2how): resolves the
+/// active run (env/pointer) and stamps its run id plus the current step id.
+/// Any failure along the way degrades to `(None, None)` — the spawn itself
+/// must never fail because of run bookkeeping.
+fn active_run_tie(project_root: &std::path::Path) -> (Option<String>, Option<String>) {
+    let Ok(run_id) = super::current::resolve_active_run_id(project_root) else {
+        return (None, None);
+    };
+    let run_path = crate::config::wai_dir(project_root)
+        .join("pipeline-runs")
+        .join(format!("{run_id}.yml"));
+    let Ok(text) = std::fs::read_to_string(&run_path) else {
+        return (None, None);
+    };
+    let Ok(run) = serde_yml::from_str::<crate::commands::pipeline::PipelineRun>(&text) else {
+        return (None, None);
+    };
+    let def_path =
+        crate::config::pipelines_dir(project_root).join(format!("{}.toml", run.pipeline));
+    let step_id = crate::commands::pipeline::definition::load_pipeline_toml(&def_path)
+        .ok()
+        .and_then(|d| d.steps.get(run.current_step).map(|s| s.id.clone()));
+    (Some(run_id), step_id)
+}
+
 // ─── spawn wrapper (ticket wai-tdnv) ─────────────────────────────────────────
 
 /// Canonical directory for spawn checkpoints and logs, relative to the
 /// workspace root. Created on demand by every spawn verb.
 fn spawns_dir() -> Result<std::path::PathBuf> {
     let project_root = crate::commands::require_project()?;
-    let dir = crate::config::wai_dir(&project_root)
+    spawns_dir_at(&project_root)
+}
+
+/// Same as [`spawns_dir`], for a caller that already resolved the project
+/// root (avoids a second `require_project` lookup in `cmd_spawn`).
+fn spawns_dir_at(project_root: &std::path::Path) -> Result<std::path::PathBuf> {
+    let dir = crate::config::wai_dir(project_root)
         .join("pipeline-runs")
         .join("spawns");
     std::fs::create_dir_all(&dir)
@@ -117,7 +148,7 @@ fn log_tail(log_path: &std::path::Path) -> String {
 /// spawn: detached `pi -p -n <name> <prompt>` under a wall-clock budget,
 /// streaming to the canonical log path, with a checkpoint written before
 /// returning (the checkpoint is the resume/discoverability record).
-pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64) -> Result<()> {
+pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64, lane: Option<&str>) -> Result<()> {
     validate_spawn_name(name)?;
     if budget_minutes == 0 {
         return Err(miette::miette!(
@@ -125,7 +156,15 @@ pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64) -> Result<()> {
              the spawn instantly"
         ));
     }
-    let dir = spawns_dir()?;
+    if let Some(l) = lane
+        && l.trim().is_empty()
+    {
+        return Err(miette::miette!(
+            "--lane must be a non-empty label (e.g. edit, test, review)"
+        ));
+    }
+    let project_root = crate::commands::require_project()?;
+    let dir = spawns_dir_at(&project_root)?;
     let checkpoint_path = dir.join(format!("{name}.json"));
     if checkpoint_path.exists() {
         return Err(miette::miette!(
@@ -143,6 +182,11 @@ pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64) -> Result<()> {
         prompt.to_string(),
     ];
     let pid = launch_detached(&args, budget_minutes, &log_path)?;
+    // Auto-stamp the active run (best effort, wai-2how): a spawn launched
+    // mid-run is tied to that run and its current step so gates can verify
+    // lane separation. No active run or unreadable definition → spawn still
+    // works, just untied.
+    let (run_id, step_id) = active_run_tie(&project_root);
     let checkpoint = crate::pipeline_spawn::SpawnCheckpoint {
         session: name.to_string(),
         pid,
@@ -150,6 +194,9 @@ pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64) -> Result<()> {
         prompt: prompt.to_string(),
         budget_minutes,
         started_at: chrono::Utc::now().to_rfc3339(),
+        lane: lane.map(|l| l.to_string()),
+        run_id,
+        step_id,
     };
     checkpoint
         .save(&checkpoint_path)
@@ -263,6 +310,10 @@ pub fn cmd_spawn_resume(name: &str, followup: Option<&str>) -> Result<()> {
         prompt: parent.prompt,
         budget_minutes: parent.budget_minutes,
         started_at: chrono::Utc::now().to_rfc3339(),
+        // Resume continues the parent's lane and run tie (wai-2how).
+        lane: parent.lane,
+        run_id: parent.run_id,
+        step_id: parent.step_id,
     };
     checkpoint
         .save(&resume_checkpoint_path)
