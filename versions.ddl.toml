@@ -7,7 +7,7 @@
 # §4 matrix row (wai): pretender ✅ · wai (self) · bd ✅ · openspec ✅ · ddl ✅
 
 [tools]
-pretender = "0.7.0"        # crates.io — 0.7.0: gate-by-default + advisory lease TTL (pretender-1te)
+pretender = "0.13.0"       # crates.io — completes b93939f (local+CI at 0.13.0); pin file was missed then, caught by ddl's fleet dogfood matrix
 dulce-de-leche = "0.7.0"   # crates.io (bin: ddl)
 openspec = "2.1.0"         # npm: @fission-ai/openspec — artifacts in openspec/config.yaml; agent workflows are project skills in .agents/skills
 bd = "1.3.0"               # beads — pinned GitHub release download (no versioned homebrew-core formula)
