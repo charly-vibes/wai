@@ -37,12 +37,7 @@ pub(super) fn distinct_tester_failures(
     let mut failures = laneless_failures(&tied);
     let testers = testers_for_step(&tied, &step.id);
     if testers.is_empty() {
-        failures.push(format!(
-            "step '{}': no distinct tester spawn for this step — run the test pass \
-             via `wai pipeline spawn <name> \"<diff path + test command>\" --lane test` \
-             before advancing",
-            step.id
-        ));
+        failures.push(no_tester_failure(&step.id, &tied));
         return failures;
     }
     let editors = lanes(&tied, "edit");
@@ -51,6 +46,30 @@ pub(super) fn distinct_tester_failures(
         failures.extend(brief_failures(tester, &editors));
     }
     failures
+}
+
+/// Failure for a step with no tester checkpoint bound to it. When a
+/// lane=test checkpoint IS tied to the run but carries no step stamp (the
+/// run definition was unreadable at spawn time), the message names that gap
+/// instead of sending the operator chasing a tester that actually ran
+/// (wai-ygn2, EDGE-001).
+fn no_tester_failure(step_id: &str, tied: &[(String, SpawnCheckpoint)]) -> String {
+    if tied
+        .iter()
+        .any(|(_, cp)| cp.lane.as_deref() == Some("test") && cp.step_id.is_none())
+    {
+        format!(
+            "step '{step_id}': a --lane test checkpoint exists but carries no step stamp \
+             (the run definition was unreadable at spawn time) — re-spawn the tester \
+             while this step is current"
+        )
+    } else {
+        format!(
+            "step '{step_id}': no distinct tester spawn for this step — run the test pass \
+             via `wai pipeline spawn <name> \"<diff path + test command>\" --lane test` \
+             before advancing"
+        )
+    }
 }
 
 /// Checkpoints tied to `run_id` (spawn name → checkpoint). Corrupt or

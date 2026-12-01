@@ -748,6 +748,26 @@ fn distinct_tester_gate_fails_on_legacy_checkpoint_without_lane() {
 }
 
 #[test]
+fn distinct_tester_gate_hints_at_missing_step_stamp() {
+    let run = tester_run();
+    let step = tester_step();
+    let def = tester_def(&step);
+    let dir = tempfile::tempdir().unwrap();
+    // A lane=test checkpoint tied to the run but stamped WITHOUT a step
+    // (the run definition was unreadable at spawn time) must produce a
+    // failure naming the step-stamp gap, not a bare "no distinct tester".
+    let mut cp = checkpoint("subagent:x:test", "tester brief", Some("test"));
+    cp.run_id = Some("test-run".to_string());
+    write_checkpoint(dir.path(), "test-lane", &cp);
+    let failures =
+        evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
+    assert!(
+        !failures.is_empty() && failures.iter().any(|f| f.contains("step stamp")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
 fn distinct_tester_gate_ignores_checkpoints_from_other_runs_or_steps() {
     let run = tester_run();
     let step = tester_step();

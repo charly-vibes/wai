@@ -2,8 +2,9 @@ use miette::Result;
 
 /// Best-effort run tie for a spawn launched mid-run (wai-2how): resolves the
 /// active run (env/pointer) and stamps its run id plus the current step id.
-/// Any failure along the way degrades to `(None, None)` — the spawn itself
-/// must never fail because of run bookkeeping.
+/// No active run degrades to `(None, None)`; an unreadable definition stamps
+/// the run but leaves the step unstamped (`cmd_spawn` warns). The spawn
+/// itself must never fail because of run bookkeeping.
 fn active_run_tie(project_root: &std::path::Path) -> (Option<String>, Option<String>) {
     let Ok(run_id) = super::current::resolve_active_run_id(project_root) else {
         return (None, None);
@@ -23,6 +24,21 @@ fn active_run_tie(project_root: &std::path::Path) -> (Option<String>, Option<Str
         .ok()
         .and_then(|d| d.steps.get(run.current_step).map(|s| s.id.clone()));
     (Some(run_id), step_id)
+}
+
+/// Active-run tie with an operator-facing warning when the step stamp
+/// cannot be made (wai-ygn2, EDGE-001): gates on the current step will
+/// reject the spawn, so say so at spawn time instead of at gate time.
+fn run_tie_with_warning(project_root: &std::path::Path) -> (Option<String>, Option<String>) {
+    let tie = active_run_tie(project_root);
+    if tie.0.is_some() && tie.1.is_none() {
+        println!(
+            "⚠ run tied but step stamp failed — the pipeline definition was unreadable; \
+             gates requiring lane separation for the current step will not accept \
+             this spawn (re-spawn with the definition in place)"
+        );
+    }
+    tie
 }
 
 // ─── spawn wrapper (ticket wai-tdnv) ─────────────────────────────────────────
@@ -184,9 +200,8 @@ pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64, lane: Option<&st
     let pid = launch_detached(&args, budget_minutes, &log_path)?;
     // Auto-stamp the active run (best effort, wai-2how): a spawn launched
     // mid-run is tied to that run and its current step so gates can verify
-    // lane separation. No active run or unreadable definition → spawn still
-    // works, just untied.
-    let (run_id, step_id) = active_run_tie(&project_root);
+    // lane separation; run_tie_with_warning reports a failed step stamp.
+    let (run_id, step_id) = run_tie_with_warning(&project_root);
     let checkpoint = crate::pipeline_spawn::SpawnCheckpoint {
         session: name.to_string(),
         pid,

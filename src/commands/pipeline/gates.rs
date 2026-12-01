@@ -1,4 +1,4 @@
-use super::gates_distinct_tester::distinct_tester_failures as distinct_tester_tier_failures;
+use super::gates_distinct_tester::distinct_tester_failures;
 use crate::commands::pipeline::{ApprovalGate, ProceduralGate, StructuralGate};
 use miette::Result;
 use owo_colors::OwoColorize;
@@ -294,7 +294,7 @@ pub(super) fn evaluate_gates(
             return Ok(f);
         }
         if pg.requires_distinct_tester()
-            && let Some(f) = non_empty(distinct_tester_tier_failures(step, run, project_root))
+            && let Some(f) = non_empty(distinct_tester_failures(step, run, project_root))
         {
             return Ok(f);
         }
