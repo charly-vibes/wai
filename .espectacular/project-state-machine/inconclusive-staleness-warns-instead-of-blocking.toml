@@ -1,0 +1,6 @@
+id = "inconclusive-staleness-warns-instead-of-blocking"
+description = ""
+archetype = "PF"
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"

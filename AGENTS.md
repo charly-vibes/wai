@@ -171,21 +171,27 @@ context before starting research or creating tickets.
 <!-- WAI:REFLECT:REF:END -->
 
 <!-- BEADS:START -->
-# Agent Instructions
+<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
+## Beads Issue Tracker
 
-This project uses **bd** (beads) for issue tracking. Run `bd onboard` to get started.
+This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
 
-## Quick Reference
+### Quick Reference
 
 ```bash
 bd ready              # Find available work
 bd show <id>          # View issue details
-bd update <id> --status in_progress  # Claim work
+bd update <id> --claim  # Claim work
 bd close <id>         # Complete work
-bd sync               # Sync with git
 ```
 
-## Landing the Plane (Session Completion)
+### Rules
+
+- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
+- Run `bd prime` for detailed command reference and session close protocol
+- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
+
+## Session Completion
 
 **When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
 
@@ -194,24 +200,11 @@ bd sync               # Sync with git
 1. **File issues for remaining work** - Create issues for anything that needs follow-up
 2. **Run quality gates** (if code changed) - Tests, linters, builds
 3. **Update issue status** - Close finished work, update in-progress items
-4. **PUSH TO REMOTE** - This is MANDATORY:
-   ```bash
-   git pull --rebase
-   bd sync
-   git push
-   git status  # MUST show "up to date with origin"
-   ```
+4. **PUSH TO REMOTE** - This is MANDATORY.
 5. **Clean up** - Clear stashes, prune remote branches
 6. **Verify** - All changes committed AND pushed
 7. **Hand off** - Provide context for next session
-
-**CRITICAL RULES:**
-- Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
-- If push fails, resolve and retry until it succeeds
-
-Keep this managed block so `bd onboard` can refresh the instructions.
+<!-- END BEADS INTEGRATION -->
 <!-- BEADS:END -->
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
@@ -309,3 +302,34 @@ Commands:
 - **Full suite**: `just test-full` is the plain cargo test run. The push
   gate remains lefthook pre-push (testaruda select/exec + the other
   gates); selection is for fast feedback, never a gate substitute.
+<!-- SESSION-PROTOCOL:START -->
+
+## Session-close protocol (every harness, every session)
+
+A work session is NOT complete when the edits are done — it is complete
+when the tracker and git reflect it. Close out with this ritual:
+
+1. File issues for remaining work: `bd create <title>` (bd owns issue
+   lifecycle; do not leave follow-ups in chat or TODO comments).
+2. Run the quality gates: `just ci` (tests/linters/build; red -> green
+   before you commit).
+3. Close finished work with evidence: `bd close <id> -r "<what shipped,
+   how verified>"`.
+4. Export the tracker (git is the sync mechanism; the global gitignore
+   excludes `.beads/`, hence the forced add):
+   `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit`
+5. `git pull --rebase` then `git push`. Work is NOT complete until the
+   push succeeds; never say "ready to push when you are" — push.
+6. `wai close` so the next session can resume cleanly.
+
+<!-- SESSION-PROTOCOL:END -->
+<!-- BEADS-SEMANTICS:START -->
+
+## Beads storage semantics
+
+- The live bd database is per-machine — it is never committed.
+- `.beads/issues.jsonl` is the committed export, an output of `bd export`.
+- Git is the sync mechanism: commit and pull/push the export like any
+  tracked file. There is no dolt remote and no `bd dolt push`/`bd dolt pull`.
+
+<!-- BEADS-SEMANTICS:END -->
