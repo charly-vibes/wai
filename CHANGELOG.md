@@ -7,7 +7,21 @@ and this project adheres to [Calendar Versioning](https://calver.org/) (YYYY.M.M
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-01
+
 ### Added
+
+- `wai pipeline spawn --lane <edit|test|...>`: spawn checkpoints now stamp
+  the lane plus the active run id and current step; `spawn-resume` inherits
+  the tie. New declarative gate `[steps.gate.procedural]
+  require_distinct_tester = true` (editor≠tester, wai-2how) on the tdd-ro5
+  green/refactor steps: advancement requires a run-tied `--lane test`
+  checkpoint whose session differs from every editor lane and whose brief
+  does not embed editor context. A lane-less run-tied checkpoint is
+  rejected with re-spawn guidance; a test checkpoint missing its step stamp
+  gets a failure naming that gap, and spawn warns at launch time
+  (`gates_distinct_tester` module; dogfooded — the gate gated its own
+  implementation run).
 
 - `wai way testing` topic: facilitation guide for the recommended testing
   stack — Hegel ([hegel.dev](https://hegel.dev/)) for Rust property-based
@@ -22,6 +36,28 @@ and this project adheres to [Calendar Versioning](https://calver.org/) (YYYY.M.M
   (`.omp/rules/tdd-ro5-gate.md`) now get a doctor warning, and `wai doctor
   --fix` installs the embedded rule so agent edits are nudged toward
   starting/resuming a pipeline run without a human instruction.
+
+### Fixed
+
+- Pipeline oracles honor their configured timeouts (timed-out oracles stop
+  the process instead of running past the budget), and approval gates are
+  evaluated before oracles so a pending human checkpoint no longer burns
+  oracle wall-time first (sunset-mcw).
+
+- `wai pipeline gates` printed "require review for N types" for procedural
+  gates that do not require review — the line now renders only when
+  `require_review` is set, so `require_distinct_tester` gates read honestly.
+
+- Docs deploys on tag pushes: the `github-pages` environment policy allowed
+  only `main`; tags now carry a `v*` pattern (wai-9gzj — fixed in the
+  environment, no workflow change).
+
+### Changed
+
+- Dogfood workspace `tdd-ro5.toml` regenerated from the updated builtin
+  (the operative template for runs in this repo).
+- CI pins pretender at 0.13.0 (was 0.7.0); `tests/workflows_test.rs` ctx
+  helper updated for the new params gate.
 
 ## [2026.11.17] - 2026-11-17
 
