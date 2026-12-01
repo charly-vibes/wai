@@ -37,12 +37,21 @@ fn seed_fresh_cache(cache_root: &std::path::Path) {
 }
 
 /// A wai command pointed at a hermetic cache dir, with CI opt-outs cleared.
+///
+/// genesis-3i5 (genesis-vibes 0.15): the update check skips on ANY non-empty
+/// `CI`, `GITHUB_ACTIONS`, `TF_BUILD`, or `GITLAB_CI`. A GitHub runner sets
+/// `GITHUB_ACTIONS` for the whole job, and `Command` inherits it — clear all
+/// four or the hermetic notice tests silently skip the check in CI while
+/// passing locally.
 fn wai_cmd(cache_root: &std::path::Path) -> Command {
     let mut cmd = Command::cargo_bin("wai").unwrap_or_else(|e| panic!("unwrap failed: {e}"));
     cmd.env("XDG_CACHE_HOME", cache_root)
         .env("NO_COLOR", "1")
         .env_remove("GENESIS_NO_UPDATE_CHECK")
-        .env_remove("CI");
+        .env_remove("CI")
+        .env_remove("GITHUB_ACTIONS")
+        .env_remove("TF_BUILD")
+        .env_remove("GITLAB_CI");
     cmd
 }
 

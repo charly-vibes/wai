@@ -83,6 +83,12 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    # Tag pushes build docs as verification but cannot deploy: the
+    # github-pages environment policy cannot be extended to tags via the
+    # REST API (deployment-branch-policies matches refs/heads/* only — the
+    # v* pattern added for wai-9gzj is ignored for tag refs). The main-push
+    # run of the same commit publishes the site; tag builds stay green.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
