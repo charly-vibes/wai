@@ -7,28 +7,28 @@ use wai::workflows::{ProjectContext, WorkflowPattern, detect_patterns, scan_proj
 
 // ─── detect_patterns unit tests ──────────────────────────────────────────────
 
-fn ctx(phase: Phase, research: usize, plan: usize, design: usize) -> ProjectContext {
+fn ctx(phase: Phase, counts: [usize; 3]) -> ProjectContext {
     ProjectContext {
         name: "test".to_string(),
         phase,
         phase_started: Utc::now(),
-        research_count: research,
-        plan_count: plan,
-        design_count: design,
+        research_count: counts[0],
+        plan_count: counts[1],
+        design_count: counts[2],
         handoff_count: 0,
     }
 }
 
 #[test]
 fn new_project_at_zero_artifacts_in_research() {
-    let detections = detect_patterns(&ctx(Phase::Research, 0, 0, 0));
+    let detections = detect_patterns(&ctx(Phase::Research, [0, 0, 0]));
     assert_eq!(detections.len(), 1);
     assert_eq!(detections[0].pattern, WorkflowPattern::NewProject);
 }
 
 #[test]
 fn new_project_suggests_add_research() {
-    let detections = detect_patterns(&ctx(Phase::Research, 0, 0, 0));
+    let detections = detect_patterns(&ctx(Phase::Research, [0, 0, 0]));
     let cmds: Vec<_> = detections[0]
         .suggestions
         .iter()
@@ -42,7 +42,7 @@ fn new_project_suggests_add_research() {
 
 #[test]
 fn minimal_research_at_one_artifact() {
-    let detections = detect_patterns(&ctx(Phase::Research, 1, 0, 0));
+    let detections = detect_patterns(&ctx(Phase::Research, [1, 0, 0]));
     assert_eq!(detections.len(), 1);
     assert_eq!(detections[0].pattern, WorkflowPattern::ResearchPhaseMinimal);
 }
@@ -51,7 +51,7 @@ fn minimal_research_at_one_artifact() {
 fn research_threshold_triggers_advance_at_two_and_three() {
     // threshold is >= 2, so both 2 and 3 artifacts suggest advancing to design
     for artifacts in [2usize, 3] {
-        let detections = detect_patterns(&ctx(Phase::Research, artifacts, 0, 0));
+        let detections = detect_patterns(&ctx(Phase::Research, [artifacts, 0, 0]));
         assert_eq!(detections.len(), 1);
         assert_eq!(
             detections[0].pattern,
@@ -64,7 +64,7 @@ fn research_threshold_triggers_advance_at_two_and_three() {
 #[test]
 fn ready_to_implement_requires_design_artifact() {
     // design phase with design artifact → ReadyToImplement
-    let with_design = detect_patterns(&ctx(Phase::Design, 2, 0, 1));
+    let with_design = detect_patterns(&ctx(Phase::Design, [2, 0, 1]));
     assert!(
         with_design
             .iter()
@@ -72,7 +72,7 @@ fn ready_to_implement_requires_design_artifact() {
         "should suggest ReadyToImplement when design artifact exists"
     );
     // design phase but no design artifacts → no ReadyToImplement
-    let without = detect_patterns(&ctx(Phase::Design, 2, 1, 0));
+    let without = detect_patterns(&ctx(Phase::Design, [2, 1, 0]));
     assert!(
         !without
             .iter()
@@ -83,7 +83,7 @@ fn ready_to_implement_requires_design_artifact() {
 
 #[test]
 fn implement_phase_active_always_detected() {
-    let detections = detect_patterns(&ctx(Phase::Implement, 3, 2, 1));
+    let detections = detect_patterns(&ctx(Phase::Implement, [3, 2, 1]));
     assert!(
         detections
             .iter()
@@ -94,14 +94,14 @@ fn implement_phase_active_always_detected() {
 
 #[test]
 fn needs_research_depends_on_research_presence() {
-    let fires = detect_patterns(&ctx(Phase::Plan, 0, 1, 0));
+    let fires = detect_patterns(&ctx(Phase::Plan, [0, 1, 0]));
     assert!(
         fires
             .iter()
             .any(|d| d.pattern == WorkflowPattern::NeedsResearch),
         "NeedsResearch should fire when in plan phase with no research"
     );
-    let quiet = detect_patterns(&ctx(Phase::Plan, 2, 1, 0));
+    let quiet = detect_patterns(&ctx(Phase::Plan, [2, 1, 0]));
     assert!(
         !quiet
             .iter()
@@ -113,7 +113,7 @@ fn needs_research_depends_on_research_presence() {
 #[test]
 fn review_and_archive_phases_produce_no_patterns() {
     for (phase, label) in [(Phase::Review, "review"), (Phase::Archive, "archive")] {
-        let detections = detect_patterns(&ctx(phase, 5, 3, 2));
+        let detections = detect_patterns(&ctx(phase, [5, 3, 2]));
         assert!(
             detections.is_empty(),
             "{label} phase should produce no workflow patterns"
@@ -125,7 +125,7 @@ fn review_and_archive_phases_produce_no_patterns() {
 
 #[test]
 fn research_ready_to_advance_suggests_design_phase() {
-    let detections = detect_patterns(&ctx(Phase::Research, 5, 0, 0));
+    let detections = detect_patterns(&ctx(Phase::Research, [5, 0, 0]));
     let d = detections
         .iter()
         .find(|d| d.pattern == WorkflowPattern::ResearchReadyToAdvance)
@@ -139,7 +139,7 @@ fn research_ready_to_advance_suggests_design_phase() {
 
 #[test]
 fn implement_phase_suggestions_include_status_check() {
-    let detections = detect_patterns(&ctx(Phase::Implement, 2, 1, 1));
+    let detections = detect_patterns(&ctx(Phase::Implement, [2, 1, 1]));
     let d = detections
         .iter()
         .find(|d| d.pattern == WorkflowPattern::ImplementPhaseActive)
