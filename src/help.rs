@@ -434,6 +434,14 @@ static HELP_ENTRIES: &[(&str, HelpContent)] = &[
                 ),
                 ("wai pipeline next", "Advance to the next step"),
                 (
+                    "wai pipeline check",
+                    "Evaluate all gates for the current step",
+                ),
+                (
+                    "wai pipeline approve",
+                    "Record human approval for the current step",
+                ),
+                (
                     "wai pipeline suggest \"auth login\"",
                     "Discover matching pipelines",
                 ),
@@ -446,6 +454,8 @@ static HELP_ENTRIES: &[(&str, HelpContent)] = &[
                 "start <NAME> --topic <SLUG> Start a run with {topic} substitution",
                 "status <NAME> --run <ID>    Filter status to a single run",
                 "gates [NAME] --step <ID>    Inspect configured gates",
+                "check [--oracle <NAME>]     Evaluate current-step gates without advancing",
+                "approve                     Record human approval for the current step",
             ],
             env_vars: &[
                 ("NO_COLOR", "Disable colored output"),
@@ -459,6 +469,105 @@ static HELP_ENTRIES: &[(&str, HelpContent)] = &[
                 "Run state stored in .wai/resources/pipelines/<name>/runs/<id>.yml",
                 "Artifact lookup uses pipeline-run:<id> and pipeline-step:<id> tags",
             ],
+        },
+    ),
+    (
+        "pipeline start",
+        HelpContent {
+            about: "Start a new TOML pipeline run",
+            examples: &[
+                (
+                    "wai pipeline start feature --topic=auth-refactor",
+                    "Start a run with {topic} substitution",
+                ),
+                (
+                    "wai pipeline start review --topic=\"my feature\"",
+                    "Topic strings are slugified into the run ID",
+                ),
+                (
+                    "wai pipeline start epic --epic=WAI-123",
+                    "Coordinate a beads epic's ready children",
+                ),
+            ],
+            options: &[],
+            advanced_options: &[
+                "--topic <SLUG>   Topic for {topic} substitution in step prompts",
+                "--epic <EPIC_ID> Discover ready children via `bd ready --json` (parent filter)",
+            ],
+            env_vars: &[(
+                "WAI_PIPELINE_RUN",
+                "Printed export line sets the active run",
+            )],
+            internals: &[
+                "Loads and validates .wai/resources/pipelines/<name>.toml",
+                "Writes run state to .wai/pipeline-runs/<run-id>.yml and .last-run",
+                "Steps declaring an approval gate print a human checkpoint hint",
+            ],
+        },
+    ),
+    (
+        "pipeline approve",
+        HelpContent {
+            about: "Record human approval for the current pipeline step",
+            examples: &[(
+                "wai pipeline approve",
+                "Approve the current step of the active run",
+            )],
+            options: &[],
+            advanced_options: &[],
+            env_vars: &[(
+                "WAI_PIPELINE_RUN",
+                "Optional override for the active run; `wai add` auto-tags artifacts",
+            )],
+            internals: &[
+                "Sets an approval timestamp in the run state",
+                "Required by steps that declare an approval gate",
+                "Approval is invalidated if new artifacts are created after it",
+            ],
+        },
+    ),
+    (
+        "pipeline gates",
+        HelpContent {
+            about: "Show gate requirements and live status for a pipeline step",
+            examples: &[
+                ("wai pipeline gates", "Live status for the current step"),
+                (
+                    "wai pipeline gates scientific-research --step=generate",
+                    "Inspect a specific pipeline's step",
+                ),
+            ],
+            options: &[],
+            advanced_options: &[
+                "[NAME]             Pipeline name (required if no active run)",
+                "--step <ID>        Step ID to display gates for",
+            ],
+            env_vars: &[("NO_COLOR", "Disable colored output")],
+            internals: &[
+                "Gates evaluate in order: structural → procedural → coverage → oracle → approval",
+            ],
+        },
+    ),
+    (
+        "pipeline check",
+        HelpContent {
+            about: "Evaluate all gates for the current step without advancing",
+            examples: &[
+                (
+                    "wai pipeline check",
+                    "Run every gate check for the current step",
+                ),
+                (
+                    "wai pipeline check --oracle=dimensional-analysis",
+                    "Run a single oracle against all applicable artifacts",
+                ),
+            ],
+            options: &[],
+            advanced_options: &[
+                "--oracle <NAME>    Run only this oracle against all applicable artifacts",
+            ],
+            env_vars: &[("NO_COLOR", "Disable colored output")],
+            internals: &["Does NOT advance the step — use `wai pipeline next` for that"],
         },
     ),
     (
@@ -935,12 +1044,22 @@ mod tests {
     }
 
     #[test]
-    fn pipeline_start_falls_back_to_pipeline_help() {
-        // "pipeline start" has no compound key yet; should fall back to "pipeline"
-        let out = try_render_help(&args(&["wai", "pipeline", "start", "--help"])).unwrap();
-        assert!(
-            out.contains("Manage pipelines"),
-            "should fall back to pipeline help"
-        );
+    fn pipeline_compound_keys_route_to_subcommand_help() {
+        let cases = [
+            ("start", "Start a new TOML pipeline run"),
+            (
+                "approve",
+                "Record human approval for the current pipeline step",
+            ),
+            ("gates", "Show gate requirements and live status"),
+            ("check", "Evaluate all gates for the current step"),
+        ];
+        for (noun, about) in cases {
+            let out = try_render_help(&args(&["wai", "pipeline", noun, "--help"])).unwrap();
+            assert!(
+                out.contains(about),
+                "pipeline {noun} --help should render its own usage"
+            );
+        }
     }
 }

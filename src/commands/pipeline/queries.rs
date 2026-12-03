@@ -626,6 +626,24 @@ pub(super) fn print_step(definition: &PipelineDefinition, idx: usize, topic: &st
         step.id
     );
     println!("{}", super::render_prompt(&step.prompt, topic));
+    let gate_summary = format_gate_summary(&step.gate);
+    if !gate_summary.is_empty() {
+        println!("{}", gate_summary.dimmed());
+    }
+    if let Some(hint) = approval_checkpoint_hint(step) {
+        println!();
+        println!("{}", hint);
+    }
+}
+
+/// Human-approval checkpoint hint shown after the step prompt when the step
+/// declares an approval gate (wai-urw3). `None` when no approval is required.
+pub(super) fn approval_checkpoint_hint(step: &PipelineStep) -> Option<String> {
+    if step.gate.as_ref().is_some_and(|g| g.approval.is_some()) {
+        Some("Human checkpoint — run 'wai pipeline approve' when ready.".to_string())
+    } else {
+        None
+    }
 }
 
 // ─── find_step_addenda ────────────────────────────────────────────────────────
@@ -679,4 +697,48 @@ pub(super) fn find_step_addenda(project_root: &Path, step_id: &str) -> Vec<Strin
     }
     addenda.sort();
     addenda
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::model::{ApprovalGate, StepGate};
+    use super::*;
+
+    fn step(gate: Option<StepGate>) -> PipelineStep {
+        PipelineStep {
+            id: "ship".to_string(),
+            prompt: "Ship it.".to_string(),
+            gate,
+            lock: false,
+        }
+    }
+
+    #[test]
+    fn checkpoint_hint_present_with_approval_gate() {
+        let gate = StepGate {
+            approval: Some(ApprovalGate {
+                required: true,
+                message: Some("Human checkpoint before ship-close".to_string()),
+            }),
+            ..Default::default()
+        };
+        let hint = approval_checkpoint_hint(&step(Some(gate))).unwrap();
+        assert!(hint.contains("wai pipeline approve"));
+    }
+
+    #[test]
+    fn checkpoint_hint_absent_without_approval_gate() {
+        let gate = StepGate {
+            oracles: vec![super::super::model::OracleGate {
+                name: "release-docs-fresh".to_string(),
+                command: None,
+                description: None,
+                timeout: None,
+                scope: None,
+            }],
+            ..Default::default()
+        };
+        assert!(approval_checkpoint_hint(&step(Some(gate))).is_none());
+        assert!(approval_checkpoint_hint(&step(None)).is_none());
+    }
 }
