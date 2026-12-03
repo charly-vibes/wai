@@ -73,6 +73,7 @@ impl DoctorCheck for WaiCheckAdapter {
             .map(|w| {
                 let severity = match w.status {
                     CheckStatus::Pass => unreachable!(),
+                    CheckStatus::NotApplicable => Severity::Advisory,
                     CheckStatus::Warn => Severity::Warning,
                     CheckStatus::Fail => Severity::Error,
                 };
@@ -260,6 +261,10 @@ pub fn run(fix: bool) -> Result<()> {
             .iter()
             .filter(|c| c.status == CheckStatus::Fail)
             .count(),
+        not_applicable: checks
+            .iter()
+            .filter(|c| c.status == CheckStatus::NotApplicable)
+            .count(),
     };
 
     // Handle fix mode vs diagnostic mode
@@ -440,6 +445,7 @@ fn render_human(checks: &[WaiCheckEntry], summary: &DoctorSummary) -> Result<()>
     for check in checks {
         let icon = match check.status {
             CheckStatus::Pass => "✓".green().to_string(),
+            CheckStatus::NotApplicable => "–".dimmed().to_string(),
             CheckStatus::Warn => "⚠".yellow().to_string(),
             CheckStatus::Fail => "✗".red().to_string(),
         };
