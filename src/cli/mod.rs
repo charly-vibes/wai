@@ -80,6 +80,10 @@ pub enum Commands {
         /// Project name (defaults to directory name)
         #[arg(short, long)]
         name: Option<String>,
+
+        /// Skip the automatic "chore: init wai workspace" git commit
+        #[arg(long)]
+        no_commit: bool,
     },
 
     /// Check project status and suggest next steps
@@ -349,6 +353,8 @@ pub enum Commands {
               wai pipeline start my-workflow --topic=auth-refactor\n\
               wai pipeline next\n\
               wai pipeline current\n\
+              wai pipeline check               # evaluate current-step gates\n\
+              wai pipeline approve             # record human approval\n\
               wai pipeline suggest \"auth login\"\n\n\
             STATE FILE\n\
               `wai pipeline start` writes the active run ID to .wai/resources/pipelines/.last-run so\n\

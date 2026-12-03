@@ -41,7 +41,7 @@ mod why;
 
 pub fn run(cli: Cli, guide: &Guide) -> Result<()> {
     match cli.command {
-        Some(Commands::Init { name }) => init::run(name),
+        Some(Commands::Init { name, no_commit }) => init::run(name, no_commit),
         Some(Commands::Status) => status::run(cli.verbose.raw_count()),
         Some(Commands::New(cmd)) => new::run(cmd),
         Some(Commands::Add(cmd)) => add::run(cmd),

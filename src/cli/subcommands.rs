@@ -302,7 +302,8 @@ pub enum PipelineCommands {
     /// Loads a TOML pipeline definition, generates a unique run ID, writes run
     /// state to `.wai/pipeline-runs/<run-id>.yml`, records the run ID in
     /// `.wai/resources/pipelines/.last-run`, then prints an env export line
-    /// and the first step prompt.
+    /// and the first step prompt. Steps declaring an approval gate print a
+    /// human checkpoint hint after the prompt.
     ///
     /// EXAMPLES
     ///   wai pipeline start feature --topic=auth-refactor

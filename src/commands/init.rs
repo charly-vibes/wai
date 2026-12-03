@@ -18,7 +18,7 @@ fn register_in_genesis_discovery(project_root: &Path) {
     );
 }
 
-pub fn run(name: Option<String>) -> Result<()> {
+pub fn run(name: Option<String>, no_commit: bool) -> Result<()> {
     let current_dir = std::env::current_dir().into_diagnostic()?;
     let config_dir = current_dir.join(CONFIG_DIR);
     let context = current_context();
@@ -45,7 +45,7 @@ pub fn run(name: Option<String>) -> Result<()> {
         return reinit_existing(&current_dir, &context, &name, detected);
     }
 
-    init_fresh(&current_dir, &context, name)
+    init_fresh(&current_dir, &context, name, no_commit)
 }
 
 /// Detect presence markers of known plugins in the workspace.
@@ -79,7 +79,15 @@ fn reinit_existing(
     // missing is a half-initialized workspace where re-creating the
     // config is init's legitimate job (genesis_fixture recovery path).
     let existing_config = match ProjectConfig::load(current_dir) {
-        Ok(config) => Some(config),
+        Ok(mut config) => {
+            // Re-init with an explicit --name renames the workspace and
+            // persists it (previously the flag was silently ignored).
+            if let Some(new_name) = name {
+                config.project.name = new_name.to_string();
+                config.save(current_dir)?;
+            }
+            Some(config)
+        }
         Err(e @ crate::error::WaiError::ConfigError { .. }) => return Err(e.into()),
         Err(_) => None,
     };
@@ -151,14 +159,23 @@ fn print_reinit_envelope(
 }
 
 /// Fresh-init path: create config and workspace, register, auto-commit.
-fn init_fresh(current_dir: &Path, context: &CliContext, name: Option<String>) -> Result<()> {
+fn init_fresh(
+    current_dir: &Path,
+    context: &CliContext,
+    name: Option<String>,
+    no_commit: bool,
+) -> Result<()> {
     let quiet = context.quiet;
     let project_name = resolve_project_name(current_dir, context, name)?;
 
     create_project_config(current_dir, &project_name)?;
     let actions = ensure_workspace_current(current_dir)?;
     register_in_genesis_discovery(current_dir);
-    let git_committed = try_git_commit(current_dir);
+    let git_committed = if no_commit {
+        false
+    } else {
+        try_git_commit(current_dir)
+    };
 
     // Auto-detect plugins for final message
     let plugins = crate::plugin::detect_plugins(current_dir);

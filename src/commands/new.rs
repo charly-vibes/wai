@@ -49,7 +49,12 @@ fn new_project(project_root: &Path, name: &str) -> Result<()> {
 
     plugin::run_hooks(project_root, "on_project_create");
 
-    log::success(format!("Created project '{}'", name)).into_diagnostic()?;
+    log::success(format!(
+        "Created project '{}' at {}",
+        name,
+        proj_dir.display()
+    ))
+    .into_diagnostic()?;
     print_new_project_suggestions();
 
     // Show guided flows for first-time users

@@ -45,6 +45,12 @@ fn new_project_creates_directory_structure() {
         state.contains("current: research"),
         "new project should start in research phase"
     );
+
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains(".wai/projects/my-app"),
+        "success output should include the resolved project path, got: {stderr}"
+    );
 }
 
 // ── area creation (non-project item type) ─────────────────────────────────────

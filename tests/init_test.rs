@@ -96,6 +96,85 @@ fn init_reinit_with_corrupt_config_fails_pointing_at_doctor() {
     assert_eq!(config, "not valid toml = [[[", "init must not overwrite");
 }
 
+// ── re-init with --name persists the new name ────────────────────────────────
+
+/// `wai init --name X` on an already-initialized workspace must persist X in
+/// .wai/config.toml instead of silently ignoring it.
+#[test]
+fn init_reinit_with_name_persists_new_name() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+
+    wai_cmd(tmp.path())
+        .args(["init", "--name", "old-ws"])
+        .assert()
+        .success();
+
+    wai_cmd(tmp.path())
+        .args(["init", "--name", "renamed-ws"])
+        .assert()
+        .success();
+
+    let config = fs::read_to_string(tmp.path().join(".wai/config.toml"))
+        .unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    assert!(
+        config.contains("renamed-ws"),
+        "re-init --name should persist the new name, got: {config}"
+    );
+    assert!(
+        !config.contains("old-ws"),
+        "old name should be replaced, got: {config}"
+    );
+}
+
+// ── --no-commit skips the auto git commit ────────────────────────────────────
+
+fn git(dir: &std::path::Path, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_AUTHOR_NAME", "test")
+        .env("GIT_AUTHOR_EMAIL", "test@example.com")
+        .env("GIT_COMMITTER_NAME", "test")
+        .env("GIT_COMMITTER_EMAIL", "test@example.com")
+        .output()
+        .unwrap_or_else(|e| panic!("git should run: {e}"));
+    assert!(out.status.success(), "git {args:?} should succeed");
+    String::from_utf8_lossy(&out.stdout).to_string()
+}
+
+#[test]
+fn init_no_commit_skips_auto_git_commit() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    git(tmp.path(), &["init"]);
+    wai_cmd(tmp.path())
+        .args(["init", "--name", "my-ws", "--no-commit"])
+        .assert()
+        .success();
+
+    let count = git(tmp.path(), &["rev-list", "--all", "--count"]);
+    assert_eq!(
+        count.trim(),
+        "0",
+        "--no-commit must leave no commits, got: {count}"
+    );
+}
+
+#[test]
+fn init_default_still_auto_commits() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    git(tmp.path(), &["init"]);
+    wai_cmd(tmp.path())
+        .args(["init", "--name", "my-ws"])
+        .assert()
+        .success();
+
+    let log = git(tmp.path(), &["log", "--oneline"]);
+    assert!(
+        log.contains("chore: init wai workspace"),
+        "default init should auto-commit, got: {log}"
+    );
+}
+
 // ── non-default flag: --json ──────────────────────────────────────────────────
 
 #[test]
