@@ -138,10 +138,21 @@ pub(super) fn validate_review_target(project_dir: &Path, target: &str) -> Result
         .file_name()
         .and_then(|n| n.to_str())
         .unwrap_or("unknown");
+    let cwd_has_target = std::env::current_dir().is_ok_and(|cwd| cwd.join(target).is_file());
+    if cwd_has_target {
+        miette::bail!(
+            "artifact '{}' not found in project '{}' — '{}' exists in the current directory; use `--file {}` to review that file instead of `--reviews`",
+            target,
+            project_name,
+            target,
+            target
+        );
+    }
     Err(miette::miette!(
-        "artifact '{}' not found in project '{}'",
+        "artifact '{}' not found in project '{}' (searched {})",
         target,
-        project_name
+        project_name,
+        project_dir.display()
     ))
 }
 
@@ -256,7 +267,27 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let result = validate_review_target(dir.path(), "nonexistent.md");
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("not found"));
+        let msg = result.unwrap_err().to_string();
+        assert!(msg.contains("not found"));
+        assert!(msg.contains(dir.path().to_str().unwrap()));
+    }
+
+    #[test]
+    fn validate_review_target_suggests_file_flag_for_cwd_file() {
+        let cwd = std::env::current_dir().unwrap();
+        let scratch = tempfile::tempdir().unwrap();
+        let filename = "wai-test-review-target-suggests-file.md";
+        let path = scratch.path().join(filename);
+        std::fs::write(&path, "content").unwrap();
+        std::env::set_current_dir(scratch.path()).unwrap();
+        let project = tempfile::tempdir().unwrap();
+        let result = validate_review_target(project.path(), filename);
+        std::env::set_current_dir(cwd).unwrap();
+        std::fs::remove_file(&path).ok();
+        assert!(result.is_err());
+        let msg = result.unwrap_err().to_string();
+        assert!(msg.contains("--file"), "message: {msg}");
+        assert!(msg.contains(filename), "message: {msg}");
     }
 
     #[test]
