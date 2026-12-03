@@ -97,6 +97,8 @@ wai way
 wai way --fix skills
 ```
 
+`wai way typescript` prints a facilitation guide for typed TypeScript setups: `typescript-eslint` recommended plus the three typed rules first (`no-floating-promises`, `switch-exhaustiveness-check`, `no-unnecessary-condition`), strict tsconfig flags, bracket access for index-signature/dollar-path state, underscore-prefix for unused code, `declare var` ambient globals, honest widening at untrusted boundaries, and a staged adoption plan that defers the full `strictTypeChecked` tier.
+
 ### Choosing the Right Tool
 
 - **Use `wai doctor`** when your `.wai/` directory is missing, a project phase is stuck, or a sync command is failing.

@@ -149,3 +149,42 @@ fn way_code_quality_topic_prints_guide() {
     assert!(stdout.contains("Code Quality Guide"));
     assert!(stdout.contains("pretender"));
 }
+
+#[test]
+fn way_unknown_topic_error_lists_typescript() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+
+    let out = wai_cmd(tmp.path())
+        .args(["way", "nonexistent"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("Available"));
+    assert!(stderr.contains("typescript"));
+}
+
+#[test]
+fn way_typescript_topic_prints_guide() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+
+    let out = wai_cmd(tmp.path())
+        .args(["way", "typescript"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success());
+    assert!(stdout.contains("TypeScript Guide"));
+    // Typed rules first (gh#62)
+    assert!(stdout.contains("no-floating-promises"));
+    assert!(stdout.contains("switch-exhaustiveness-check"));
+    assert!(stdout.contains("considerDefaultExhaustiveForUnions"));
+    assert!(stdout.contains("no-unnecessary-condition"));
+    // Conventions
+    assert!(stdout.contains("declare var"));
+    assert!(stdout.contains("noUncheckedIndexedAccess"));
+    // Staged adoption — full strictTypeChecked tier deferred, not first step
+    assert!(stdout.contains("Staged Adoption"));
+    // Placeholders substituted
+    assert!(!stdout.contains("{typescript_status}"));
+}

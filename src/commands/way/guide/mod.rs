@@ -11,6 +11,7 @@ mod hooks;
 mod issues;
 mod specs;
 mod testing;
+mod typescript;
 
 pub(crate) use ai::guide_ai;
 pub(crate) use ci::guide_ci;
@@ -23,3 +24,4 @@ pub(crate) use hooks::guide_hooks;
 pub(crate) use issues::guide_issues;
 pub(crate) use specs::guide_specs;
 pub(crate) use testing::guide_testing;
+pub(crate) use typescript::guide_typescript;
