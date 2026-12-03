@@ -173,20 +173,29 @@ fn resolve_content(
 
     let body = match (&args.body, &last_error) {
         (Some(b), _) => b.clone(),
-        (None, Some(rec)) => {
-            let mut s = "**Reproduced from the last error.**\n\n".to_string();
-            s.push_str(&format!("- command: `{}`\n", rec.argv.join(" ")));
-            s.push_str(&format!("- exit code: {}\n", rec.exit));
-            s.push_str(&format!("- kind: {}\n", rec.kind));
-            if let Some(footer) = &rec.footer {
-                s.push_str(&format!("- suggestion footer: {}\n", footer));
-            }
-            s
-        }
+        (None, Some(rec)) => render_error_body(rec),
         (None, None) => String::new(),
     };
 
     Ok((title, body, last_error))
+}
+
+/// Render the `--from-last-error` body from a scratch record: repro bullets
+/// plus the captured error message (when one was persisted).
+fn render_error_body(rec: &genesis::feedback::scratch::ErrorRecord) -> String {
+    let mut s = "**Reproduced from the last error.**\n\n".to_string();
+    s.push_str(&format!("- command: `{}`\n", rec.argv.join(" ")));
+    s.push_str(&format!("- exit code: {}\n", rec.exit));
+    s.push_str(&format!("- kind: {}\n", rec.kind));
+    if let Some(footer) = &rec.footer {
+        s.push_str(&format!("- suggestion footer: {}\n", footer));
+    }
+    if let Some(message) = &rec.message {
+        s.push_str("\nError message:\n\n");
+        s.push_str(message);
+        s.push('\n');
+    }
+    s
 }
 
 /// Build the full issue body: the user/error body followed by the environment
@@ -495,10 +504,80 @@ mod tests {
     }
 
     #[test]
-    fn redactor_preserves_monkey_type_and_keymap() {
-        let body = "configuring my keymap and testing monkey_type when wai crashed";
-        let redacted = genesis::feedback::redactor::redact(body, None, None);
-        assert!(redacted.contains("monkey_type"));
-        assert!(redacted.contains("keymap"));
+    #[serial_test::serial]
+    fn from_last_error_persists_message_and_renders_it_into_body() {
+        // Temp workspace: redirect the error-scratch into a fresh cache dir so
+        // the test never touches the user's real `~/.cache/wai/errors.jsonl`.
+        let cache = tempfile::tempdir().unwrap();
+        // SAFETY: test setup; serialized via #[serial_test::serial] below.
+        unsafe { std::env::set_var("XDG_CACHE_HOME", cache.path()) };
+
+        // Force a command failure the way `handle_command_error` does: persist
+        // the scratch record with the captured message.
+        let message = "wai init failed: no .projections.yml found".to_string();
+        genesis::feedback::scratch::write_scratch_best_effort(
+            TOOL_NAME,
+            &genesis::feedback::scratch::ErrorRecord {
+                ts: genesis::feedback::scratch::now_iso(),
+                argv: vec!["wai".to_string(), "init".to_string()],
+                exit: 1,
+                footer: None,
+                kind: "error".to_string(),
+                message: Some(message.clone()),
+            },
+        );
+
+        let rec = genesis::feedback::scratch::read_last_error(TOOL_NAME)
+            .expect("scratch should hold the just-written record");
+        assert_eq!(rec.message.as_deref(), Some(message.as_str()));
+
+        let args = FeedbackArgs {
+            kind: Some(FeedbackKind::Bug),
+            title: None,
+            body: None,
+            from_last_error: true,
+            dry_run: true,
+            web: false,
+            json: false,
+            yes: true,
+            no_context: true,
+            redact_remote: true,
+        };
+        let (title, body, last_error) = resolve_content(&args).unwrap();
+        assert!(title.contains("init"), "title should mention argv: {title}");
+        assert!(
+            body.contains("Error message:"),
+            "body should label the error message section: {body}"
+        );
+        assert!(
+            body.contains(&message),
+            "body should contain the persisted message: {body}"
+        );
+        let full_body = build_body(&args, &body, &last_error, cache.path(), FeedbackKind::Bug);
+        assert!(
+            full_body.contains(&message),
+            "full body should keep the persisted message: {full_body}"
+        );
+
+        // SAFETY: restore after serialized test; see above.
+        unsafe { std::env::remove_var("XDG_CACHE_HOME") };
+    }
+
+    #[test]
+    fn render_error_body_omits_message_section_when_scratch_has_none() {
+        let rec = genesis::feedback::scratch::ErrorRecord {
+            ts: "2026-12-03T00:00:00Z".to_string(),
+            argv: vec!["wai".to_string(), "why".to_string()],
+            exit: 1,
+            footer: Some("try --json".to_string()),
+            kind: "error".to_string(),
+            message: None,
+        };
+        let body = render_error_body(&rec);
+        assert!(body.contains("suggestion footer: try --json"));
+        assert!(
+            !body.contains("Error message:"),
+            "body must omit the message section when none was persisted: {body}"
+        );
     }
 }

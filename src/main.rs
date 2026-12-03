@@ -98,7 +98,11 @@ fn handle_command_error(err: miette::Report, argv: &[String]) -> Result<()> {
             exit: 1,
             footer,
             kind: "error".to_string(),
-            message: None,
+            // Raw here by convention: the body-level `redactor::redact` pass
+            // in `wai feedback` redacts whatever gets rendered from the
+            // scratch (same treatment as `footer`), so persisting unredacted
+            // keeps `--from-last-error` diagnosable post-hoc.
+            message: Some(err.to_string()),
         },
     );
 
