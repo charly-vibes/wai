@@ -2,21 +2,21 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-01T22:03:21.231383933+00:00",
+  "generated_at": "2026-12-03T18:32:49.098849415+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-01T22:03:18.733441422+00:00",
+        "observed_at": "2026-12-03T18:32:46.901165496+00:00",
         "staleness": "stale",
         "payload": {
-          "cli_version": "0.3.1",
+          "cli_version": "0.4.0",
           "data": {
-            "as_of": "2026-12-01",
+            "as_of": "2026-12-03",
             "blocked": [
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [
                   "wai-j333.1"
                 ],
@@ -28,7 +28,7 @@
                 "title": "kaya record gates: hooks, CI parity, record-lag"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [
                   "wai-j333.5"
                 ],
@@ -40,7 +40,7 @@
                 "title": "kaya publication: generated dossier in docs + link check"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [
                   "wai-j333.6"
                 ],
@@ -52,7 +52,7 @@
                 "title": "kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement"
               },
               {
-                "age_days": 15,
+                "age_days": 17,
                 "blocked_by": [
                   "wai-4wp8"
                 ],
@@ -64,7 +64,7 @@
                 "title": "Implement Hegel property tests"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [
                   "wai-fvhv.76",
                   "wai-fvhv.93"
@@ -82,27 +82,27 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-01T22:03:18.655181070Z",
-            "head_sha": "2ab444f0f390adcbb6f92febf63bd36c3a838646",
+            "generated_at": "2026-12-03T18:32:46.821929551Z",
+            "head_sha": "8353224c9f1f6ebb53421f6be79d86cb376e8bdf",
             "health": {
               "basis": "signals",
               "owner": null,
-              "reason": "orphan_commits: 22 commits in the 14-day window link no tracker id or open work-item path: 01b44d833622a923674404235932be4fa7663b7a (release: 2026.11.17 — layout-aware openspec pointer; green pre-commit); 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 21b4e0b4b2ef7d1d6a0bf3b65482f97619dad37d (spec: make the corpus valid under openspec 2.1.0); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5a9a1358350df5ba392158066fba7315c5192321 (fix(pipeline): terminate the bail macro so the newer-stable lint passes); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 632aab2da537a86a95f5f735a73dc3e644c93cb8 (chore(skills): retire the pre-2.1 openspec workflows); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 936512c7898aea0f5908bdf7b665524bd9975c1a (chore(openspec): migrate project.md into config.yaml; pin 2.1.0); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a29756b1391a1f46e8b068978c918d0444c8b13 (chore: dogfood podras — managed block, curation scaffold, committed brief); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); 9c4422b054a08f53ceb8d637e464d4e828178934 (chore(openspec): adopt the 2.1 artifact layout); 9d95cd5e761feeed887f538e20f0c9c4fb2a9416 (chore(gates): render the managed gate blocks from .ddl/config.toml); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `add-cross-tool-trace-ingestion` changed 13 days ago, `add-plugin-trust-model` changed 13 days ago, `adopt-genesis` changed 13 days ago, `fix-gate-approval-first-and-oracle-timeout` changed 6 days ago",
+              "reason": "orphan_commits: 15 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `fix-gate-approval-first-and-oracle-timeout` changed 8 days ago",
               "signals": [
                 {
                   "kind": "orphan_commits",
-                  "reason": "22 commits in the 14-day window link no tracker id or open work-item path: 01b44d833622a923674404235932be4fa7663b7a (release: 2026.11.17 — layout-aware openspec pointer; green pre-commit); 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 21b4e0b4b2ef7d1d6a0bf3b65482f97619dad37d (spec: make the corpus valid under openspec 2.1.0); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5a9a1358350df5ba392158066fba7315c5192321 (fix(pipeline): terminate the bail macro so the newer-stable lint passes); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 632aab2da537a86a95f5f735a73dc3e644c93cb8 (chore(skills): retire the pre-2.1 openspec workflows); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 936512c7898aea0f5908bdf7b665524bd9975c1a (chore(openspec): migrate project.md into config.yaml; pin 2.1.0); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a29756b1391a1f46e8b068978c918d0444c8b13 (chore: dogfood podras — managed block, curation scaffold, committed brief); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); 9c4422b054a08f53ceb8d637e464d4e828178934 (chore(openspec): adopt the 2.1 artifact layout); 9d95cd5e761feeed887f538e20f0c9c4fb2a9416 (chore(gates): render the managed gate blocks from .ddl/config.toml); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
+                  "reason": "15 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
                 },
                 {
                   "kind": "spec_change_without_bead",
-                  "reason": "openspec changes link no tracker id: `add-cross-tool-trace-ingestion` changed 13 days ago, `add-plugin-trust-model` changed 13 days ago, `adopt-genesis` changed 13 days ago, `fix-gate-approval-first-and-oracle-timeout` changed 6 days ago"
+                  "reason": "openspec changes link no tracker id: `fix-gate-approval-first-and-oracle-timeout` changed 8 days ago"
                 }
               ],
               "status": "amber"
             },
             "in_flight": [
               {
-                "age_days": 53,
+                "age_days": 55,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-0awg",
@@ -112,7 +112,7 @@
                 "title": "Invalidate hook approval when repository identity or script contents change"
               },
               {
-                "age_days": 20,
+                "age_days": 22,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-4rn7",
@@ -122,7 +122,7 @@
                 "title": "Triage ah check: 426 structural spec-test findings (381 no-tests-declared, 39 no-toml, 4 orphan-toml, 2 slug-collision)"
               },
               {
-                "age_days": 15,
+                "age_days": 17,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-4wp8",
@@ -132,7 +132,7 @@
                 "title": "Research: Hegel property-based testing plan (antithesis-research)"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-fvhv",
@@ -142,7 +142,7 @@
                 "title": "QA round: 100+ wai CLI findings across usability, docs, scope, code quality, and test coverage"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-fvhv.84",
@@ -152,7 +152,7 @@
                 "title": "Scope: Define product boundary between workflow management and repository-hygiene auditing"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-fvhv.93",
@@ -162,7 +162,7 @@
                 "title": "Scope: Evaluate plugin-system scope against maintenance budget"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-fvhv.94",
@@ -172,7 +172,7 @@
                 "title": "Scope: Clarify tutorial target audience and success criteria"
               },
               {
-                "age_days": 20,
+                "age_days": 22,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-g2iv",
@@ -182,7 +182,7 @@
                 "title": "lefthook spk-lint gate calls wrong linter for openspec tree"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-j333",
@@ -192,7 +192,7 @@
                 "title": "Adopt kaya: research record as the single source of truth"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-j333.1",
@@ -202,7 +202,7 @@
                 "title": "Bootstrap kaya record: inventory, seed, capture recipe, kaya check green locally"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [
                   "wai-j333.1"
                 ],
@@ -214,7 +214,7 @@
                 "title": "kaya record gates: hooks, CI parity, record-lag"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [
                   "wai-j333.5"
                 ],
@@ -226,7 +226,7 @@
                 "title": "kaya publication: generated dossier in docs + link check"
               },
               {
-                "age_days": 6,
+                "age_days": 8,
                 "blocked_by": [
                   "wai-j333.6"
                 ],
@@ -238,7 +238,7 @@
                 "title": "kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement"
               },
               {
-                "age_days": 15,
+                "age_days": 17,
                 "blocked_by": [
                   "wai-4wp8"
                 ],
@@ -250,7 +250,7 @@
                 "title": "Implement Hegel property tests"
               },
               {
-                "age_days": 15,
+                "age_days": 17,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-y3p7",
@@ -263,7 +263,7 @@
             "needs_retriage": [],
             "next": [
               {
-                "age_days": 53,
+                "age_days": 55,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-0awg",
@@ -273,7 +273,7 @@
                 "title": "Invalidate hook approval when repository identity or script contents change"
               },
               {
-                "age_days": 20,
+                "age_days": 22,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-4rn7",
@@ -283,7 +283,7 @@
                 "title": "Triage ah check: 426 structural spec-test findings (381 no-tests-declared, 39 no-toml, 4 orphan-toml, 2 slug-collision)"
               },
               {
-                "age_days": 15,
+                "age_days": 17,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-4wp8",
@@ -293,7 +293,7 @@
                 "title": "Research: Hegel property-based testing plan (antithesis-research)"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-fvhv",
@@ -303,7 +303,7 @@
                 "title": "QA round: 100+ wai CLI findings across usability, docs, scope, code quality, and test coverage"
               },
               {
-                "age_days": 202,
+                "age_days": 204,
                 "blocked_by": [],
                 "confirmed_at": null,
                 "id": "wai-fvhv.84",
@@ -316,6 +316,12 @@
             "parked": [],
             "purpose_lite": null,
             "recent": [
+              {
+                "committed_at": "2026-12-01T22:03:48Z",
+                "outcome": null,
+                "sha": "8353224c9f1f6ebb53421f6be79d86cb376e8bdf",
+                "subject": "adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)"
+              },
               {
                 "committed_at": "2026-12-01T18:50:56Z",
                 "outcome": null,
@@ -339,28 +345,22 @@
                 "outcome": null,
                 "sha": "83c8ac1827c93e68d8db102db45fee312e021654",
                 "subject": "fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only"
-              },
-              {
-                "committed_at": "2026-12-01T17:30:30Z",
-                "outcome": null,
-                "sha": "fa358ff9b6926e8e7d3cef536440564242925c50",
-                "subject": "release: v2026.12.1"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "f44b46df79ea9b6a0a71d88f6fe1516908e9e8ac3db58c5df97bdad2d047c479",
+            "source_hash": "b0ffb1ef8f993141a2bf3841eb21781a0eb10eb8343e94e1391921577bad9d14",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-01T15:15:34Z",
+                "observed_at": "2026-12-03T18:28:26Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-01T18:50:56Z",
+                "observed_at": "2026-12-01T22:03:48Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -382,16 +382,16 @@
                 "detail": null,
                 "name": "curation",
                 "observed_at": "2026-11-18T21:12:08.489748936Z",
-                "staleness": "fresh",
+                "staleness": "stale",
                 "status": "present"
               }
             ],
             "truncation": {
               "applied": true,
               "omitted_counts": {
-                "blocked": 3,
-                "in_flight": 87,
-                "next": 89,
+                "blocked": 2,
+                "in_flight": 97,
+                "next": 100,
                 "recent": 195
               }
             },
@@ -417,8 +417,8 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-01T22:03:20.202909348+00:00",
-        "staleness": "stale",
+        "observed_at": "2026-12-03T18:32:48.132317291+00:00",
+        "staleness": "fresh",
         "payload": [
           {
             "comment_count": 0,
@@ -880,6 +880,130 @@
             "status": "open",
             "title": "QA round: 100+ wai CLI findings across usability, docs, scope, code quality, and test coverage",
             "updated_at": "2026-09-29T10:23:54Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:26Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#21 (bug) from akielbowicz/finanzas, wai 2026.7.28. Re-grounded: still possible at main @ 8353224; no unification landed since.\n\nGrounded: wai sync --status (src/commands/sync.rs:155-181 print_sync_status) special-cases the claude-code sentinel (mtime staleness via destination_is_stale :62-77 + claude_code_needs_sync :26-45, which duplicates sync_core's traversal per its own comment), while wai doctor's agent-config-sync (src/commands/doctor/checks_sync.rs:85-123 check_projection) has NO claude-code branch: it joins the sentinel as a literal path (project_root.join(\"claude-code\"), :96) which never exists -> permanently reports \"Target not synced\" (unsynced_entry :186-203) regardless of real state. Doctor's --fix exec dispatch (:196-201) has symlink/inline/reference arms only - builtin sentinels are a no-op there too. Opposite divergence: for regular targets sync --status reports \"synced\" on mere target existence (:175-179) while doctor verifies symlinks/hashes. Two independent deserializers exist (checks_sync::ProjectionEntry + to_sync_projection vs sync_core::Projection).\n\nFix shape: hoist one projection_sync_state(...) into sync_core consumed by both print_sync_status and check_projection; dedupe the claude-code traversal against sync_core::hierarchical_skills; add builtin arms (claude-code -> execute_claude_code, .agents -> execute_agents_projection) to doctor's unsynced_entry dispatch; single deserializer on sync_core::Projection.\n\nTest: fixture workspace with skills + synced .claude/commands - doctor reports no finding for the claude-code projection and sync --status agrees; stale copy -> both report needs-sync; doctor --fix actually syncs the sentinel.\n",
+            "external_ref": "gh-21",
+            "id": "wai-ogtw",
+            "issue_type": "bug",
+            "labels": [
+              "bug",
+              "doctor",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 120,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "doctor agent-config-sync diverges from sync --status for claude-code sentinel; --fix no-op (gh#21)",
+            "updated_at": "2026-12-03T18:28:26Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:24Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#35 (friction) from charly-vibes/tambor; the epic-orchestrator half was fixed by wai-lqdr (closed, be439f5).\n\nGrounded (still broken for tdd-ro5): bundled_oracles_for (src/commands/pipeline/setup.rs:164-186) ships tdd-ro5 ONLY release-docs-fresh.sh, while src/templates/tdd-ro5.toml declares tests-pass oracle gates at lines 114/157/207/266 (+ release-docs-fresh at 270-271). Fresh `wai pipeline init tdd-ro5` dies at first gate evaluation: resolve_oracle_command (gates.rs:559-571) errors \"Oracle 'tests-pass' not found\". doctor only warns about unresolvable references (checks_pipeline.rs:195+); it does not scaffold.\n\nRemaining asks:\n1. Bundle tests-pass.sh for tdd-ro5 (mirror the epic-orchestrator arm; regression-suite pattern: tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs).\n2. --runner <cmd> flag on pipeline init (PipelineCommands::Init is name-only, src/cli/subcommands.rs:347-352) to wire the project's test runner into the generated tests-pass oracle, incl. documented benign exit codes.\n3. Manifest-aware release-docs-fresh.sh: still hard-codes Cargo.toml (exit 1 \"Cargo.toml not found\"; version via sed) - detect Cargo.toml/package.json/pyproject.toml; tool-detection machinery already exists in wai.\n4. Decide the upgrade path: write_executable_if_absent (setup.rs:160-163) never refreshes already-scaffolded scripts and repo-local .wai/resources/oracles/ copies are not synced on re-init.\n\nTest: extend tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs - tests-pass.sh lands on tdd-ro5 init; --runner test asserting the generated oracle references the runner.\n",
+            "external_ref": "gh-35",
+            "id": "wai-0g2v",
+            "issue_type": "bug",
+            "labels": [
+              "bug",
+              "pipeline",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 90,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "pipeline init tdd-ro5: tests-pass oracle referenced 4x but not bundled; --runner flag; manifest-aware release-docs-fresh (gh#35)",
+            "updated_at": "2026-12-03T18:28:24Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:23Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#32 (wai reflect exit 1) plus the empty bodies of gh#67/gh#50 - all filed via `wai feedback` and all missing the actual error text.\n\nGrounded: src/main.rs:87-102 handle_command_error persists the scratch with `message: None` hardcoded; src/commands/feedback.rs:143-200 resolve_content builds the gh body from command/exit/kind/footer only and never renders rec.message - even a captured message would not appear. ErrorRecord already carries a message field (genesis 0.15).\n\nConsequence: error reports are undiagnosable post-hoc. For gh#32 specifically the likeliest cause is reflect's no-LLM bail (\"No LLM available. Configure one in .wai/config.toml under [llm], or set ANTHROPIC_API_KEY.\", src/commands/reflect/mod.rs:297-302) or detect_output_targets (mod.rs:33-60); no reflect behavior fix shipped since the Oct 5 filing, but without the message the root cause is unknowable - that is this ticket's defect.\n\nFix shape: write Some(err.to_string()) in handle_command_error (downstream redactor already exists) and render rec.message in the feedback body builder.\n\nTest: force a command failure in a temp workspace; assert the scratch record's message is Some and `wai feedback bug --from-last-error --dry-run` body contains it.\n",
+            "external_ref": "gh-32",
+            "id": "wai-m4nd",
+            "issue_type": "bug",
+            "labels": [
+              "bug",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 30,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "feedback error scratch drops message (message: None) - gh reports undiagnosable (gh#32, gh#67, gh#50)",
+            "updated_at": "2026-12-03T18:28:23Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:23Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#64 (bug,feedback) from charly-vibes/tambor, wai 2026.11.17.\n\nGrounded: the gate oracle runner treats ANY non-zero exit as failure - oracle_outcome (src/commands/pipeline/gates.rs:653-665): success -> Passed, else Failed(stderr or \"exit code N\"); push_oracle_failure (gates.rs:522-545) blocks advancement. No tolerated/benign-code concept exists. The testaruda tolerance contract (0/10/20 green; 4 = stale-store retry) lives only in consumer justfiles (justfile:40-60 in this repo). A tests-pass oracle wrapping `testaruda exec` therefore hard-fails gates on 10 (\"no tests selected\") and 20.\n- Nuance: the bundled tests-pass.sh (src/templates/oracles/tests-pass.sh) is grep-only evidence checking (exits 0/1 only) and cannot emit 10/20 today; the failure bites when a repo replaces it with a real runner (what tambor did).\n- 0-item semantics: scope \"artifact\" with zero applicable artifacts -> zero invocations -> vacuous pass (run_oracle, gates.rs:471-514); scope \"all\" passes early (477-480). Prior art for explicit zero-handling: wai pipeline wait WaitOutcome::ZeroChecks -> exit 0 (src/pipeline_wait.rs).\n\nFix shape (needs a decision first, hence design lane): (a) tolerate_exit list on OracleGate (model.rs:80-93) wired through run_oracle/oracle_outcome, and/or (b) a runner-wrapping tests-pass.sh variant encoding 0|10|20 + exit-4 retry; make vacuous-pass explicit rather than accidental.\n\nTest: oracle_outcome unit tests for tolerated codes; gate integration test where a 10-exit oracle passes with tolerate_exit set.\n",
+            "external_ref": "gh-64",
+            "id": "wai-vi8x",
+            "issue_type": "bug",
+            "labels": [
+              "bug",
+              "pipeline",
+              "tests"
+            ],
+            "metadata": {
+              "estimate_minutes": 60,
+              "lane": "design"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "gate oracle runner fails testaruda tolerated exit codes 10/20; 0-item vacuous pass (gh#64)",
+            "updated_at": "2026-12-03T18:28:23Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:21Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#69 (bug,feedback), filed 2026-12-03 against wai 2026.12.1.\n\nGrounded in current implementation (main @ 8353224):\n- `PipelineCommands::Approve` exists and dispatches (src/commands/pipeline/mod.rs:50 -> cmd_approve, orchestration/advance.rs:198); takes no flags - no AFK pre-authorization option.\n- Clap docs for approve exist (src/cli/subcommands.rs:405-415) but are unreachable: src/main.rs:47-50 intercepts --help via help::try_render_help before Cli::parse; compound key \"pipeline approve\" is absent from HELP_ENTRIES, so the fallback (src/help.rs:866-880) renders generic pipeline help.\n- HELP_ENTRIES \"pipeline\" (src/help.rs:414-462) omits approve/gates/check from examples and advanced_options.\n- start success output (orchestration/start.rs:56-62) prints only the env export + step prompt (print_step, queries.rs:619-627); the human-approval checkpoint message surfaces only in gate paths (gates.rs:422-436 approval_failures -> \"Run 'wai pipeline approve' when ready.\"; ship-close wording authored in src/templates/tdd-ro5.toml:277).\n- Approval is per-step opt-in via [steps.gate.approval] (model.rs:102-108); omitting it removes the checkpoint but nothing documents this as the AFK story; `pipeline bypass` is telemetry-only.\n\nFix shape:\n1. help.rs HELP_ENTRIES: add approve (and gates/check) to pipeline examples/advanced_options; make compound \"pipeline approve\"/\"pipeline start\" render real usage (or defer subcommand --help to clap).\n2. start output: append checkpoint/gates hint after print_step (format_gate_summary already imported in queries.rs:12-14).\n3. Optional explicit AFK opt-in (start flag or per-project config) recording ship-close approval as pre-granted; default stays human-in-the-loop.\n4. Sync clap-side docs (src/cli/mod.rs:345-355, subcommands.rs:304-322).\n\nTest: extend src/help.rs unit tests (pattern: pipeline_start_falls_back_to_pipeline_help, help.rs:938-944) - \"pipeline approve --help\" renders approve usage; start-output test asserting the checkpoint hint appears when the definition declares an approval gate.\n",
+            "external_ref": "gh-69",
+            "id": "wai-urw3",
+            "issue_type": "bug",
+            "labels": [
+              "bug",
+              "documentation",
+              "pipeline"
+            ],
+            "metadata": {
+              "estimate_minutes": 90,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "pipeline approve/gates missing from help; start output hides ship-close checkpoint (gh#69)",
+            "updated_at": "2026-12-03T18:28:21Z"
           },
           {
             "comment_count": 0,
@@ -1848,6 +1972,102 @@
             "status": "open",
             "title": "Design: absorb sync into doctor --fix",
             "updated_at": "2026-07-08T15:22:27Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:26Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#68 (genesis-vibes 0.16.0 released, 2026-11-30). One evaluation ticket for the release-announcement pile (gh#19..#68) instead of per-release tickets - pattern: wai-dlyl (bumped 0.10 -> 0.11).\n\nGrounded: Cargo.toml:78 pins genesis-vibes = { version = \"0.15\", features = [\"update-check\"] } - caret semantics exclude 0.16.0. The announcement notes the manifest pin must be bumped and suggests Dependabot (.github/dependabot.yml in genesis) or a manual bump. Intermediate announcements are informational; the tree is at 0.15.\n\nTask: review genesis 0.16.0 changelog (github.com/charly-vibes/genesis/blob/main/CHANGELOG.md), decide adoption (breaking changes? shared infra wai still reimplements? - lineage wai-hc8j/wai-xkoq), bump pin, cargo update, run gates. Consider enabling Dependabot as the systemic fix.\n\nTest: just test green after bump; CHANGELOG/version consistency per release convention.\n",
+            "external_ref": "gh-68",
+            "id": "wai-fqbi",
+            "issue_type": "chore",
+            "labels": [
+              "dependencies"
+            ],
+            "metadata": {
+              "estimate_minutes": 30,
+              "lane": "review"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "evaluate genesis-vibes pin bump 0.15 -> 0.16.0 (gh#68)",
+            "updated_at": "2026-12-03T18:28:26Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:25Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#48 (friction) from arltificial/bogart, wai 2026.10.10. Re-grounded against main @ 8353224: the headline claim is STALE, the rest hold.\n\nStale: `wai new project` no longer silently creates in a global ~/.wai/projects/ workspace - require_project (src/commands/mod.rs:427 -> config.rs:220 find_project_root) walks up for .wai/ only and fails with NotInitialized (\"Run `wai init` or `wai new project <name>` first\", src/error.rs:15-20). No .git detection, no home fallback anywhere (only global_resources_dir/user_config_dir exist; never used to scaffold projects).\n\nStill valid:\n- No flag selects the workspace: NewCommands::Project { name, --template } only (src/cli/subcommands.rs:7-17).\n- Success output prints the name but never the path (src/commands/new.rs:52 \"Created project '<name>'\"; projects land at <root>/.wai/projects/<name> implicitly).\n- wai init auto-commits .wai/ unconditionally when .git exists (\"chore: init wai workspace\", src/commands/init.rs:243-260 try_git_commit; no opt-out).\n- wai init --name on an initialized workspace is silently ignored (reinit_existing, init.rs:71-119 never writes name to config.toml) - rename remains impossible via CLI; docs forbid hand-editing .wai/config.toml.\n\nFix shape: print the resolved project path on create; --no-commit (or prompt) for init; honor --name on reinit via ProjectConfig::save (config.rs:207); only add a workspace-target flag if a global target is ever wanted again.\n\nTest: new.rs output test asserting the path appears; init --no-commit test asserting no git commit in a temp git repo; reinit --name test asserting config.toml updated.\n",
+            "external_ref": "gh-48",
+            "id": "wai-a2s9",
+            "issue_type": "feature",
+            "labels": [
+              "usability",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 60,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "new/init UX: print created path; init auto-commit opt-out; honor init --name (gh#48)",
+            "updated_at": "2026-12-03T18:28:25Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:25Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#62 (friction,feedback) from tambor-ip9 TypeScript adoption.\n\nGrounded: zero TS-conventions guidance ships today. wai way topics are embedded raw-string guides in src/commands/way/guide/ (AVAILABLE_TOPICS, src/commands/way/mod.rs:111: ai, ci, code-quality, coverage, devxp, docs, gh, hooks, issues, specs, testing). Incidental TS mentions only (code_quality.rs:35 pretender languages; coverage.rs vitest/nyc; hooks.rs/ci.rs eslint-as-tool). wai reflect writes per-project reflections to .wai/resources/reflections/ (reflect/meta.rs:62) and is NOT a channel for shipped guidance.\n\nContent (from the issue): typescript-eslint recommended + three typed rules first (no-floating-promises; switch-exhaustiveness-check with considerDefaultExhaustiveForUnions:true; no-unnecessary-condition); tsconfig strict flags; bracket-access convention for index-signature/dollar-path state; underscore-prefix unused keeping tsc and eslint aligned; declare var (not let) for ambient globals; honest widening at untrusted boundaries instead of inline disables; staged adoption - defer full strictTypeChecked tier.\n\nFix shape: new src/commands/way/guide/typescript.rs following the code_quality.rs raw-string facilitation-guide pattern (+ guide_typescript(repo_root) detection for placeholder substitution); wire three points: guide/mod.rs mod+re-export, way/mod.rs AVAILABLE_TOPICS + print_topic_guide match + import; optional hygiene check in src/commands/way/checks/; one line in docs/src/commands.md under wai way.\n\nTest: topic-listing test includes typescript; guide renders with placeholders substituted (follow existing guide tests).\n",
+            "external_ref": "gh-62",
+            "id": "wai-tr9a",
+            "issue_type": "feature",
+            "labels": [
+              "documentation",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 60,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "wai way: add typescript guide (typescript-eslint + tsconfig strict conventions) (gh#62)",
+            "updated_at": "2026-12-03T18:28:25Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-03T18:28:22Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: gh#67 + gh#50 (bug,feedback) - same command filed twice from charly-vibes/wild (wai 2026.11.17 / 2026.10.10).\n\nGrounded: `wai add review --reviews <file.md> --verdict pass` still exits 1 by design - --reviews names the TARGET ARTIFACT (validate_review_target, src/commands/add/review.rs:119-146): a bare filename that must exist under the resolved project's research/plans/designs/handoffs/reviews dir; cwd files are never consulted; path separators rejected. With no positional content and no --file, get_content (src/commands/add/helpers.rs:10-19) also hard-fails. Verdict parsing is NOT the cause ('pass' is valid, review.rs:161-175).\n- The stderr message itself is useful; the gh reports are empty because the feedback scratch drops the message - see companion ticket (message: None in src/main.rs:96).\n- wai-lrlz (--reviews invisible in help) is closed/fixed: clap + help table + docs all document it now.\n\nFix shape: clearer combined error for the common misuse - when --reviews names an existing cwd file that is not a project artifact, say so and suggest --file; include the resolved project dir in \"artifact not found\".\n\nTest: unit tests over the review validation chain - cwd-file case yields did-you-mean---file guidance; path-with-separator rejection unchanged.\n",
+            "external_ref": "gh-67",
+            "id": "wai-fz91",
+            "issue_type": "bug",
+            "labels": [
+              "bug",
+              "usability",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 30,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "add review: misleading exit-1 when --reviews names a cwd file without content (gh#67, gh#50)",
+            "updated_at": "2026-12-03T18:28:22Z"
           },
           {
             "comment_count": 0,
@@ -3321,19 +3541,19 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-01T22:03:20.221224902+00:00",
+        "observed_at": "2026-12-03T18:32:48.147244610+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 0,
+          "ahead": 1,
           "behind": 0,
           "branch": "main",
-          "dirty_files": 45,
+          "dirty_files": 27,
           "upstream_detail": null
         }
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-01T22:03:20.462576826+00:00",
+        "observed_at": "2026-12-03T18:32:48.368983093+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 17,
