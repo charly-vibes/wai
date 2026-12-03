@@ -2,29 +2,13 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::Path;
 
-use serde::Deserialize;
-
 use crate::config::agent_config_dir;
-use crate::sync_core::Projection;
+use crate::sync_core::{Projection, ProjectionsConfig, SyncState, projection_sync_state};
 
 use super::WaiCheckEntry;
 use genesis::doctor::CheckStatus;
 
 type ExecuteFn = fn(&Path, &Path, &Projection) -> miette::Result<()>;
-
-#[derive(Deserialize)]
-pub(super) struct ProjectionsConfig {
-    #[serde(default)]
-    pub(super) projections: Vec<ProjectionEntry>,
-}
-
-#[derive(Deserialize)]
-pub(super) struct ProjectionEntry {
-    pub(super) target: String,
-    pub(super) strategy: String,
-    #[serde(default)]
-    pub(super) sources: Vec<String>,
-}
 
 pub(super) fn check_agent_config_sync(project_root: &Path) -> Vec<WaiCheckEntry> {
     let config_dir = agent_config_dir(project_root);
@@ -79,7 +63,7 @@ pub(super) fn check_agent_config_sync(project_root: &Path) -> Vec<WaiCheckEntry>
 pub(super) fn check_projection(
     project_root: &Path,
     config_dir: &Path,
-    proj: &ProjectionEntry,
+    proj: &Projection,
 ) -> Vec<WaiCheckEntry> {
     let mut results = Vec::new();
 
@@ -95,6 +79,18 @@ pub(super) fn check_projection(
                 fix_fn: None,
             });
         }
+    }
+
+    // Built-in targets (claude-code, .agents) have no strategy file layout of
+    // their own; use the shared on-disk state check.
+    if proj.target == "claude-code" || proj.target == ".agents" {
+        return match projection_sync_state(project_root, config_dir, proj) {
+            SyncState::Synced => vec![pass_sync_entry(
+                &format!("Projection → {}", proj.target),
+                "In sync",
+            )],
+            SyncState::NeedsSync | SyncState::NotSynced => vec![unsynced_entry(config_dir, proj)],
+        };
     }
 
     let target_path = project_root.join(&proj.target);
@@ -120,14 +116,6 @@ pub(super) fn check_projection(
     }
 
     results
-}
-
-fn to_sync_projection(proj: &ProjectionEntry) -> Projection {
-    Projection {
-        target: proj.target.clone(),
-        strategy: proj.strategy.clone(),
-        sources: proj.sources.clone(),
-    }
 }
 
 fn pass_sync_entry(name: &str, message: &str) -> WaiCheckEntry {
@@ -161,9 +149,9 @@ fn fail_sync_entry(name: &str, message: String) -> WaiCheckEntry {
 }
 
 /// Warning entry with a "Run: wai sync" fix that re-executes `exec` for this projection.
-fn unsynced_with_exec(config_dir: &Path, proj: &ProjectionEntry, exec: ExecuteFn) -> WaiCheckEntry {
+fn unsynced_with_exec(config_dir: &Path, proj: &Projection, exec: ExecuteFn) -> WaiCheckEntry {
     let config_dir = config_dir.to_path_buf();
-    let sync_proj = to_sync_projection(proj);
+    let sync_proj = proj.clone();
     let name = format!("Projection → {}", proj.target);
     WaiCheckEntry {
         name,
@@ -176,19 +164,29 @@ fn unsynced_with_exec(config_dir: &Path, proj: &ProjectionEntry, exec: ExecuteFn
     }
 }
 
-fn unsynced_entry(config_dir: &Path, proj: &ProjectionEntry) -> WaiCheckEntry {
-    let exec: ExecuteFn = match proj.strategy.as_str() {
-        "symlink" => crate::sync_core::execute_symlink,
-        "inline" => crate::sync_core::execute_inline,
-        "reference" => crate::sync_core::execute_reference,
-        _ => |_project_root, _config_dir, _proj| Ok(()),
+fn unsynced_entry(config_dir: &Path, proj: &Projection) -> WaiCheckEntry {
+    let exec: ExecuteFn = if proj.target == "claude-code" {
+        |project_root, config_dir, _proj| {
+            crate::sync_core::execute_claude_code(project_root, config_dir)
+        }
+    } else if proj.target == ".agents" {
+        |project_root, config_dir, _proj| {
+            crate::sync_core::execute_agents_projection(project_root, config_dir)
+        }
+    } else {
+        match proj.strategy.as_str() {
+            "symlink" => crate::sync_core::execute_symlink,
+            "inline" => crate::sync_core::execute_inline,
+            "reference" => crate::sync_core::execute_reference,
+            _ => |_project_root, _config_dir, _proj| Ok(()),
+        }
     };
     unsynced_with_exec(config_dir, proj, exec)
 }
 
 fn check_symlink_strategy(
     config_dir: &Path,
-    proj: &ProjectionEntry,
+    proj: &Projection,
     target_path: &Path,
 ) -> Vec<WaiCheckEntry> {
     let mut results = Vec::new();
@@ -212,7 +210,7 @@ fn check_symlink_strategy(
             "Symlink issues detected".to_string()
         };
         let config_dir = config_dir.to_path_buf();
-        let sync_proj = to_sync_projection(proj);
+        let sync_proj = proj.clone();
         results.push(WaiCheckEntry {
             name: format!("Projection → {}", proj.target),
             status: CheckStatus::Warn,
@@ -305,7 +303,7 @@ fn link_missing_or_mismatched(link_path: &Path, _expected: &Path) -> bool {
 /// Shared comparison flow for content-hash strategies (inline / reference).
 fn check_hashed_strategy(
     config_dir: &Path,
-    proj: &ProjectionEntry,
+    proj: &Projection,
     target_path: &Path,
     expected_content: String,
     exec: ExecuteFn,
@@ -323,7 +321,7 @@ fn check_hashed_strategy(
 
     if expected_hash != actual_hash {
         let config_dir = config_dir.to_path_buf();
-        let sync_proj = to_sync_projection(proj);
+        let sync_proj = proj.clone();
         results.push(WaiCheckEntry {
             name: format!("Projection → {}", proj.target),
             status: CheckStatus::Warn,
@@ -345,7 +343,7 @@ fn check_hashed_strategy(
 
 fn check_inline_strategy(
     config_dir: &Path,
-    proj: &ProjectionEntry,
+    proj: &Projection,
     target_path: &Path,
 ) -> Vec<WaiCheckEntry> {
     let expected_content = build_inline_content(config_dir, &proj.sources);
@@ -360,7 +358,7 @@ fn check_inline_strategy(
 
 fn check_reference_strategy(
     config_dir: &Path,
-    proj: &ProjectionEntry,
+    proj: &Projection,
     target_path: &Path,
 ) -> Vec<WaiCheckEntry> {
     let expected_content = build_reference_content(config_dir, &proj.sources);

@@ -510,3 +510,126 @@ fn reference_creates_file_when_missing() {
     let content = fs::read_to_string(&target_path).unwrap();
     assert!(content.contains("References to agent config sources"));
 }
+
+// ── projection_sync_state tests ───────────────────────────────────────────
+
+#[test]
+fn claude_code_state_synced_after_sync() {
+    let tmp = TempDir::new().unwrap();
+    let (root, config) = make_config_dir(&tmp);
+
+    make_skill(
+        &config,
+        "issue",
+        "gather",
+        "---\nname: issue/gather\ndescription: Gather issue context\n---\n\nBody.\n",
+    );
+    execute_claude_code(&root, &config).unwrap();
+
+    let proj = Projection {
+        target: "claude-code".into(),
+        strategy: String::new(),
+        sources: vec!["skills".into()],
+    };
+    assert_eq!(
+        projection_sync_state(&root, &config, &proj),
+        SyncState::Synced
+    );
+}
+
+#[test]
+fn claude_code_state_not_synced_when_commands_missing() {
+    let tmp = TempDir::new().unwrap();
+    let (root, config) = make_config_dir(&tmp);
+
+    make_skill(
+        &config,
+        "issue",
+        "gather",
+        "---\nname: issue/gather\ndescription: Gather issue context\n---\n\nBody.\n",
+    );
+
+    let proj = Projection {
+        target: "claude-code".into(),
+        strategy: String::new(),
+        sources: vec!["skills".into()],
+    };
+    assert_eq!(
+        projection_sync_state(&root, &config, &proj),
+        SyncState::NotSynced
+    );
+}
+
+#[test]
+fn claude_code_state_needs_sync_when_stale() {
+    let tmp = TempDir::new().unwrap();
+    let (root, config) = make_config_dir(&tmp);
+
+    make_skill(
+        &config,
+        "issue",
+        "gather",
+        "---\nname: issue/gather\ndescription: Gather issue context\n---\n\nBody.\n",
+    );
+    execute_claude_code(&root, &config).unwrap();
+
+    // New skill added after the last sync → stale.
+    make_skill(
+        &config,
+        "issue",
+        "triage",
+        "---\nname: issue/triage\ndescription: Triage issues\n---\n\nBody.\n",
+    );
+
+    let proj = Projection {
+        target: "claude-code".into(),
+        strategy: String::new(),
+        sources: vec!["skills".into()],
+    };
+    assert_eq!(
+        projection_sync_state(&root, &config, &proj),
+        SyncState::NeedsSync
+    );
+}
+
+#[test]
+fn agents_state_synced_after_sync() {
+    let tmp = TempDir::new().unwrap();
+    let (root, config) = make_config_dir(&tmp);
+
+    // Seed a skill: execute_agents_projection no-ops without a skills dir
+    // ("nothing to sync"), so .agents would never exist to be Synced.
+    make_skill(
+        &config,
+        "issue",
+        "gather",
+        "---\nname: issue/gather\ndescription: Gather issue context\n---\n\nBody.\n",
+    );
+    execute_agents_projection(&root, &config).unwrap();
+
+    let proj = Projection {
+        target: ".agents".into(),
+        strategy: "symlink".into(),
+        sources: vec!["skills".into()],
+    };
+    assert_eq!(
+        projection_sync_state(&root, &config, &proj),
+        SyncState::Synced
+    );
+}
+
+#[test]
+fn agents_state_not_synced_when_missing() {
+    let tmp = TempDir::new().unwrap();
+    let (root, config) = make_config_dir(&tmp);
+
+    let proj = Projection {
+        target: ".agents".into(),
+        strategy: "symlink".into(),
+        sources: vec!["skills".into()],
+    };
+    assert_eq!(
+        projection_sync_state(&root, &config, &proj),
+        SyncState::NotSynced
+    );
+}

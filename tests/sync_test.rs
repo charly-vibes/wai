@@ -60,7 +60,8 @@ fn sync_projects_inline_source_to_target_file() {
 /// Write a minimal pipeline TOML (with `[pipeline.metadata]`) into the
 /// workspace's pipelines dir so pipeline status discovery can load it.
 /// (Test-local copy of prime_test's helper — intentionally not shared.)
-fn write_pipeline(dir: &std::path::Path, name: &str, when: &str, steps: &[(&str, &str)]) {
+fn write_pipeline(dir: &std::path::Path, meta: (&str, &str), steps: &[(&str, &str)]) {
+    let (name, when) = meta;
     let pipelines_dir = dir.join(".wai/resources/pipelines");
     fs::create_dir_all(&pipelines_dir).unwrap_or_else(|e| panic!("unwrap failed: {e}"));
     let mut toml = String::new();
@@ -110,8 +111,7 @@ fn sync_active_run_includes_resume_the_orchestration() {
     // Active mid-flight pipeline run: step 0 of 2.
     write_pipeline(
         tmp.path(),
-        "research-flow",
-        "Use for research investigation",
+        ("research-flow", "Use for research investigation"),
         &[("gather", "Gather {topic}"), ("synth", "Synth {topic}")],
     );
     write_active_run(tmp.path(), "research-flow", 0);
@@ -169,4 +169,130 @@ fn sync_empty_workspace_succeeds_without_projections() {
         .output()
         .unwrap_or_else(|e| panic!("command should run: {e}"));
     assert!(out.status.success());
+}
+
+// ── claude-code builtin projection status (wai-ogtw / gh#21) ─────────────────
+
+fn write_skill(dir: &std::path::Path, category: &str, action: &str) {
+    let skill_dir = dir
+        .join(".wai/resources/agent-config/skills")
+        .join(category)
+        .join(action);
+    fs::create_dir_all(&skill_dir).unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    fs::write(
+        skill_dir.join("SKILL.md"),
+        format!(
+            "---\nname: \"{category}/{action}\"\ndescription: \"{category} {action}\"\n---\n\nBody.\n"
+        ),
+    )
+    .unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+}
+
+fn claude_code_projections_yml(dir: &std::path::Path) {
+    write_projections_yml(
+        dir,
+        "projections:\n  - target: claude-code\n    sources: [skills]\n",
+    );
+}
+
+/// sync.rs colors status markers via owo-colors, which ignores NO_COLOR;
+/// normalize before substring assertions.
+fn plain(s: &str) -> String {
+    s.split('\x1b')
+        .enumerate()
+        .map(|(i, seg)| {
+            if i == 0 {
+                seg.to_string()
+            } else {
+                seg.split_once('m')
+                    .map(|(_, rest)| rest)
+                    .unwrap_or("")
+                    .to_string()
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn claude_code_synced_fixture_doctor_and_status_agree() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    init_workspace(tmp.path());
+    write_skill(tmp.path(), "issue", "gather");
+    claude_code_projections_yml(tmp.path());
+
+    // Produce the synced state via the real sync command.
+    let out = wai_cmd(tmp.path())
+        .args(["sync"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    assert!(out.status.success());
+    assert!(
+        tmp.path().join(".claude/commands/issue/gather.md").exists(),
+        "sync should create the claude-code sentinel"
+    );
+
+    // sync --status reports synced.
+    let out = wai_cmd(tmp.path())
+        .args(["sync", "--status"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    let stdout = plain(&String::from_utf8_lossy(&out.stdout));
+    assert!(
+        stdout.contains("[synced]"),
+        "sync --status should report synced, got: {}",
+        stdout
+    );
+
+    // Doctor agrees: the agent-config-sync check carries no unsynced finding
+    // (pass entries render as "no issues found").
+    let out = wai_cmd(tmp.path())
+        .args(["doctor", "--json"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        !stdout.contains("Target not synced") && !stdout.contains("needs sync"),
+        "doctor should not flag the synced claude-code projection, got: {}",
+        stdout
+    );
+}
+
+#[test]
+fn claude_code_stale_fixture_doctor_and_status_agree() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    init_workspace(tmp.path());
+    write_skill(tmp.path(), "issue", "gather");
+    claude_code_projections_yml(tmp.path());
+
+    let out = wai_cmd(tmp.path())
+        .args(["sync"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    assert!(out.status.success());
+
+    // Touch the source so its mtime is newer than the projected copy.
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    write_skill(tmp.path(), "issue", "gather");
+
+    let out = wai_cmd(tmp.path())
+        .args(["sync", "--status"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    let stdout = plain(&String::from_utf8_lossy(&out.stdout));
+    assert!(
+        stdout.contains("[needs sync]"),
+        "sync --status should report needs sync, got: {}",
+        stdout
+    );
+
+    let out = wai_cmd(tmp.path())
+        .args(["doctor", "--json"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    let stdout = plain(&String::from_utf8_lossy(&out.stdout));
+    assert!(
+        stdout.contains("Target not synced"),
+        "doctor should flag the stale claude-code projection, got: {}",
+        stdout
+    );
 }

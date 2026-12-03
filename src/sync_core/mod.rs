@@ -13,13 +13,131 @@ use std::path::Path;
 use crate::context::current_context;
 use crate::error::WaiError;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub(crate) struct Projection {
     pub target: String,
     #[serde(default)]
     pub strategy: String,
     #[serde(default)]
     pub sources: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct ProjectionsConfig {
+    #[serde(default)]
+    pub projections: Vec<Projection>,
+}
+
+/// Observed on-disk sync state of one projection.
+///
+/// Shared by `sync --status` and the doctor agent-config-sync check so both
+/// agree, especially for the built-in `claude-code` / `.agents` targets that
+/// have no strategy file layout of their own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SyncState {
+    /// Target present and up to date.
+    Synced,
+    /// Target present but stale; re-run sync.
+    NeedsSync,
+    /// Target missing entirely.
+    NotSynced,
+}
+
+/// Shared on-disk sync-state check for one projection.
+///
+/// Built-in targets (`claude-code`, `.agents`) are verified against their
+/// source traversal; regular targets fall back to a target-existence check
+/// (doctor layers its strict per-strategy verification on top of this).
+pub(crate) fn projection_sync_state(
+    project_root: &Path,
+    config_dir: &Path,
+    proj: &Projection,
+) -> SyncState {
+    match proj.target.as_str() {
+        "claude-code" => {
+            let cc_dir = project_root.join(".claude").join("commands");
+            if !cc_dir.exists() {
+                return SyncState::NotSynced;
+            }
+            let skills_dir = config_dir.join("skills");
+            if !skills_dir.exists() {
+                return SyncState::Synced; // nothing to sync
+            }
+            let stale =
+                hierarchical_skills(&skills_dir)
+                    .into_iter()
+                    .any(|(category, action_path)| {
+                        let action = action_path
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .unwrap_or("");
+                        let dest = cc_dir.join(&category).join(format!("{}.md", action));
+                        destination_is_stale(&action_path.join("SKILL.md"), &dest)
+                    });
+            if stale {
+                SyncState::NeedsSync
+            } else {
+                SyncState::Synced
+            }
+        }
+        ".agents" => {
+            let target = project_root.join(".agents");
+            if !target.exists() {
+                return SyncState::NotSynced;
+            }
+            // No skills to project → existing .agents is as synced as it gets.
+            if !config_dir.join("skills").exists() {
+                return SyncState::Synced;
+            }
+            if agents_projection_up_to_date(&target, config_dir) {
+                SyncState::Synced
+            } else {
+                SyncState::NeedsSync
+            }
+        }
+        _ => {
+            if project_root.join(&proj.target).exists() {
+                SyncState::Synced
+            } else {
+                SyncState::NotSynced
+            }
+        }
+    }
+}
+
+/// True when the `.agents` symlink projection is already up to date.
+#[cfg(unix)]
+fn agents_projection_up_to_date(target: &Path, config_dir: &Path) -> bool {
+    let proj = Projection {
+        target: ".agents".to_string(),
+        strategy: "symlink".to_string(),
+        sources: vec!["skills".to_string()],
+    };
+    symlink_up_to_date(target, config_dir, &proj)
+}
+
+/// True when the `.agents` symlink projection is already up to date.
+#[cfg(not(unix))]
+fn agents_projection_up_to_date(_target: &Path, _config_dir: &Path) -> bool {
+    true
+}
+
+/// True when the destination is missing, unreadable, or older than the source.
+fn destination_is_stale(skill_file: &Path, dest: &Path) -> bool {
+    if !dest.exists() {
+        return true; // Missing destination
+    }
+    // Compare mtimes: stale destination means needs sync. An unreadable
+    // SOURCE is skipped (not conservative-true), matching the original
+    // per-artifact `if let Ok` semantics; an unreadable DESTINATION is
+    // treated as stale (conservative).
+    let Ok(src_mtime) = std::fs::metadata(skill_file).and_then(|m| m.modified()) else {
+        return false;
+    };
+    let Ok(dst_mtime) = std::fs::metadata(dest).and_then(|m| m.modified()) else {
+        return true;
+    };
+    src_mtime > dst_mtime
 }
 
 /// Ensure all parent directories of `path` exist (mkdir -p behaviour).

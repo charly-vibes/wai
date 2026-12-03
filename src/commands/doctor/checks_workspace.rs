@@ -194,13 +194,13 @@ fn wai_has_skills(config_dir: &Path) -> bool {
 ///   None  → file missing or unreadable/unparseable (coverage check should warn)
 ///   Some(vec) with items → projections configured (coverage check applies)
 ///   Some(empty vec) → user explicitly set projections: [] (suppress coverage warnings)
-fn load_projections(projections_path: &Path) -> Option<Vec<super::checks_sync::ProjectionEntry>> {
+fn load_projections(projections_path: &Path) -> Option<Vec<crate::sync_core::Projection>> {
     if !projections_path.exists() {
         return None;
     }
     std::fs::read_to_string(projections_path)
         .ok()
-        .and_then(|c| serde_yml::from_str::<super::checks_sync::ProjectionsConfig>(&c).ok())
+        .and_then(|c| serde_yml::from_str::<crate::sync_core::ProjectionsConfig>(&c).ok())
         .map(|cfg| cfg.projections)
 }
 
@@ -209,12 +209,12 @@ fn load_projections(projections_path: &Path) -> Option<Vec<super::checks_sync::P
 fn tool_projection_entry(
     tool_dir: &str,
     tool_name: &str,
-    projections: &[super::checks_sync::ProjectionEntry],
+    projections: &[crate::sync_core::Projection],
     has_skills: bool,
 ) -> WaiCheckEntry {
     let name = format!("Agent tool projection: {tool_name}");
     // Projections that target this tool dir or a sub-path of it
-    let covering: Vec<&super::checks_sync::ProjectionEntry> = projections
+    let covering: Vec<&crate::sync_core::Projection> = projections
         .iter()
         .filter(|p| p.target == tool_dir || p.target.starts_with(&format!("{tool_dir}/")))
         .collect();
