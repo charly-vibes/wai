@@ -36,6 +36,31 @@ fn pipeline_init_tdd_ro5_ships_release_oracle_script() {
 }
 
 #[test]
+fn pipeline_init_tdd_ro5_ships_tests_pass_oracle_script() {
+    let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    init_workspace(tmp.path());
+
+    let out = wai_cmd(tmp.path())
+        .args(["pipeline", "init", "tdd-ro5"])
+        .output()
+        .unwrap_or_else(|e| panic!("command should run: {e}"));
+    assert!(out.status.success());
+
+    let script = tmp.path().join(".wai/resources/oracles/tests-pass.sh");
+    let meta = fs::metadata(&script)
+        .unwrap_or_else(|e| panic!("pipeline init tdd-ro5 should ship tests-pass.sh: {e}"));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert!(
+            meta.permissions().mode() & 0o111 != 0,
+            "shipped oracle must be executable: {:?}",
+            script
+        );
+    }
+}
+
+#[test]
 fn release_oracle_accepts_fresh_docs() {
     let tmp = release_oracle_sandbox("2026.10.3", Some("2026.10.3"));
     let (code, stderr) = run_release_oracle(tmp.path());

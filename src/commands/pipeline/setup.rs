@@ -163,10 +163,16 @@ fn write_executable_if_absent(path: &std::path::Path, contents: &str) -> Result<
 /// gate references resolve out of the box. Returns (filename, contents) pairs.
 fn bundled_oracles_for(name: &str) -> Vec<(&'static str, &'static str)> {
     match name {
-        "tdd-ro5" => vec![(
-            "release-docs-fresh.sh",
-            include_str!("../../templates/oracles/release-docs-fresh.sh"),
-        )],
+        "tdd-ro5" => vec![
+            (
+                "release-docs-fresh.sh",
+                include_str!("../../templates/oracles/release-docs-fresh.sh"),
+            ),
+            (
+                "tests-pass.sh",
+                include_str!("../../templates/oracles/tests-pass.sh"),
+            ),
+        ],
         "epic-orchestrator" => vec![
             (
                 "tests-pass.sh",
