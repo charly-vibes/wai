@@ -2,14 +2,14 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-03T18:44:30.547045755+00:00",
+  "generated_at": "2026-12-03T19:41:26.525662685+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-03T18:44:28.560878572+00:00",
-        "staleness": "stale",
+        "observed_at": "2026-12-03T19:41:24.617664288+00:00",
+        "staleness": "fresh",
         "payload": {
           "cli_version": "0.4.0",
           "data": {
@@ -82,16 +82,16 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-03T18:44:28.483200341Z",
-            "head_sha": "b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8",
+            "generated_at": "2026-12-03T19:41:24.540104249Z",
+            "head_sha": "b38b7b20b5f563682584a3d0aa3070462fa47cef",
             "health": {
               "basis": "signals",
               "owner": null,
-              "reason": "orphan_commits: 16 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `fix-gate-approval-first-and-oracle-timeout` changed 8 days ago",
+              "reason": "orphan_commits: 18 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `fix-gate-approval-first-and-oracle-timeout` changed 8 days ago",
               "signals": [
                 {
                   "kind": "orphan_commits",
-                  "reason": "16 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
+                  "reason": "18 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
                 },
                 {
                   "kind": "spec_change_without_bead",
@@ -317,6 +317,18 @@
             "purpose_lite": null,
             "recent": [
               {
+                "committed_at": "2026-12-03T19:21:53Z",
+                "outcome": null,
+                "sha": "b38b7b20b5f563682584a3d0aa3070462fa47cef",
+                "subject": "chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)"
+              },
+              {
+                "committed_at": "2026-12-03T18:44:41Z",
+                "outcome": null,
+                "sha": "b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65",
+                "subject": "tickets: issue-review fixes over the gh-grounded batch (ro5)"
+              },
+              {
                 "committed_at": "2026-12-03T18:32:57Z",
                 "outcome": null,
                 "sha": "b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8",
@@ -333,34 +345,22 @@
                 "outcome": null,
                 "sha": "2ab444f0f390adcbb6f92febf63bd36c3a838646",
                 "subject": "docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)"
-              },
-              {
-                "committed_at": "2026-12-01T18:50:00Z",
-                "outcome": null,
-                "sha": "4b591c13140260cf6489ffb5e51a7ca13e0e8041",
-                "subject": "chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix"
-              },
-              {
-                "committed_at": "2026-12-01T17:46:00Z",
-                "outcome": null,
-                "sha": "23db9e9bd6bce3f2926edbbee472b681c1dff20a",
-                "subject": "fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "0d90b2fc1743d64fabde804055d961eb82ae39ecc6c60e1efc68f307e49ce70c",
+            "source_hash": "08fa4db5da3af43948a80dab3ea5af34322a8c7f609a9dd78576439b96b4bea1",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-03T18:44:18Z",
+                "observed_at": "2026-12-03T19:41:24Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-03T18:32:57Z",
+                "observed_at": "2026-12-03T19:21:53Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -417,7 +417,7 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-03T18:44:29.650310402+00:00",
+        "observed_at": "2026-12-03T19:41:25.684775647+00:00",
         "staleness": "fresh",
         "payload": [
           {
@@ -3578,19 +3578,19 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-03T18:44:29.677485424+00:00",
+        "observed_at": "2026-12-03T19:41:25.697577393+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 2,
+          "ahead": 0,
           "behind": 0,
           "branch": "main",
-          "dirty_files": 27,
+          "dirty_files": 30,
           "upstream_detail": null
         }
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-03T18:44:29.879209559+00:00",
+        "observed_at": "2026-12-03T19:41:25.878633610+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 17,
