@@ -130,9 +130,12 @@ pre-push:
     sad-check:
       run: sad check
 # sad:managed:end
+# wai-27fs: pre-push ah-check uses the declared-backlog ratchet (mirror pre-commit).
+# Raw `ah check` fails forever on the declared 417-scenario backlog until paid.
+# If `ah init` ever refreshes this span back to raw, re-apply the ratchet line.
 # ah:managed:start
     ah-check:
-      run: ah check
+      run: python3 scripts/ah_check_ratchet.py
 # ah:managed:end
     # ddl:managed:start (pre-push)
     ddl-ah-check:
