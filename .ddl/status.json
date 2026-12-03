@@ -2,13 +2,13 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-03T18:32:49.098849415+00:00",
+  "generated_at": "2026-12-03T18:44:30.547045755+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-03T18:32:46.901165496+00:00",
+        "observed_at": "2026-12-03T18:44:28.560878572+00:00",
         "staleness": "stale",
         "payload": {
           "cli_version": "0.4.0",
@@ -82,16 +82,16 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-03T18:32:46.821929551Z",
-            "head_sha": "8353224c9f1f6ebb53421f6be79d86cb376e8bdf",
+            "generated_at": "2026-12-03T18:44:28.483200341Z",
+            "head_sha": "b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8",
             "health": {
               "basis": "signals",
               "owner": null,
-              "reason": "orphan_commits: 15 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `fix-gate-approval-first-and-oracle-timeout` changed 8 days ago",
+              "reason": "orphan_commits: 16 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `fix-gate-approval-first-and-oracle-timeout` changed 8 days ago",
               "signals": [
                 {
                   "kind": "orphan_commits",
-                  "reason": "15 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
+                  "reason": "16 commits in the 14-day window link no tracker id or open work-item path: 05129c03e1ad08b9dd4d5328bf55ff1adddf05c0 (pipeline: tdd-ro5 sunset-mcw run complete — ship-close approved, oracles green, wai close done); 0a62c2cf11eca8aae392942e68e8e261a075b300 (feat(way): testing topic — recommend Hegel, Bombadil, Kani stack); 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 319fc8d8411acd77ae42c52fa6ab0030b598d65e (feat(doctor): tdd-ro5-gate check — flag pipeline-opted repos missing the omp TTSR gate rule); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 9936d42a74b3d213ef56b8d8aeb80b8d7edda578 (fix(pipeline): enforce oracle timeouts; evaluate approval before oracles); 9a81311a3dd3c04e04a4eaf7443f1d2282244359 (Merge pull request #63 from charly-vibes/way-testing-guide); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
                 },
                 {
                   "kind": "spec_change_without_bead",
@@ -317,6 +317,12 @@
             "purpose_lite": null,
             "recent": [
               {
+                "committed_at": "2026-12-03T18:32:57Z",
+                "outcome": null,
+                "sha": "b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8",
+                "subject": "tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)"
+              },
+              {
                 "committed_at": "2026-12-01T22:03:48Z",
                 "outcome": null,
                 "sha": "8353224c9f1f6ebb53421f6be79d86cb376e8bdf",
@@ -339,28 +345,22 @@
                 "outcome": null,
                 "sha": "23db9e9bd6bce3f2926edbbee472b681c1dff20a",
                 "subject": "fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed"
-              },
-              {
-                "committed_at": "2026-12-01T17:37:21Z",
-                "outcome": null,
-                "sha": "83c8ac1827c93e68d8db102db45fee312e021654",
-                "subject": "fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "b0ffb1ef8f993141a2bf3841eb21781a0eb10eb8343e94e1391921577bad9d14",
+            "source_hash": "0d90b2fc1743d64fabde804055d961eb82ae39ecc6c60e1efc68f307e49ce70c",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-03T18:28:26Z",
+                "observed_at": "2026-12-03T18:44:18Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-01T22:03:48Z",
+                "observed_at": "2026-12-03T18:32:57Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -389,8 +389,8 @@
             "truncation": {
               "applied": true,
               "omitted_counts": {
-                "blocked": 2,
-                "in_flight": 97,
+                "blocked": 3,
+                "in_flight": 98,
                 "next": 100,
                 "recent": 195
               }
@@ -417,7 +417,7 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-03T18:32:48.132317291+00:00",
+        "observed_at": "2026-12-03T18:44:29.650310402+00:00",
         "staleness": "fresh",
         "payload": [
           {
@@ -912,7 +912,7 @@
             "created_by": "charly vibes",
             "dependency_count": 0,
             "dependent_count": 0,
-            "description": "Source: gh#35 (friction) from charly-vibes/tambor; the epic-orchestrator half was fixed by wai-lqdr (closed, be439f5).\n\nGrounded (still broken for tdd-ro5): bundled_oracles_for (src/commands/pipeline/setup.rs:164-186) ships tdd-ro5 ONLY release-docs-fresh.sh, while src/templates/tdd-ro5.toml declares tests-pass oracle gates at lines 114/157/207/266 (+ release-docs-fresh at 270-271). Fresh `wai pipeline init tdd-ro5` dies at first gate evaluation: resolve_oracle_command (gates.rs:559-571) errors \"Oracle 'tests-pass' not found\". doctor only warns about unresolvable references (checks_pipeline.rs:195+); it does not scaffold.\n\nRemaining asks:\n1. Bundle tests-pass.sh for tdd-ro5 (mirror the epic-orchestrator arm; regression-suite pattern: tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs).\n2. --runner <cmd> flag on pipeline init (PipelineCommands::Init is name-only, src/cli/subcommands.rs:347-352) to wire the project's test runner into the generated tests-pass oracle, incl. documented benign exit codes.\n3. Manifest-aware release-docs-fresh.sh: still hard-codes Cargo.toml (exit 1 \"Cargo.toml not found\"; version via sed) - detect Cargo.toml/package.json/pyproject.toml; tool-detection machinery already exists in wai.\n4. Decide the upgrade path: write_executable_if_absent (setup.rs:160-163) never refreshes already-scaffolded scripts and repo-local .wai/resources/oracles/ copies are not synced on re-init.\n\nTest: extend tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs - tests-pass.sh lands on tdd-ro5 init; --runner test asserting the generated oracle references the runner.\n",
+            "description": "Source: gh#35 (friction) from charly-vibes/tambor; the epic-orchestrator half was fixed by wai-lqdr (closed, be439f5). Scope narrowed by issue-review 2026-12-03 to the BUG only; enhancements moved to wai-sdiu (blocked by wai-vi8x).\n\nGrounded (still broken for tdd-ro5): bundled_oracles_for (src/commands/pipeline/setup.rs:164-186) ships tdd-ro5 ONLY release-docs-fresh.sh, while src/templates/tdd-ro5.toml declares tests-pass oracle gates at lines 114/157/207/266 (+ release-docs-fresh at 270-271). Fresh `wai pipeline init tdd-ro5` dies at first gate evaluation: resolve_oracle_command (gates.rs:559-571) errors \"Oracle 'tests-pass' not found\". doctor only warns about unresolvable references (checks_pipeline.rs:195+); it does not scaffold.\n\nFix: bundle tests-pass.sh for tdd-ro5 in bundled_oracles_for (mirror the epic-orchestrator arm).\n\nTest: extend tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs - assert tests-pass.sh lands on tdd-ro5 init and gates resolve it.",
             "external_ref": "gh-35",
             "id": "wai-0g2v",
             "issue_type": "bug",
@@ -922,14 +922,14 @@
               "wai-cli"
             ],
             "metadata": {
-              "estimate_minutes": 90,
+              "estimate_minutes": 30,
               "lane": "afk"
             },
             "owner": "charly.vibes@proton.me",
             "priority": 2,
             "status": "open",
             "title": "pipeline init tdd-ro5: tests-pass oracle referenced 4x but not bundled; --runner flag; manifest-aware release-docs-fresh (gh#35)",
-            "updated_at": "2026-12-03T18:28:24Z"
+            "updated_at": "2026-12-03T18:44:18Z"
           },
           {
             "comment_count": 0,
@@ -960,25 +960,25 @@
             "created_at": "2026-12-03T18:28:23Z",
             "created_by": "charly vibes",
             "dependency_count": 0,
-            "dependent_count": 0,
+            "dependent_count": 1,
             "description": "Source: gh#64 (bug,feedback) from charly-vibes/tambor, wai 2026.11.17.\n\nGrounded: the gate oracle runner treats ANY non-zero exit as failure - oracle_outcome (src/commands/pipeline/gates.rs:653-665): success -> Passed, else Failed(stderr or \"exit code N\"); push_oracle_failure (gates.rs:522-545) blocks advancement. No tolerated/benign-code concept exists. The testaruda tolerance contract (0/10/20 green; 4 = stale-store retry) lives only in consumer justfiles (justfile:40-60 in this repo). A tests-pass oracle wrapping `testaruda exec` therefore hard-fails gates on 10 (\"no tests selected\") and 20.\n- Nuance: the bundled tests-pass.sh (src/templates/oracles/tests-pass.sh) is grep-only evidence checking (exits 0/1 only) and cannot emit 10/20 today; the failure bites when a repo replaces it with a real runner (what tambor did).\n- 0-item semantics: scope \"artifact\" with zero applicable artifacts -> zero invocations -> vacuous pass (run_oracle, gates.rs:471-514); scope \"all\" passes early (477-480). Prior art for explicit zero-handling: wai pipeline wait WaitOutcome::ZeroChecks -> exit 0 (src/pipeline_wait.rs).\n\nFix shape (needs a decision first, hence design lane): (a) tolerate_exit list on OracleGate (model.rs:80-93) wired through run_oracle/oracle_outcome, and/or (b) a runner-wrapping tests-pass.sh variant encoding 0|10|20 + exit-4 retry; make vacuous-pass explicit rather than accidental.\n\nTest: oracle_outcome unit tests for tolerated codes; gate integration test where a 10-exit oracle passes with tolerate_exit set.\n",
             "external_ref": "gh-64",
             "id": "wai-vi8x",
             "issue_type": "bug",
             "labels": [
               "bug",
-              "pipeline",
-              "tests"
+              "pipeline"
             ],
             "metadata": {
               "estimate_minutes": 60,
               "lane": "design"
             },
+            "notes": "issue-review 2026-12-03 done-criteria: decision recorded in .wai/projects/wai/designs/ (ADR if it changes the public template schema) naming the chosen option ((a) tolerate_exit on OracleGate vs (b) runner-wrapping tests-pass.sh), explicit vacuous-pass semantics for 0 selected tests, and the default tolerated set. Extends pipeline TOML schema -> openspec change required before implementation.",
             "owner": "charly.vibes@proton.me",
             "priority": 2,
             "status": "open",
             "title": "gate oracle runner fails testaruda tolerated exit codes 10/20; 0-item vacuous pass (gh#64)",
-            "updated_at": "2026-12-03T18:28:23Z"
+            "updated_at": "2026-12-03T18:44:02Z"
           },
           {
             "comment_count": 0,
@@ -999,11 +999,12 @@
               "estimate_minutes": 90,
               "lane": "afk"
             },
+            "notes": "issue-review 2026-12-03: fix-shape item 3 (AFK opt-in flag/config) is a NON-GOAL here; this ticket ships docs/help + start-output surfacing only. Split a design ticket if the opt-in is pursued.",
             "owner": "charly.vibes@proton.me",
             "priority": 2,
             "status": "open",
             "title": "pipeline approve/gates missing from help; start output hides ship-close checkpoint (gh#69)",
-            "updated_at": "2026-12-03T18:28:21Z"
+            "updated_at": "2026-12-03T18:44:01Z"
           },
           {
             "comment_count": 0,
@@ -1975,6 +1976,39 @@
           },
           {
             "comment_count": 0,
+            "created_at": "2026-12-03T18:44:00Z",
+            "created_by": "charly vibes",
+            "dependencies": [
+              {
+                "created_at": "2026-12-03T18:44:00Z",
+                "created_by": "charly vibes",
+                "depends_on_id": "wai-vi8x",
+                "issue_id": "wai-sdiu",
+                "metadata": "{}",
+                "type": "blocks"
+              }
+            ],
+            "dependency_count": 1,
+            "dependent_count": 0,
+            "description": "Split from wai-0g2v (gh#35) by issue-review 2026-12-03: the enhancement half of the issue, separated from the fresh-scaffold bug.\n\nGrounded:\n- PipelineCommands::Init { name } is name-only (src/cli/subcommands.rs:347-352) - no runner selection.\n- src/templates/oracles/release-docs-fresh.sh hard-codes Cargo.toml: exit 1 \"Cargo.toml not found\", version parsed via sed from Cargo.toml; breaks on package.json/pyproject.toml repos (tambor hit this). Repo-local copy at .wai/resources/oracles/release-docs-fresh.sh has identical hard-coding.\n- Tool-detection machinery already exists in wai (testaruda/espectacular/pretender/openspec detection feeds way checks and template content).\n\nScope:\n1. --runner <cmd> flag on pipeline init: wire the project test runner into the generated tests-pass oracle, using the tolerated-exit-code contract decided in wai-vi8x (blocked-by).\n2. Manifest-aware release-docs-fresh.sh: detect Cargo.toml/package.json/pyproject.toml; pass with a notice while no manifest exists (scaffold/spec phase).\n3. Decide here or split if it grows: refresh policy - write_executable_if_absent (setup.rs:160-163) never updates already-scaffolded scripts; repo-local .wai/resources/oracles/ copies are not synced on re-init.\n\nGovernance: adds CLI surface (--runner) -> openspec change before implementation, per repo rule.\n\nTest: --runner test asserting the generated oracle references the runner; release-docs-fresh smoke test against a package.json fixture workspace.\n",
+            "id": "wai-sdiu",
+            "issue_type": "feature",
+            "labels": [
+              "pipeline",
+              "wai-cli"
+            ],
+            "metadata": {
+              "estimate_minutes": 60,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "pipeline init: --runner flag wires test runner into tests-pass oracle; manifest-aware release-docs-fresh (gh#35 follow-up)",
+            "updated_at": "2026-12-03T18:44:00Z"
+          },
+          {
+            "comment_count": 0,
             "created_at": "2026-12-03T18:28:26Z",
             "created_by": "charly vibes",
             "dependency_count": 0,
@@ -1990,11 +2024,12 @@
               "estimate_minutes": 30,
               "lane": "review"
             },
+            "notes": "issue-review 2026-12-03 done-criteria: recorded outcome in .wai/projects/wai/designs/ - adopt-now (pin bumped, just test green), defer (bd --defer with revisit date), or reject (close with reason). Dependabot enablement is part of the adopt-now outcome, not a separate ticket.",
             "owner": "charly.vibes@proton.me",
             "priority": 3,
             "status": "open",
             "title": "evaluate genesis-vibes pin bump 0.15 -> 0.16.0 (gh#68)",
-            "updated_at": "2026-12-03T18:28:26Z"
+            "updated_at": "2026-12-03T18:44:03Z"
           },
           {
             "comment_count": 0,
@@ -2014,11 +2049,12 @@
               "estimate_minutes": 60,
               "lane": "afk"
             },
+            "notes": "issue-review 2026-12-03: adds CLI surface (--no-commit, honoring --name on reinit). Repo rule: openspec change before implementation.",
             "owner": "charly.vibes@proton.me",
             "priority": 3,
             "status": "open",
             "title": "new/init UX: print created path; init auto-commit opt-out; honor init --name (gh#48)",
-            "updated_at": "2026-12-03T18:28:25Z"
+            "updated_at": "2026-12-03T18:44:02Z"
           },
           {
             "comment_count": 0,
@@ -2038,11 +2074,12 @@
               "estimate_minutes": 60,
               "lane": "afk"
             },
+            "notes": "issue-review 2026-12-03: adds CLI surface (way typescript topic). Repo rule: tool tickets typically need an openspec change first - run one before implementation.",
             "owner": "charly.vibes@proton.me",
             "priority": 3,
             "status": "open",
             "title": "wai way: add typescript guide (typescript-eslint + tsconfig strict conventions) (gh#62)",
-            "updated_at": "2026-12-03T18:28:25Z"
+            "updated_at": "2026-12-03T18:44:01Z"
           },
           {
             "comment_count": 0,
@@ -3541,10 +3578,10 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-03T18:32:48.147244610+00:00",
+        "observed_at": "2026-12-03T18:44:29.677485424+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 1,
+          "ahead": 2,
           "behind": 0,
           "branch": "main",
           "dirty_files": 27,
@@ -3553,7 +3590,7 @@
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-03T18:32:48.368983093+00:00",
+        "observed_at": "2026-12-03T18:44:29.879209559+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 17,
