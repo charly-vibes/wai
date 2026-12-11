@@ -131,8 +131,9 @@ and record the observed result — one artifact per finding:
 
 `wai add research "VERIFY: <finding id> -> command=... result=..."`
 
-Evidence verification runs at this step: falsifiers, the severity audit,
-and the review canary are attached by later tickets.
+Evidence verification runs at this step: wai runs falsifiers, the severity
+audit, and the review canary itself. The Arbiter audits severities
+independently — no self-assessment needed.
 
 Advance: `wai pipeline next`
 

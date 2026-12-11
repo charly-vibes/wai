@@ -1,9 +1,10 @@
 //! Purpose: verify-tier gate checks (wai-vqd8.24, wai-vqd8.5, wai-vqd8.6,
-//! wai-vqd8.4).
+//! wai-vqd8.4, wai-vqd8.22).
 //! Responsibilities: the verify gate dispatch used by `evaluate_gates`
-//! (skip ledger, second reviewer, canary, E2 falsifier runs) plus the
-//! second-reviewer gate: high-risk classification, reviewer/checkpoint
-//! binding, blindness, and the finding-set overlap verdict. The E2
+//! (skip ledger, second reviewer, canary, E2 falsifier runs, Arbiter
+//! severity audit) plus the second-reviewer gate: high-risk classification,
+//! reviewer/checkpoint binding, blindness, and the finding-set overlap
+//! verdict. The E2
 //! falsifier check (wai-vqd8.4) runs each open E2 finding's falsifier by
 //! wai itself: fail at HEAD with the claimed reason confirms E2 (and
 //! hash-locks its files, wai-vqd8.23); a passing falsifier rejects the
@@ -43,6 +44,13 @@ pub(super) fn verify_gate_failures(
     }
     if vg.e2_falsifier {
         failures.extend(e2_falsifier_outcome(run, step, project_root));
+    }
+    if vg.severity_audit {
+        failures.extend(super::severity_audit::audit_outcome(
+            run,
+            step,
+            project_root,
+        ));
     }
     failures
 }

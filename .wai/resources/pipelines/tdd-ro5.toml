@@ -210,8 +210,9 @@ and record the observed result — one artifact per finding:
 
 `wai add research "VERIFY: <finding id> -> command=... result=..."`
 
-Evidence verification runs at this step: falsifiers, the severity audit,
-and the review canary are attached by later tickets.
+Evidence verification runs at this step: wai runs falsifiers, the severity
+audit, and the review canary itself. The Arbiter audits severities
+independently — no self-assessment needed.
 
 Advance: `wai pipeline next`
 """
@@ -224,8 +225,12 @@ types = ["research"]
 # failing at HEAD with the claimed reason confirms E2 (files hash-locked,
 # wai-vqd8.23); a falsifier that passes at HEAD rejects the finding as
 # not-E2. Never blocks here; blocking happens at the fix-review exit.
+# wai-vqd8.22: the Arbiter samples every HIGH+ finding plus 20% of
+# MEDIUM/LOW and audits severities itself (META flags on confirmed
+# downgrades; DEGRADED when the TypeSafe client is unavailable).
 [steps.gate.verify]
 e2_falsifier = true
+severity_audit = true
 
 [[steps.gate.oracles]]
 name = "tests-pass"

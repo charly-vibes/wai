@@ -128,6 +128,17 @@ pub struct VerifyGate {
     /// never blocks on its own.
     #[serde(default)]
     pub e2_falsifier: bool,
+    /// Arbiter severity audit (wai-vqd8.22, EGRP G3/Q11 interim): at this
+    /// step wai — not the reviewer — samples every HIGH+ finding plus a 20%
+    /// draw of MEDIUM/LOW (ranked by a hash of finding id + run id,
+    /// independent of review ordering) and asks the typed severity question.
+    /// Unavailable TypeSafe degrades the run's audit ledger (EGRP G9);
+    /// confirmed downgrades record META flags (wai-vqd8.17) while the
+    /// original rating stays on the finding, pending re-rating.
+    /// Observational: the ledger lives beside the run yml
+    /// (`severity-audit/<run-id>.json`); the audit never blocks on its own.
+    #[serde(default)]
+    pub severity_audit: bool,
 }
 
 impl ProceduralGate {

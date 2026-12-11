@@ -18,6 +18,7 @@ mod model;
 pub(crate) mod orchestration;
 mod queries;
 mod setup;
+mod severity_audit;
 mod typesafe;
 mod verify;
 
@@ -43,6 +44,8 @@ mod tests_locks;
 mod tests_overlap;
 #[cfg(test)]
 mod tests_risk;
+#[cfg(test)]
+mod tests_severity_audit;
 #[cfg(test)]
 mod tests_typesafe;
 
