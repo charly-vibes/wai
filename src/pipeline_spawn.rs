@@ -36,10 +36,22 @@ pub struct SpawnCheckpoint {
     pub budget_minutes: u64,
     /// Spawn start time, RFC3339 (Utc).
     pub started_at: String,
+    /// Spawn-start "tie" stamps (lane, run, step, model) — serialized
+    /// flattened, so the JSON keys stay top-level and legacy flat
+    /// checkpoints (with or without them) load unchanged (wai-vqd8.27).
+    #[serde(flatten)]
+    pub tie: SpawnTie,
+}
+
+/// The run-tie stamps of a spawn checkpoint, grouped to keep
+/// `SpawnCheckpoint`'s top-level field count within budget. Each stamp is
+/// optional: legacy checkpoints spawned before stamping load with `None`,
+/// and such checkpoints cannot prove lane separation, so gates like
+/// `require_distinct_tester` reject them.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SpawnTie {
     /// Lane label (e.g. "edit", "test", "review") recorded via `--lane`
-    /// (wai-2how). `None` for legacy checkpoints spawned before lane
-    /// stamping — such checkpoints cannot prove lane separation, so gates
-    /// like `require_distinct_tester` reject them.
+    /// (wai-2how).
     #[serde(default)]
     pub lane: Option<String>,
     /// Active pipeline run id at spawn time (auto-stamped; wai-2how).
@@ -49,6 +61,11 @@ pub struct SpawnCheckpoint {
     /// (auto-stamped; wai-2how).
     #[serde(default)]
     pub step_id: Option<String>,
+    /// Model pattern passed to the pi backend via `--model` (wai-vqd8.27).
+    /// `None` = backend default (never guessed); legacy checkpoints without
+    /// the field load as `None`.
+    #[serde(default)]
+    pub model: Option<String>,
 }
 
 impl SpawnCheckpoint {
@@ -65,6 +82,44 @@ impl SpawnCheckpoint {
         serde_json::from_str(&json)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
     }
+}
+
+/// Build the backend argv for a fresh spawn: `pi -p -n <name> [--model <pattern>] <prompt>`
+/// (wai-vqd8.27). `model == None` never injects a model string — the backend
+/// default applies; the pattern is passed verbatim.
+pub fn pi_spawn_argv(session: &str, prompt: &str, model: Option<&str>) -> Vec<String> {
+    let mut args = vec![
+        "pi".to_string(),
+        "-p".to_string(),
+        "-n".to_string(),
+        session.to_string(),
+    ];
+    if let Some(m) = model {
+        args.push("--model".to_string());
+        args.push(m.to_string());
+    }
+    args.push(prompt.to_string());
+    args
+}
+
+/// Build the backend argv for a resume: `pi -c -p -n <name> [--model <pattern>] [followup]`
+/// (wai-vqd8.27). The model is inherited from the parent checkpoint.
+pub fn pi_resume_argv(session: &str, followup: Option<&str>, model: Option<&str>) -> Vec<String> {
+    let mut args = vec![
+        "pi".to_string(),
+        "-c".to_string(),
+        "-p".to_string(),
+        "-n".to_string(),
+        session.to_string(),
+    ];
+    if let Some(m) = model {
+        args.push("--model".to_string());
+        args.push(m.to_string());
+    }
+    if let Some(f) = followup {
+        args.push(f.to_string());
+    }
+    args
 }
 
 /// Classified state of a checkpointed spawn.
@@ -136,5 +191,105 @@ pub fn status_line(checkpoint: &SpawnCheckpoint, status: &SpawnStatus) -> String
         SpawnStatus::BudgetExhausted { budget_minutes } => {
             format!("{name}: BUDGET EXHAUSTED ({budget_minutes}m) — log {log}")
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // wai-vqd8.27 test 1a: --model reaches the backend argv when set.
+    #[test]
+    fn spawn_argv_includes_model_when_set() {
+        let args = pi_spawn_argv("sess", "the prompt", Some("anthropic/claude-opus-4"));
+        assert_eq!(
+            args,
+            vec![
+                "pi",
+                "-p",
+                "-n",
+                "sess",
+                "--model",
+                "anthropic/claude-opus-4",
+                "the prompt",
+            ]
+        );
+    }
+
+    // wai-vqd8.27 test 1b: argv unchanged (no --model) when None.
+    #[test]
+    fn spawn_argv_omits_model_when_none() {
+        let args = pi_spawn_argv("sess", "the prompt", None);
+        assert_eq!(args, vec!["pi", "-p", "-n", "sess", "the prompt"]);
+    }
+
+    // wai-vqd8.27 test 1c: resume argv also carries --model when set.
+    #[test]
+    fn resume_argv_includes_model_when_set() {
+        let args = pi_resume_argv("sess-resume", Some("followup"), Some("zai/glm"));
+        assert_eq!(
+            args,
+            vec![
+                "pi",
+                "-c",
+                "-p",
+                "-n",
+                "sess-resume",
+                "--model",
+                "zai/glm",
+                "followup",
+            ]
+        );
+        let no_followup = pi_resume_argv("sess-resume", None, None);
+        assert_eq!(no_followup, vec!["pi", "-c", "-p", "-n", "sess-resume"]);
+    }
+
+    // wai-vqd8.27 test 2: checkpoint with model round-trips through save/load.
+    #[test]
+    fn checkpoint_model_round_trips() {
+        let dir = std::env::temp_dir().join(format!("wai-vqd827-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cp.json");
+        let cp = SpawnCheckpoint {
+            session: "sess".into(),
+            pid: 42,
+            log_path: "/tmp/sess.log".into(),
+            prompt: "p".into(),
+            budget_minutes: 5,
+            started_at: "2026-12-11T00:00:00Z".into(),
+            tie: SpawnTie {
+                lane: Some("edit".into()),
+                run_id: None,
+                step_id: None,
+                model: Some("anthropic/claude-opus-4".into()),
+            },
+        };
+        cp.save(&path).unwrap();
+        let loaded = SpawnCheckpoint::load(&path).unwrap();
+        assert_eq!(loaded, cp);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    // wai-vqd8.27 test 3: legacy checkpoint JSON without `model` loads as None.
+    #[test]
+    fn legacy_checkpoint_without_model_loads() {
+        let legacy = r#"{
+            "session": "sess",
+            "pid": 7,
+            "log_path": "/tmp/sess.log",
+            "prompt": "p",
+            "budget_minutes": 10,
+            "started_at": "2026-12-11T00:00:00Z"
+        }"#;
+        let cp: SpawnCheckpoint = serde_json::from_str(legacy).unwrap();
+        assert_eq!(
+            cp.tie,
+            SpawnTie {
+                lane: None,
+                run_id: None,
+                step_id: None,
+                model: None
+            }
+        );
     }
 }

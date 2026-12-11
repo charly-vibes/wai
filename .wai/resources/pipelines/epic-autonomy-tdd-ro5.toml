@@ -175,8 +175,7 @@ Advance: `wai pipeline next`
 """
 
 [steps.gate.procedural]
-require_review = true
-max_critical = 0
+require_step_review = true
 
 [[steps]]
 id = "fix-review-findings"
@@ -199,6 +198,10 @@ Advance: `wai pipeline next`
 
 [steps.gate.structural]
 min_artifacts = 1
+
+[steps.gate.procedural]
+require_resolved_review = true
+max_critical = 0
 
 [[steps.gate.oracles]]
 name = "tests-pass"
