@@ -192,3 +192,75 @@
   Previous entry: resume-wai-wicn
   Repos: cv:charly-vibes/wai main 23db9e9 (origin even, pushed); cv:charly-vibes/sunset untouched today
   Task: wai-2how editor≠tester gate implemented + dogfooded via tdd-ro5; RO5U follow-ups (wai-ygn2) fixed; pretender 0.13.0 pinned; v2026.12.1 RELEASED (crates.io + GitHub release + docs live; release pipeline fixes: pages env policy → deploy gated to main, genesis skip-vars CI test fix, wild-vibes 0.2.0 pin). COMPLETE and shipped; nothing in flight; no claims held.
+- 2026-12-03T20:00:18Z [id:5c0ebca49f20a8a690937055144600527dee992e02dea35adad4056b9e3610c0] (#resume-gh-ticket-grounding) Format: 1
+  Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+  Repo: charly-vibes/wai (/var/home/sasha/para/areas/dev/gh/charly/wai)
+  Branch: main
+  HEAD: 75b0c91 "tickets: close wai-27fs - pre-push ah-check gate contradiction resolved" (pushed, origin/main parity)
+  Session: omp agent session 2026-12-03 (native session id not exposed to the agent)
+  Task: ground open GitHub issues into bd tickets; rule-of-5 issue review; fix pre-push ah-check gate (superseded by cb9fbef23cbd5773109f18b6f5ea8b486b0d6709ca8bc82f001b795411dffceb)
+  
+  Objective: check open gh issues (#19..#69), create bd tickets grounded in the current implementation, review them, and clear the gate contradiction blocking pushes.
+  
+  Phase: commit - COMPLETE and pushed. Nothing pending from this session.
+  
+  State:
+  - 9 gh-grounded tickets created (external-ref gh-21/32/35/48/62/64/67/68/69): wai-urw3, wai-fz91, wai-m4nd, wai-vi8x, wai-0g2v, wai-tr9a, wai-a2s9, wai-ogtw, wai-fqbi; review split added wai-sdiu (blocked-by wai-vi8x). All open, unclaimed, lane+estimate metadata set.
+  - Issue-review applied: wai-0g2v narrowed to the bundle-bug (est 30m); openspec-before-implementation notes on wai-tr9a/wai-a2s9/wai-sdiu; done-criteria notes on wai-vi8x/wai-fqbi; wai-urw3 AFK opt-in marked non-goal; vi8x relabeled (dropped "tests").
+  - wai-27fs (gate contradiction) CLOSED: pre-push ah-check now runs scripts/ah_check_ratchet.py (bc88100849), ticket close + renders in 75b0c91. Verified by gated push b38b7b2..75b0c91: ratchet/bd/sad/testaruda (1266 results) all green, no --no-verify.
+  
+  Exact next action: none owed by this session. If picking work: bd ready - suggested first pick wai-0g2v (tdd-ro5 ships no tests-pass.sh while tdd-ro5.toml declares it 4x; fresh scaffolds die "Oracle 'tests-pass' not found"; P2 afk 30m; extend tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs pattern).
+  
+  Decisions/constraints:
+  - ddl schema: bd create requires metadata lane (afk|hitl|design|review) + estimate_minutes (5-240).
+  - Push authorization: per-push explicit auth; --no-verify is WIP-only per lefthook.yml header (used once this session under explicit user authorization, before the gate fix).
+  - lefthook.yml ah managed span: rationale comment sits ABOVE the span; if `ah init` refreshes it back to raw `ah check`, re-apply the ratchet line.
+  
+  Observations/unresolved:
+  - Concurrent actor committed b38b7b2 (genesis-vibes 0.15 -> 0.16, "tpf 3.7 verified migrated") DURING this session; wai-fqbi (evaluate pin bump) is therefore largely done-by-actor - candidate to close or repurpose for its Dependabot half (human call; not mutated).
+  - Worktree dirt (.genesis/tools.toml, Cargo.lock residual, .espectacular/*.toml, .beads/backup) belongs to that actor - left untouched, uncommitted.
+  - ah doctor: config tool_version 0.2.2 vs binary 0.13.0 drift (noted in closed wai-27fs).
+  - podras: 23 malformed lines skipped in .beads/issues.jsonl (pre-existing).
+  - gh issues left open on GitHub; close per-ticket as bd tickets land. gh#50 has no own external_ref (single-ref convention: trace via wai-fz91 body).
+  - testaruda "8 run results matched no known test item" warnings: pre-existing bookkeeping noise.
+  - 417 no-tests-declared backlog unpaid (wai-4rn7 epic); ratchet baseline scripts/ah-undeclared.txt.
+  
+  Validation: full pre-push gate stack green on 75b0c91 (ah-check-ratchet 0.05s; testaruda 116s / 1266 ingested; bd; sad-check).
+  
+  Previous entry: none
+- 2026-12-03T20:00:35Z [id:cb9fbef23cbd5773109f18b6f5ea8b486b0d6709ca8bc82f001b795411dffceb] (#resume-gh-ticket-grounding) Format: 1
+  Timestamp: 2026-12-03T20:00:35Z
+  Repo: charly-vibes/wai (/var/home/sasha/para/areas/dev/gh/charly/wai)
+  Branch: main
+  HEAD: 75b0c91 "tickets: close wai-27fs - pre-push ah-check gate contradiction resolved" (pushed, origin/main parity)
+  Session: omp agent session 2026-12-03 (native session id not exposed to the agent)
+  Task: ground open GitHub issues into bd tickets; rule-of-5 issue review; fix pre-push ah-check gate
+  
+  Objective: check open gh issues (#19..#69), create bd tickets grounded in the current implementation, review them, and clear the gate contradiction blocking pushes.
+  
+  Phase: commit - COMPLETE and pushed. Nothing pending from this session.
+  
+  State:
+  - 9 gh-grounded tickets created (external-ref gh-21/32/35/48/62/64/67/68/69): wai-urw3, wai-fz91, wai-m4nd, wai-vi8x, wai-0g2v, wai-tr9a, wai-a2s9, wai-ogtw, wai-fqbi; review split added wai-sdiu (blocked-by wai-vi8x). All open, unclaimed, lane+estimate metadata set.
+  - Issue-review applied: wai-0g2v narrowed to the bundle-bug (est 30m); openspec-before-implementation notes on wai-tr9a/wai-a2s9/wai-sdiu; done-criteria notes on wai-vi8x/wai-fqbi; wai-urw3 AFK opt-in marked non-goal; vi8x relabeled (dropped "tests").
+  - wai-27fs (gate contradiction) CLOSED: pre-push ah-check now runs scripts/ah_check_ratchet.py (bc88100849), ticket close + renders in 75b0c91. Verified by gated push b38b7b2..75b0c91: ratchet/bd/sad/testaruda (1266 results) all green, no --no-verify.
+  
+  Exact next action: none owed by this session. If picking work: bd ready - suggested first pick wai-0g2v (tdd-ro5 ships no tests-pass.sh while tdd-ro5.toml declares it 4x; fresh scaffolds die "Oracle 'tests-pass' not found"; P2 afk 30m; extend tests/suite_pipeline_init_tdd_ro5_ships_release_oracle_script.rs pattern).
+  
+  Decisions/constraints:
+  - ddl schema: bd create requires metadata lane (afk|hitl|design|review) + estimate_minutes (5-240).
+  - Push authorization: per-push explicit auth; --no-verify is WIP-only per lefthook.yml header (used once this session under explicit user authorization, before the gate fix).
+  - lefthook.yml ah managed span: rationale comment sits ABOVE the span; if `ah init` refreshes it back to raw `ah check`, re-apply the ratchet line.
+  
+  Observations/unresolved:
+  - Concurrent actor committed b38b7b2 (genesis-vibes 0.15 -> 0.16, "tpf 3.7 verified migrated") DURING this session; wai-fqbi (evaluate pin bump) is therefore largely done-by-actor - candidate to close or repurpose for its Dependabot half (human call; not mutated).
+  - Worktree dirt (.genesis/tools.toml, Cargo.lock residual, .espectacular/*.toml, .beads/backup) belongs to that actor - left untouched, uncommitted.
+  - ah doctor: config tool_version 0.2.2 vs binary 0.13.0 drift (noted in closed wai-27fs).
+  - podras: 23 malformed lines skipped in .beads/issues.jsonl (pre-existing).
+  - gh issues left open on GitHub; close per-ticket as bd tickets land. gh#50 has no own external_ref (single-ref convention: trace via wai-fz91 body).
+  - testaruda "8 run results matched no known test item" warnings: pre-existing bookkeeping noise.
+  - 417 no-tests-declared backlog unpaid (wai-4rn7 epic); ratchet baseline scripts/ah-undeclared.txt.
+  
+  Validation: full pre-push gate stack green on 75b0c91 (ah-check-ratchet 0.05s; testaruda 116s / 1266 ingested; bd; sad-check).
+  
+  Previous entry: 5c0ebca49f20a8a690937055144600527dee992e02dea35adad4056b9e3610c0 (superseded: contained unexpanded timestamp literal) (supersedes 5c0ebca49f20a8a690937055144600527dee992e02dea35adad4056b9e3610c0)
