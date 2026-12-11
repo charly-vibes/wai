@@ -56,7 +56,7 @@ pub(super) fn distinct_tester_failures(
 fn no_tester_failure(step_id: &str, tied: &[(String, SpawnCheckpoint)]) -> String {
     if tied
         .iter()
-        .any(|(_, cp)| cp.lane.as_deref() == Some("test") && cp.step_id.is_none())
+        .any(|(_, cp)| cp.tie.lane.as_deref() == Some("test") && cp.tie.step_id.is_none())
     {
         format!(
             "step '{step_id}': a --lane test checkpoint exists but carries no step stamp \
@@ -89,7 +89,7 @@ fn run_tied_checkpoints(project_root: &Path, run_id: &str) -> Vec<(String, Spawn
             let Ok(cp) = SpawnCheckpoint::load(&path) else {
                 continue;
             };
-            if cp.run_id.as_deref() == Some(run_id) {
+            if cp.tie.run_id.as_deref() == Some(run_id) {
                 let name = path
                     .file_stem()
                     .and_then(|s| s.to_str())
@@ -106,7 +106,7 @@ fn run_tied_checkpoints(project_root: &Path, run_id: &str) -> Vec<(String, Spawn
 /// who produced a pass, so the gate demands a re-spawn with `--lane`.
 fn laneless_failures(tied: &[(String, SpawnCheckpoint)]) -> Vec<String> {
     tied.iter()
-        .filter(|(_, cp)| cp.lane.is_none())
+        .filter(|(_, cp)| cp.tie.lane.is_none())
         .map(|(name, _)| {
             format!(
                 "spawn '{name}' lacks a lane stamp — re-spawn with \
@@ -123,7 +123,7 @@ fn testers_for_step<'a>(
 ) -> Vec<&'a SpawnCheckpoint> {
     tied.iter()
         .filter(|(_, cp)| {
-            cp.lane.as_deref() == Some("test") && cp.step_id.as_deref() == Some(step_id)
+            cp.tie.lane.as_deref() == Some("test") && cp.tie.step_id.as_deref() == Some(step_id)
         })
         .map(|(_, cp)| cp)
         .collect()
@@ -131,7 +131,7 @@ fn testers_for_step<'a>(
 
 fn lanes<'a>(tied: &'a [(String, SpawnCheckpoint)], lane: &str) -> Vec<&'a SpawnCheckpoint> {
     tied.iter()
-        .filter(|(_, cp)| cp.lane.as_deref() == Some(lane))
+        .filter(|(_, cp)| cp.tie.lane.as_deref() == Some(lane))
         .map(|(_, cp)| cp)
         .collect()
 }
@@ -167,6 +167,7 @@ fn brief_failures(tester: &SpawnCheckpoint, editors: &[&SpawnCheckpoint]) -> Vec
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pipeline_spawn::SpawnTie;
 
     #[test]
     fn laneless_failures_names_each_laneless_spawn() {
@@ -180,9 +181,12 @@ mod tests {
                     prompt: String::new(),
                     budget_minutes: 1,
                     started_at: String::new(),
-                    lane: None,
-                    run_id: None,
-                    step_id: None,
+                    tie: SpawnTie {
+                        lane: None,
+                        run_id: None,
+                        step_id: None,
+                        model: None,
+                    },
                 },
             ),
             (
@@ -194,9 +198,12 @@ mod tests {
                     prompt: String::new(),
                     budget_minutes: 1,
                     started_at: String::new(),
-                    lane: Some("test".to_string()),
-                    run_id: None,
-                    step_id: None,
+                    tie: SpawnTie {
+                        lane: Some("test".to_string()),
+                        run_id: None,
+                        step_id: None,
+                        model: None,
+                    },
                 },
             ),
         ];
@@ -214,9 +221,12 @@ mod tests {
             prompt: "editor".to_string(),
             budget_minutes: 1,
             started_at: String::new(),
-            lane: Some("test".to_string()),
-            run_id: None,
-            step_id: None,
+            tie: SpawnTie {
+                lane: Some("test".to_string()),
+                run_id: None,
+                step_id: None,
+                model: None,
+            },
         };
         let editor = SpawnCheckpoint {
             session: "e".to_string(),
@@ -225,9 +235,12 @@ mod tests {
             prompt: String::new(),
             budget_minutes: 1,
             started_at: String::new(),
-            lane: Some("edit".to_string()),
-            run_id: None,
-            step_id: None,
+            tie: SpawnTie {
+                lane: Some("edit".to_string()),
+                run_id: None,
+                step_id: None,
+                model: None,
+            },
         };
         assert!(brief_failures(&tester, &[&editor]).is_empty());
     }
@@ -241,9 +254,12 @@ mod tests {
             prompt: String::new(),
             budget_minutes: 1,
             started_at: String::new(),
-            lane: Some("test".to_string()),
-            run_id: None,
-            step_id: None,
+            tie: SpawnTie {
+                lane: Some("test".to_string()),
+                run_id: None,
+                step_id: None,
+                model: None,
+            },
         };
         let editor = SpawnCheckpoint {
             session: "shared".to_string(),
@@ -252,9 +268,12 @@ mod tests {
             prompt: String::new(),
             budget_minutes: 1,
             started_at: String::new(),
-            lane: Some("edit".to_string()),
-            run_id: None,
-            step_id: None,
+            tie: SpawnTie {
+                lane: Some("edit".to_string()),
+                run_id: None,
+                step_id: None,
+                model: None,
+            },
         };
         assert_eq!(session_failures(&tester, &[&editor]).len(), 1);
     }

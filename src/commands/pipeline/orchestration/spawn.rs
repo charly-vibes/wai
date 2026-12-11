@@ -1,4 +1,5 @@
 use miette::Result;
+use std::path::Path;
 
 /// Best-effort run tie for a spawn launched mid-run (wai-2how): resolves the
 /// active run (env/pointer) and stamps its run id plus the current step id.
@@ -160,21 +161,44 @@ fn log_tail(log_path: &std::path::Path) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
-/// `wai pipeline spawn <name> <prompt> [--budget <minutes>]` — canonical
-/// spawn: detached `pi -p -n <name> <prompt>` under a wall-clock budget,
-/// streaming to the canonical log path, with a checkpoint written before
-/// returning (the checkpoint is the resume/discoverability record).
-pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64, lane: Option<&str>) -> Result<()> {
-    validate_spawn_name(name)?;
+/// Request for a canonical spawn (wai-vqd8.27): everything `cmd_spawn` needs,
+/// packed so the app function stays within the 4-param complexity budget.
+#[derive(Debug, Clone)]
+pub struct SpawnRequest {
+    /// pi session name (also the checkpoint/log basename).
+    pub name: String,
+    /// Prompt/brief text handed to the subagent.
+    pub prompt: String,
+    /// Wall-clock budget in minutes.
+    pub budget_minutes: u64,
+    /// Lane label for the checkpoint (wai-2how).
+    pub lane: Option<String>,
+    /// Model pattern passed to pi via `--model`; None = backend default
+    /// (never guessed) (wai-vqd8.27).
+    pub model: Option<String>,
+}
+
+/// `wai pipeline spawn <name> <prompt> [--budget <minutes>] [--model <pattern>]`
+/// — canonical spawn: detached `pi -p -n <name> [--model <pattern>] <prompt>`
+/// under a wall-clock budget, streaming to the canonical log path, with a
+/// checkpoint written before returning (the checkpoint is the
+/// resume/discoverability record).
+pub fn cmd_spawn(req: SpawnRequest) -> Result<()> {
+    let SpawnRequest {
+        name,
+        prompt,
+        budget_minutes,
+        lane,
+        model,
+    } = req;
+    validate_spawn_name(&name)?;
     if budget_minutes == 0 {
         return Err(miette::miette!(
             "--budget must be at least 1 minute — a zero budget would kill \
              the spawn instantly"
         ));
     }
-    if let Some(l) = lane
-        && l.trim().is_empty()
-    {
+    if lane.as_deref().is_some_and(|l| l.trim().is_empty()) {
         return Err(miette::miette!(
             "--lane must be a non-empty label (e.g. edit, test, review)"
         ));
@@ -190,13 +214,7 @@ pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64, lane: Option<&st
         ));
     }
     let log_path = dir.join(format!("{name}.log"));
-    let args = vec![
-        "pi".to_string(),
-        "-p".to_string(),
-        "-n".to_string(),
-        name.to_string(),
-        prompt.to_string(),
-    ];
+    let args = crate::pipeline_spawn::pi_spawn_argv(&name, &prompt, model.as_deref());
     let pid = launch_detached(&args, budget_minutes, &log_path)?;
     // Auto-stamp the active run (best effort, wai-2how): a spawn launched
     // mid-run is tied to that run and its current step so gates can verify
@@ -209,19 +227,31 @@ pub fn cmd_spawn(name: &str, prompt: &str, budget_minutes: u64, lane: Option<&st
         prompt: prompt.to_string(),
         budget_minutes,
         started_at: chrono::Utc::now().to_rfc3339(),
-        lane: lane.map(|l| l.to_string()),
-        run_id,
-        step_id,
+        tie: crate::pipeline_spawn::SpawnTie {
+            lane: lane.map(|l| l.to_string()),
+            run_id,
+            step_id,
+            model,
+        },
     };
-    checkpoint
-        .save(&checkpoint_path)
-        .map_err(|e| miette::miette!("failed to write checkpoint: {e}"))?;
+    persist_spawn_checkpoint(&checkpoint_path, checkpoint)?;
     println!(
         "spawn {name}: launched (pid {pid}) — log {} — budget {budget_minutes}m",
         log_path.display()
     );
     println!("→ probe: wai pipeline spawn-status {name}");
     Ok(())
+}
+
+/// Persist a freshly launched spawn's checkpoint (wai-2how): the tie stamps
+/// lane/run/step so gates can verify lane separation.
+fn persist_spawn_checkpoint(
+    checkpoint_path: &Path,
+    checkpoint: crate::pipeline_spawn::SpawnCheckpoint,
+) -> Result<()> {
+    checkpoint
+        .save(checkpoint_path)
+        .map_err(|e| miette::miette!("failed to write checkpoint: {e}"))
 }
 
 /// `wai pipeline spawn-status [name]` — one line per checkpointed spawn:
@@ -277,6 +307,31 @@ pub fn cmd_spawn_status(name: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+/// Pure construction of the resume checkpoint from its parent (wai-vqd8.27
+/// refactor for testability): the resume proves it did NOT re-prompt by
+/// recording the parent's prompt, and inherits the parent's budget, lane,
+/// run tie, and model.
+fn resume_checkpoint_from(
+    parent: &crate::pipeline_spawn::SpawnCheckpoint,
+    resume_session: &str,
+    pid: u32,
+    log_path: String,
+) -> crate::pipeline_spawn::SpawnCheckpoint {
+    crate::pipeline_spawn::SpawnCheckpoint {
+        session: resume_session.to_string(),
+        pid,
+        log_path,
+        // Record the PARENT's prompt: the resume did NOT re-prompt it, and
+        // the checkpoint must be able to prove that.
+        prompt: parent.prompt.clone(),
+        budget_minutes: parent.budget_minutes,
+        started_at: chrono::Utc::now().to_rfc3339(),
+        // Resume continues the parent's lane, run tie, and model (wai-2how,
+        // wai-vqd8.27).
+        tie: parent.tie.clone(),
+    }
+}
+
 /// `wai pipeline spawn-resume <name> [followup]` — canon invariant 6: an
 /// interrupted-but-healthy spawn resumes via `pi -c -p -n "<name>-resume"`
 /// against the existing named session, detached with a fresh checkpoint.
@@ -305,31 +360,18 @@ pub fn cmd_spawn_resume(name: &str, followup: Option<&str>) -> Result<()> {
         ));
     }
     let log_path = dir.join(format!("{resume_session}.log"));
-    let mut args = vec![
-        "pi".to_string(),
-        "-c".to_string(),
-        "-p".to_string(),
-        "-n".to_string(),
-        resume_session.clone(),
-    ];
-    if let Some(followup) = followup {
-        args.push(followup.to_string());
-    }
+    let args = crate::pipeline_spawn::pi_resume_argv(
+        &resume_session,
+        followup,
+        parent.tie.model.as_deref(),
+    );
     let pid = launch_detached(&args, parent.budget_minutes, &log_path)?;
-    let checkpoint = crate::pipeline_spawn::SpawnCheckpoint {
-        session: resume_session.clone(),
+    let checkpoint = resume_checkpoint_from(
+        &parent,
+        &resume_session,
         pid,
-        log_path: log_path.display().to_string(),
-        // Record the PARENT's prompt: the resume did NOT re-prompt it, and
-        // the checkpoint must be able to prove that.
-        prompt: parent.prompt,
-        budget_minutes: parent.budget_minutes,
-        started_at: chrono::Utc::now().to_rfc3339(),
-        // Resume continues the parent's lane and run tie (wai-2how).
-        lane: parent.lane,
-        run_id: parent.run_id,
-        step_id: parent.step_id,
-    };
+        log_path.display().to_string(),
+    );
     checkpoint
         .save(&resume_checkpoint_path)
         .map_err(|e| miette::miette!("failed to write resume checkpoint: {e}"))?;
@@ -341,4 +383,67 @@ pub fn cmd_spawn_resume(name: &str, followup: Option<&str>) -> Result<()> {
     );
     println!("→ probe: wai pipeline spawn-status {resumed}");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parent_checkpoint() -> crate::pipeline_spawn::SpawnCheckpoint {
+        crate::pipeline_spawn::SpawnCheckpoint {
+            session: "sess".into(),
+            pid: 9,
+            log_path: "/tmp/sess.log".into(),
+            prompt: "brief".into(),
+            budget_minutes: 15,
+            started_at: "2026-12-11T00:00:00Z".into(),
+            tie: crate::pipeline_spawn::SpawnTie {
+                lane: Some("review".into()),
+                run_id: Some("run-1".into()),
+                step_id: Some("s2".into()),
+                model: Some("zai/glm".into()),
+            },
+        }
+    }
+
+    // wai-vqd8.27 test 4: the resume checkpoint inherits the parent's model
+    // (and the other inherited stamps) rather than re-prompting or guessing.
+    #[test]
+    fn resume_checkpoint_inherits_parent_model() {
+        let parent = parent_checkpoint();
+        let cp = resume_checkpoint_from(&parent, "sess-resume", 77, "/tmp/sr.log".into());
+        assert_eq!(cp.tie.model.as_deref(), Some("zai/glm"));
+        assert_eq!(cp.prompt, "brief");
+        assert_eq!(cp.budget_minutes, 15);
+        assert_eq!(cp.tie.lane.as_deref(), Some("review"));
+        assert_eq!(cp.tie.run_id.as_deref(), Some("run-1"));
+        assert_eq!(cp.session, "sess-resume");
+        assert_eq!(cp.pid, 77);
+    }
+
+    // A parent without a model stays modelless on resume: None is backend
+    // default, never guessed (wai-vqd8.27).
+    #[test]
+    fn resume_checkpoint_without_parent_model_stays_none() {
+        let mut parent = parent_checkpoint();
+        parent.tie.model = None;
+        let cp = resume_checkpoint_from(&parent, "sess-resume", 77, "/tmp/sr.log".into());
+        assert_eq!(cp.tie.model, None);
+    }
+
+    // SpawnRequest destructuring drives cmd_spawn's argv via pi_spawn_argv;
+    // the request shape keeps cmd_spawn within the 4-param budget.
+    #[test]
+    fn spawn_request_model_reaches_argv() {
+        let req = SpawnRequest {
+            name: "sess".into(),
+            prompt: "brief".into(),
+            budget_minutes: 10,
+            lane: None,
+            model: Some("zai/glm".into()),
+        };
+        let args =
+            crate::pipeline_spawn::pi_spawn_argv(&req.name, &req.prompt, req.model.as_deref());
+        assert!(args.windows(2).any(|w| w == ["--model", "zai/glm"]));
+    }
 }

@@ -1,4 +1,5 @@
 use super::gates_distinct_tester::distinct_tester_failures;
+use super::gates_review::review_gate_failures;
 use crate::commands::pipeline::{ApprovalGate, ProceduralGate, StructuralGate};
 use miette::Result;
 use owo_colors::OwoColorize;
@@ -17,6 +18,8 @@ pub(super) struct ArtifactInfo {
     pub(super) reviews_target: Option<String>,
     pub(super) severity_critical: u32,
     pub(super) severity_high: u32,
+    /// Whether the artifact declared an explicit `severity:` frontmatter.
+    pub(super) severity_declared: bool,
     pub(super) created_at: Option<String>,
 }
 
@@ -27,6 +30,9 @@ pub(super) struct Frontmatter {
     pub(super) reviews: Option<String>,
     pub(super) severity_critical: u32,
     pub(super) severity_high: u32,
+    /// Whether a `severity:` frontmatter was present at all (wai-vqd8.26):
+    /// a missing severity must never parse as zero findings.
+    pub(super) severity_declared: bool,
 }
 
 /// Parse frontmatter fields from artifact content.
@@ -72,6 +78,7 @@ fn parse_tags(fm: &mut Frontmatter, value: &str) {
 
 /// Parse a `severity:` flow mapping value: `{critical: 0, high: 1}`.
 fn parse_severity(fm: &mut Frontmatter, value: &str) {
+    fm.severity_declared = true;
     let value = value.trim();
     let inner = value.trim_start_matches('{').trim_end_matches('}');
     for pair in inner.split(',') {
@@ -107,7 +114,7 @@ pub(super) fn find_step_artifacts(
     for entry in entries.flatten() {
         let project_dir = entry.path();
         if project_dir.is_dir() {
-            collect_artifacts_from_project(&project_dir, &run_tag, &step_tag, &mut artifacts);
+            collect_artifacts_from_project(&project_dir, &run_tag, Some(&step_tag), &mut artifacts);
         }
     }
     artifacts
@@ -122,10 +129,10 @@ const ARTIFACT_DIRS: [(&str, &str); 5] = [
     ("reviews", "review"),
 ];
 
-fn collect_artifacts_from_project(
+pub(super) fn collect_artifacts_from_project(
     project_dir: &Path,
     run_tag: &str,
-    step_tag: &str,
+    step_tag: Option<&str>,
     artifacts: &mut Vec<ArtifactInfo>,
 ) {
     // Check each artifact type directory
@@ -146,9 +153,17 @@ fn collect_artifacts_from_project(
                 continue;
             };
             let fm = parse_frontmatter(&content);
-            if fm.tags.contains(&run_tag.to_string()) && fm.tags.contains(&step_tag.to_string()) {
-                artifacts.push(artifact_info(&path, art_type, &fm));
+            if !fm.tags.contains(&run_tag.to_string()) {
+                continue;
             }
+            // `None` matches on the run tag alone (run-wide scans); `Some`
+            // additionally requires the step tag (step-scoped scans).
+            if let Some(step_tag) = step_tag
+                && !fm.tags.contains(&step_tag.to_string())
+            {
+                continue;
+            }
+            artifacts.push(artifact_info(&path, art_type, &fm));
         }
     }
 }
@@ -172,6 +187,7 @@ fn artifact_info(path: &Path, art_type: &str, fm: &Frontmatter) -> ArtifactInfo 
         reviews_target: fm.reviews.clone(),
         severity_critical: fm.severity_critical,
         severity_high: fm.severity_high,
+        severity_declared: fm.severity_declared,
         created_at,
     }
 }
@@ -280,24 +296,17 @@ pub(super) fn evaluate_gates(
     let step_artifacts = find_step_artifacts(project_root, &run.run_id, &step.id);
 
     // Tier 1: Structural
-    if let Some(ref sg) = gate.structural
+    if let Some(sg) = &gate.structural
         && let Some(f) = non_empty(structural_failures(sg, step, &step_artifacts))
     {
         return Ok(f);
     }
 
     // Tier 2: Procedural
-    if let Some(ref pg) = gate.procedural {
-        if pg.require_review
-            && let Some(f) = non_empty(procedural_review_failures(pg, &step_artifacts))
-        {
-            return Ok(f);
-        }
-        if pg.requires_distinct_tester()
-            && let Some(f) = non_empty(distinct_tester_failures(step, run, project_root))
-        {
-            return Ok(f);
-        }
+    if let Some(pg) = &gate.procedural
+        && let Some(f) = non_empty(procedural_gate_failures(pg, step, run, project_root))
+    {
+        return Ok(f);
     }
 
     // Tier 3: Coverage
@@ -334,6 +343,33 @@ pub(super) fn evaluate_gates(
 /// First failure list worth returning: `None` when the tier passed (empty).
 fn non_empty(failures: Vec<String>) -> Option<Vec<String>> {
     (!failures.is_empty()).then_some(failures)
+}
+
+/// Tier 2 — procedural: review presence, review-gate checks, and the
+/// distinct-tester lane gate, evaluated in gate order.
+fn procedural_gate_failures(
+    pg: &ProceduralGate,
+    step: &PipelineStep,
+    run: &PipelineRun,
+    project_root: &Path,
+) -> Vec<String> {
+    let step_artifacts = find_step_artifacts(project_root, &run.run_id, &step.id);
+    if pg.require_review
+        && let Some(f) = non_empty(procedural_review_failures(pg, &step_artifacts))
+    {
+        return f;
+    }
+    if (pg.require_step_review || pg.require_resolved_review)
+        && let Some(f) = non_empty(review_gate_failures(pg, step, run, project_root))
+    {
+        return f;
+    }
+    if pg.requires_distinct_tester()
+        && let Some(f) = non_empty(distinct_tester_failures(step, run, project_root))
+    {
+        return f;
+    }
+    Vec::new()
 }
 
 /// Tier 1 — structural: minimum artifact count per type.

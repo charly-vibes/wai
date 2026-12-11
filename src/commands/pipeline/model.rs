@@ -64,6 +64,17 @@ pub struct ProceduralGate {
     /// session of the run, and its brief must not embed editor context.
     #[serde(default)]
     pub require_distinct_tester: Option<bool>,
+    /// Require a review artifact tied to this run and this step, each
+    /// declaring an explicit `severity:` frontmatter (wai-vqd8.26). Severity
+    /// maxima, when set, are evaluated over the step's own review artifacts.
+    #[serde(default)]
+    pub require_step_review: bool,
+    /// Require a resolved review of the run before advancing (wai-vqd8.26):
+    /// a review tagged with this step (the fix-review step) if one exists,
+    /// else the latest review of the run; `max_critical`/`max_high` apply to
+    /// it. Missing review artifact for the run at this point is a failure.
+    #[serde(default)]
+    pub require_resolved_review: bool,
 }
 
 impl ProceduralGate {

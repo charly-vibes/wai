@@ -8,6 +8,7 @@ use crate::context::current_context;
 mod definition;
 mod gates;
 mod gates_distinct_tester;
+mod gates_review;
 mod model;
 pub(crate) mod orchestration;
 mod queries;
@@ -20,6 +21,8 @@ mod tests_coverage_oracle;
 mod tests_definition;
 #[cfg(test)]
 mod tests_gates;
+#[cfg(test)]
+mod tests_gates_review;
 #[cfg(test)]
 mod tests_locks;
 
@@ -56,7 +59,14 @@ pub fn run(cmd: PipelineCommands) -> Result<()> {
             prompt,
             budget,
             lane,
-        } => orchestration::cmd_spawn(&name, &prompt, budget, lane.as_deref()),
+            model,
+        } => orchestration::cmd_spawn(orchestration::SpawnRequest {
+            name,
+            prompt,
+            budget_minutes: budget,
+            lane,
+            model,
+        }),
         PipelineCommands::SpawnStatus { name } => orchestration::cmd_spawn_status(name.as_deref()),
         PipelineCommands::SpawnResume { name, followup } => {
             orchestration::cmd_spawn_resume(&name, followup.as_deref())

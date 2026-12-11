@@ -13,6 +13,6 @@ pub(crate) use current::{
 };
 pub(crate) use gc::cmd_gc;
 pub(crate) use gc::{find_stale_runs, stale_threshold_days};
-pub(crate) use spawn::{cmd_spawn, cmd_spawn_resume, cmd_spawn_status};
+pub(crate) use spawn::{SpawnRequest, cmd_spawn, cmd_spawn_resume, cmd_spawn_status};
 pub(crate) use start::cmd_start;
 pub(crate) use wait::{cmd_preflight, cmd_wait};

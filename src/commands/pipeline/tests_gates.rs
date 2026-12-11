@@ -10,7 +10,7 @@ use crate::commands::pipeline::model::{
     ProceduralGate, StructuralGate, ValidationLevel,
 };
 use crate::commands::pipeline::{PipelineStep, StepGate};
-use crate::pipeline_spawn::SpawnCheckpoint;
+use crate::pipeline_spawn::{SpawnCheckpoint, SpawnTie};
 use std::collections::HashMap;
 use std::io::Write;
 use tempfile::NamedTempFile;
@@ -483,6 +483,7 @@ fn format_gate_summary_all_tiers() {
             max_critical: None,
             max_high: None,
             require_distinct_tester: None,
+            ..Default::default()
         }),
         coverage: Some(CoverageGate {
             require_input_manifest: true,
@@ -533,6 +534,7 @@ fn tester_step() -> PipelineStep {
             max_critical: None,
             max_high: None,
             require_distinct_tester: Some(true),
+            ..Default::default()
         }),
         ..Default::default()
     };
@@ -560,16 +562,19 @@ fn checkpoint(session: &str, prompt: &str, lane: Option<&str>) -> SpawnCheckpoin
         prompt: prompt.to_string(),
         budget_minutes: 5,
         started_at: "2026-12-01T00:00:00Z".to_string(),
-        lane: lane.map(|s| s.to_string()),
-        run_id: None,
-        step_id: None,
+        tie: SpawnTie {
+            lane: lane.map(|s| s.to_string()),
+            run_id: None,
+            step_id: None,
+            model: None,
+        },
     }
 }
 
 /// Helper: tie a checkpoint to a run and step (chainable).
 fn tied(mut cp: SpawnCheckpoint, run_id: &str, step_id: &str) -> SpawnCheckpoint {
-    cp.run_id = Some(run_id.to_string());
-    cp.step_id = Some(step_id.to_string());
+    cp.tie.run_id = Some(run_id.to_string());
+    cp.tie.step_id = Some(step_id.to_string());
     cp
 }
 
@@ -757,7 +762,7 @@ fn distinct_tester_gate_hints_at_missing_step_stamp() {
     // (the run definition was unreadable at spawn time) must produce a
     // failure naming the step-stamp gap, not a bare "no distinct tester".
     let mut cp = checkpoint("subagent:x:test", "tester brief", Some("test"));
-    cp.run_id = Some("test-run".to_string());
+    cp.tie.run_id = Some("test-run".to_string());
     write_checkpoint(dir.path(), "test-lane", &cp);
     let failures =
         evaluate_gates(step.gate.as_ref().unwrap(), &step, &run, &def, dir.path()).unwrap();
@@ -806,4 +811,90 @@ fn format_gate_summary_renders_distinct_tester() {
         summary.contains("distinct-tester") || summary.contains("require_distinct_tester"),
         "got: {summary}"
     );
+}
+
+// ── step-review / resolved-review procedural gates (wai-vqd8.26) ─────
+
+/// Helper: a run for review-gate tests.
+pub(super) fn review_run() -> PipelineRun {
+    tester_run()
+}
+
+/// Helper: a step with the given id and procedural gate.
+pub(super) fn review_step(id: &str, pg: ProceduralGate) -> PipelineStep {
+    PipelineStep {
+        id: id.to_string(),
+        prompt: "test".to_string(),
+        gate: Some(StepGate {
+            procedural: Some(pg),
+            ..Default::default()
+        }),
+        lock: false,
+    }
+}
+
+/// Helper: evaluate gates for `step`/`run` in a fresh tempdir.
+pub(super) fn review_failures(
+    step: &PipelineStep,
+    run: &PipelineRun,
+    dir: &tempfile::TempDir,
+) -> Vec<String> {
+    let def = PipelineDefinition {
+        name: run.pipeline.clone(),
+        description: None,
+        steps: vec![step.clone()],
+        metadata: None,
+    };
+    evaluate_gates(step.gate.as_ref().unwrap(), step, run, &def, dir.path()).unwrap()
+}
+
+/// Helper: write a review artifact into `<root>/projects/<proj>/reviews/`.
+pub(super) fn write_review(dir: &tempfile::TempDir, filename: &str, frontmatter: &str) {
+    let reviews = dir
+        .path()
+        .join(crate::config::projects_dir(dir.path()).join("proj"))
+        .join("reviews");
+    std::fs::create_dir_all(&reviews).unwrap();
+    std::fs::write(
+        reviews.join(filename),
+        format!("---\n{frontmatter}\n---\n\nbody\n"),
+    )
+    .unwrap();
+}
+
+pub(super) fn run_step_tags(step_id: &str) -> String {
+    format!("tags: [pipeline-run:test-run, pipeline-step:{step_id}]")
+}
+
+#[test]
+fn require_review_same_step_still_passes() {
+    // Legacy semantics unchanged: a reviewable artifact produced on the same
+    // step with a matching review and declared severity passes.
+    let step = review_step(
+        "green",
+        ProceduralGate {
+            require_review: true,
+            max_critical: Some(0),
+            ..Default::default()
+        },
+    );
+    let run = review_run();
+    let dir = tempfile::tempdir().unwrap();
+    write_review(
+        &dir,
+        "green.md",
+        "tags: [pipeline-run:test-run, pipeline-step:green]\nreviews: impl.md\nseverity: {critical: 0, high: 0}",
+    );
+    let designs = dir
+        .path()
+        .join(crate::config::projects_dir(dir.path()).join("proj"))
+        .join("designs");
+    std::fs::create_dir_all(&designs).unwrap();
+    std::fs::write(
+        designs.join("impl.md"),
+        format!("---\n{}\n---\n\nbody\n", run_step_tags("green")),
+    )
+    .unwrap();
+    let failures = review_failures(&step, &run, &dir);
+    assert!(failures.is_empty(), "got: {failures:?}");
 }

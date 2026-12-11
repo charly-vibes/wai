@@ -507,6 +507,12 @@ pub enum PipelineCommands {
         /// cannot prove editor≠tester and is rejected by such gates.
         #[arg(long, value_name = "LANE")]
         lane: Option<String>,
+
+        /// Model pattern passed to the pi backend via `--model` (e.g.
+        /// provider/model-id). Omitted = backend default; the pattern is
+        /// stamped verbatim into the spawn checkpoint (wai-vqd8.27).
+        #[arg(long, value_name = "PATTERN")]
+        model: Option<String>,
     },
 
     /// Classify checkpointed spawns: running / exited / budget-exhausted
