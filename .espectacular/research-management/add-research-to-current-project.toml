@@ -4,3 +4,8 @@ archetype = "PF"
 status = "active"
 superseded_by = ""
 authored_with = "0.1.0"
+
+# Scenario: `wai add research <content>` without --project lands the dated
+# artifact in the current project's research/ directory (single-project case).
+[[tests.cargo]]
+flags = "add_research_single_project_still_works_without_flag"

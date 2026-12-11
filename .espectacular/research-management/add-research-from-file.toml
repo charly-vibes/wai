@@ -4,3 +4,8 @@ archetype = "PF"
 status = "active"
 superseded_by = ""
 authored_with = "0.1.0"
+
+# Scenario: `wai add research --file <path>` copies the file content as a
+# research entry (content + tags frontmatter asserted in-test).
+[[tests.cargo]]
+flags = "add_research_file_input_with_explicit_project_and_tags"

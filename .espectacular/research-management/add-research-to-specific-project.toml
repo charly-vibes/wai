@@ -4,3 +4,8 @@ archetype = "PF"
 status = "active"
 superseded_by = ""
 authored_with = "0.1.0"
+
+# Scenario: `wai add research <content> --project <name>` lands the entry in
+# the named project's research/ directory (verified with multiple projects).
+[[tests.cargo]]
+flags = "add_research_explicit_project_works_with_multiple"

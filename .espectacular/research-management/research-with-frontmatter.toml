@@ -4,3 +4,12 @@ archetype = "PF"
 status = "active"
 superseded_by = ""
 authored_with = "0.1.0"
+
+# Scenario: `wai add research <content> --tags t1,t2` writes YAML frontmatter
+# with tags on the research file.
+[[tests.cargo]]
+flags = "add_research_with_tags_includes_frontmatter"
+
+# Optional `bead` field for external tracking association.
+[[tests.cargo]]
+flags = "bead_field_written_to_frontmatter"
