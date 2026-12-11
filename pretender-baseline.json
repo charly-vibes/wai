@@ -1,7 +1,13 @@
 {
   "schema_version": 1,
-  "adopted_at": "2026-12-03T20:53:32Z",
+  "adopted_at": "2026-12-11T17:47:10Z",
   "finding_ids": [
+    ".agents/skills/doc-link-verifier/scripts/external_fetch.py::::file_lines",
+    ".agents/skills/doc-link-verifier/scripts/extract_links.py::::file_lines",
+    ".agents/skills/doc-link-verifier/scripts/link_checks.py::::file_lines",
+    ".claude/skills/doc-link-verifier/scripts/external_fetch.py::::file_lines",
+    ".claude/skills/doc-link-verifier/scripts/extract_links.py::::file_lines",
+    ".claude/skills/doc-link-verifier/scripts/link_checks.py::::file_lines",
     "src/commands/add/artifact.rs::add_simple_artifact::params_max",
     "src/commands/add/artifact.rs::handle::params_max",
     "src/commands/add/helpers.rs::assemble_artifact::params_max",
