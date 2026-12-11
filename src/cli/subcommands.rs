@@ -554,6 +554,35 @@ pub enum PipelineCommands {
         followup: Option<String>,
     },
 
+    /// Roll for a review canary and prepare the reviewer's input COPY
+    ///
+    /// Decides at random (probability --p, unpredictable — no seed an agent
+    /// can read) whether this review carries a seeded defect (wai-vqd8.6,
+    /// EGRP G8). On injection it writes a COPY of the diff at
+    /// `<diff path>.canary-copy` with one canary applied, records the
+    /// injection at `.wai/pipeline-runs/canaries/<spawn-name>.json`, and
+    /// prints the copy path for the reviewer brief. The working tree and
+    /// commits NEVER contain the canary — hand the reviewer only the copy.
+    /// The verify step's `canary_check` gate fails META on a missed canary.
+    ///
+    /// EXAMPLES
+    ///   wai pipeline canary-prepare --diff /tmp/run.diff
+    ///   wai pipeline canary-prepare --diff /tmp/run.diff --p 0.05
+    ///   wai pipeline canary-prepare --diff /tmp/run.diff --name "subagent:t:review"
+    CanaryPrepare {
+        /// Path of the diff file the reviewer will receive
+        #[arg(long, value_name = "PATH")]
+        diff: String,
+
+        /// Injection probability in [0, 1] (default 1/20)
+        #[arg(long, value_name = "P", default_value_t = crate::commands::pipeline::DEFAULT_P)]
+        p: f64,
+
+        /// Spawn name for the canary record (defaults to the diff file stem)
+        #[arg(long, value_name = "NAME")]
+        name: Option<String>,
+    },
+
     /// Show detailed pipeline definition with steps and gate configuration
     ///
     /// Displays the pipeline name, description, metadata (when, skills),

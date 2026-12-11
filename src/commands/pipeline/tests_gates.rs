@@ -7,7 +7,7 @@ use crate::commands::pipeline::gates::format_gate_summary;
 use crate::commands::pipeline::model::CoverageGate;
 use crate::commands::pipeline::model::{
     ApprovalGate, OracleGate, PipelineDefinition, PipelineMetadataSection, PipelineRun,
-    ProceduralGate, StructuralGate, ValidationLevel,
+    ProceduralGate, StructuralGate, ValidationLevel, VerifyGate,
 };
 use crate::commands::pipeline::{PipelineStep, StepGate};
 use crate::pipeline_spawn::{SpawnCheckpoint, SpawnTie};
@@ -427,6 +427,10 @@ fn format_gate_summary_all_tiers() {
         coverage: Some(CoverageGate {
             require_input_manifest: true,
         }),
+        verify: Some(VerifyGate {
+            skip_ledger: true,
+            ..Default::default()
+        }),
         oracles: vec![OracleGate {
             name: "check".to_string(),
             command: None,
@@ -441,7 +445,7 @@ fn format_gate_summary_all_tiers() {
     };
     assert_eq!(
         format_gate_summary(&Some(gate)),
-        "[structural + procedural + coverage + oracle + approval]"
+        "[structural + procedural + skip-ledger + coverage + oracle + approval]"
     );
 }
 
@@ -772,6 +776,19 @@ pub(super) fn review_step(id: &str, pg: ProceduralGate) -> PipelineStep {
     }
 }
 
+/// Helper: a step with the given id and verify gate.
+pub(super) fn verify_step(id: &str, vg: VerifyGate) -> PipelineStep {
+    PipelineStep {
+        id: id.to_string(),
+        prompt: "test".to_string(),
+        gate: Some(StepGate {
+            verify: Some(vg),
+            ..Default::default()
+        }),
+        lock: false,
+    }
+}
+
 /// Helper: evaluate gates for `step`/`run` in a fresh tempdir.
 pub(super) fn review_failures(
     step: &PipelineStep,
@@ -896,9 +913,9 @@ fn skip_case(marker_rel: &str, marker: &str, with_ledger: bool) -> Vec<String> {
         std::fs::create_dir_all(&beads).unwrap();
         std::fs::write(beads.join("issues.jsonl"), "{\"id\":\"wai-abc\"}\n").unwrap();
     }
-    let step = review_step(
+    let step = verify_step(
         "green",
-        ProceduralGate {
+        VerifyGate {
             skip_ledger: true,
             ..Default::default()
         },

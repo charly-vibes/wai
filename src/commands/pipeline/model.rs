@@ -23,12 +23,15 @@ pub struct PipelineStep {
 
 /// Gate configuration for a pipeline step.
 ///
-/// Gates are evaluated in order: structural → procedural → coverage → oracle → approval.
+/// Gates are evaluated in order: structural → procedural → verify → coverage
+/// → oracle → approval.
 /// The first failing tier blocks advancement.
 #[derive(Debug, Clone, serde::Deserialize, Default)]
 pub struct StepGate {
     pub structural: Option<StructuralGate>,
     pub procedural: Option<ProceduralGate>,
+    #[serde(default)]
+    pub verify: Option<VerifyGate>,
     pub coverage: Option<CoverageGate>,
     #[serde(default)]
     pub oracles: Vec<OracleGate>,
@@ -82,6 +85,18 @@ pub struct ProceduralGate {
     /// path); `"review"` is the ro5u-review spawn gate.
     #[serde(default)]
     pub require_spawned_lane: Option<String>,
+    /// Require a passing batch issue-review before advancing (wai-vqd8.7,
+    /// EGRP Q12): an artifact of this run must carry a `ticket:<id>` tag
+    /// (the claim) and the latest `issue-review` batch artifact listing
+    /// that id must have `verdict: pass`.
+    #[serde(default)]
+    pub require_batch_review: bool,
+}
+
+/// Verify gate: run-level verification checks evaluated as their own tier,
+/// after procedural and before coverage (wai-vqd8.24/.5/.6, EGRP G2/G6/G8).
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct VerifyGate {
     /// Skip ledger (wai-vqd8.24, EGRP G2/FM-09): every skip-test marker
     /// added in the run's diff must carry
     /// `ticket:<existing-bd-id> until:<YYYY-MM-DD>`; missing annotation or
@@ -89,12 +104,20 @@ pub struct ProceduralGate {
     /// non-blocking note.
     #[serde(default)]
     pub skip_ledger: bool,
-    /// Require a passing batch issue-review before advancing (wai-vqd8.7,
-    /// EGRP Q12): an artifact of this run must carry a `ticket:<id>` tag
-    /// (the claim) and the latest `issue-review` batch artifact listing
-    /// that id must have `verdict: pass`.
+    /// Require TWO independent review spawns when the run's diff is
+    /// high-risk (wai-vqd8.5, EGRP G6): risk triggers from path globs
+    /// (`.wai/resources/high-risk.toml`) and artifact labels. The second
+    /// reviewer's brief must not name the first review's artifact (blind);
+    /// the finding-set overlap decides E3 vs INSUFFICIENT (wai-vqd8.14).
+    /// Not high-risk, one reviewer suffices.
     #[serde(default)]
-    pub require_batch_review: bool,
+    pub require_second_reviewer: bool,
+    /// Review canary check (wai-vqd8.6, EGRP G8): every canary record of
+    /// this run must be found by this step's reviews — a missed seeded
+    /// defect is a `META:` failure naming the reviewer model. No record =
+    /// no injection happened = pass.
+    #[serde(default)]
+    pub canary_check: bool,
 }
 
 impl ProceduralGate {

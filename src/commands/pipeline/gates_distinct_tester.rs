@@ -110,7 +110,10 @@ fn no_spawn_failure(step_id: &str, tied: &[(String, SpawnCheckpoint)], lane: &st
 /// Checkpoints tied to `run_id` (spawn name → checkpoint). Corrupt or
 /// unreadable checkpoints are skipped — a corrupt file must not crash the
 /// gate, and cannot prove a lane either way.
-fn run_tied_checkpoints(project_root: &Path, run_id: &str) -> Vec<(String, SpawnCheckpoint)> {
+pub(super) fn run_tied_checkpoints(
+    project_root: &Path,
+    run_id: &str,
+) -> Vec<(String, SpawnCheckpoint)> {
     let spawns_dir = crate::config::wai_dir(project_root)
         .join("pipeline-runs")
         .join("spawns");

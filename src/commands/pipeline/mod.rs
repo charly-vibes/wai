@@ -5,18 +5,25 @@ use miette::Result;
 use crate::cli::PipelineCommands;
 use crate::context::current_context;
 
+mod canary;
 mod definition;
 mod findings;
 mod gates;
+mod gates_display;
 mod gates_distinct_tester;
 mod gates_review;
 mod gates_skips;
+mod gates_verify;
 mod model;
 pub(crate) mod orchestration;
 mod queries;
 mod setup;
 mod verify;
 
+pub(crate) use canary::DEFAULT_P;
+
+#[cfg(test)]
+mod tests_canary;
 #[cfg(test)]
 mod tests_coverage_oracle;
 #[cfg(test)]
@@ -29,13 +36,17 @@ mod tests_gates;
 mod tests_gates_review;
 #[cfg(test)]
 mod tests_locks;
+#[cfg(test)]
+mod tests_overlap;
+#[cfg(test)]
+mod tests_risk;
 
 // Re-export public items that other modules reference
 pub use definition::load_pipeline_toml;
 pub use model::{
     ApprovalGate, ArtifactLock, BypassEntry, OracleGate, PipelineDefinition,
     PipelineMetadataSection, PipelineRun, PipelineStep, ProceduralGate, StepGate, StructuralGate,
-    ValidationIssue, ValidationLevel,
+    ValidationIssue, ValidationLevel, VerifyGate,
 };
 pub(crate) use orchestration::{
     clear_complete_pipeline_run, find_stale_runs, pipeline_current_status, run_is_incomplete,
@@ -76,6 +87,9 @@ pub fn run(cmd: PipelineCommands) -> Result<()> {
             orchestration::cmd_spawn_resume(&name, followup.as_deref())
         }
         PipelineCommands::Show { name } => queries::cmd_show(&name),
+        PipelineCommands::CanaryPrepare { diff, p, name } => {
+            canary::cmd_canary_prepare(diff, p, name)
+        }
         PipelineCommands::Gates { name, step } => {
             queries::cmd_gates(name.as_deref(), step.as_deref())
         }

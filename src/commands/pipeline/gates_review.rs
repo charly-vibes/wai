@@ -4,7 +4,8 @@
 //! severity-maxima checks plus structured-findings E1 evaluation at the
 //! fix-review exit, the require_review artifact/review pairing check, and
 //! the batch issue-review claim gate; plus the dispatch wrapper used by
-//! `evaluate_gates`.
+//! `evaluate_gates`. Verify-tier checks (skip ledger, second reviewer,
+//! canary) live in `gates_verify.rs`.
 //! Rationale: split out of `gates.rs` to keep each file within the repo's
 //! 1000-line file limit and the 60-line function limit.
 
@@ -14,8 +15,8 @@ use super::gates::{ArtifactInfo, collect_artifacts_from_project, find_step_artif
 use crate::commands::pipeline::{PipelineRun, PipelineStep, ProceduralGate};
 
 /// Review-tier procedural failures: dispatches `require_step_review` /
-/// `require_resolved_review` in gate order; empty when neither applies or
-/// both pass.
+/// `require_resolved_review` (wai-vqd8.26) in gate order; empty when none
+/// applies or all pass.
 pub(super) fn review_gate_failures(
     pg: &ProceduralGate,
     step: &PipelineStep,
@@ -29,10 +30,11 @@ pub(super) fn review_gate_failures(
             return step_failures;
         }
     }
+    let mut failures = Vec::new();
     if pg.require_resolved_review {
-        return resolved_review_failures(pg, step, run, project_root);
+        failures.extend(resolved_review_failures(pg, step, run, project_root));
     }
-    Vec::new()
+    failures
 }
 
 /// Tier 2 — procedural (step review, wai-vqd8.26): at least one review
