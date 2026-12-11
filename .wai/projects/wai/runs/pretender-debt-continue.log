@@ -1,0 +1,19 @@
+## Session report
+
+**Gate exit code: 1** (144 → 23 violations; 121 cleared across the two runs, 21 cleared this session).
+
+### Commits this session (`9b9183d..c7c03bd`, 21 atomic commits + 1 fmt fix)
+Cleared completely (green): `commands/mod.rs`, `freshness.rs`, `handoff.rs`, `reflect/context.rs`, `tutorial.rs`, `why/prompt.rs` (mut_ratio + function_lines), `doctor/checks_basic.rs`, `doctor/checks_sync.rs` (incl. mut_ratio), `pipeline/queries.rs` (all 6 fns), `help.rs` (data-driven tables), `workflows.rs`, `workspace.rs`, `config_cmd.rs`, `new.rs`, `matrix.rs`, `timeline.rs`, `ls.rs`, `close.rs`, `search.rs`.
+
+### Remaining queue (23 violations)
+**src/ dispatchers**: `status.rs` run (cyc 41, cog 103 — worst), `init.rs` run (26), `plugin.rs` run (29), `add.rs` run + file split (1122), `sync.rs` (claude_code_needs_sync cog 29), `resource/archive.rs` test abc.
+**File splits → module dirs**: `pipeline/mod.rs` (1989), `pipeline/orchestration.rs` (1511), `sync_core.rs` (1102), `plugin.rs` (1101), `matrix.rs` (1088), `llm.rs` (1059).
+**Scripts**: `examples/gen-aix.rs` abc 72, `scripts/session-friction.py` abc 58.
+**Tests (8)**: lazy_cluster in `common/mod.rs`(4), `matrix_test`(3), `suite_doctor_invalid_state_file_fails`(4), `suite_pipeline_init_tdd_ro5`(3), `suite_plugin_list_shows_builtin_plugins`(5); `suite_pipeline_bypass_telemetry` abc 41; `suite_pipeline_epic_orchestrator_ticket_state` function_lines 231; `suite_pipeline_preflight` nesting 4.
+
+### Notes for next session
+- `cargo test`: only the known pre-existing `builtin_templates` baseline drift failure (bd bug filed, commit `107e671`); everything else green throughout.
+- **Gotchas hit**: helper params taking `&Path` need `use std::path::Path;` added (3 files); `//!` module docs must stay at file top before any `use`; `build` must pass before `prettender check --mode gate` — the gate reads a cached report and can say "green" on a broken build.
+- Metric trivia: `mut_ratio` = static `let mut`/total-bindings ratio (fix by iterator/`fold` style, see why/prompt.rs, checks_sync.rs); `HelpContent` now `#[derive(Clone, Copy)]` with a `HELP_ENTRIES` static table.
+- I stopped here per the ~40% context rule after two recovered slips; recommend `wai close` then `/clear`, then continue with the file splits first (mechanical), then status.rs last (hardest). Working tree is clean (only untracked `.wai/projects/wai/runs/`, never stage it).
+SUBAGENT_DONE exit=0

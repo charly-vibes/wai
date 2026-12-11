@@ -1,0 +1,12 @@
+run_id: tdd-ro5-2026-11-21-doctor-check-tdd-ro5-gate-rule-presence
+pipeline: tdd-ro5
+topic: 'doctor check: tdd-ro5 gate rule presence'
+created_at: '2026-11-21T15:34:22.307780797+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-11-21T16:11:17.965656676+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

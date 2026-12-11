@@ -1,0 +1,12 @@
+run_id: tdd-ro5-2026-11-21-wai-4rn7-23-research-management-pilot-rebind
+pipeline: tdd-ro5
+topic: wai-4rn7.23-research-management-pilot-rebind
+created_at: '2026-11-21T17:21:59.250792540+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-11-21T17:28:49.114723950+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

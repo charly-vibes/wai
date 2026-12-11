@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5-2026-11-21-wai-4rn7-23-research-management-pilot-rebind, pipeline-step:orient]
+---
+
+ORIENT: wai-4rn7.23 research-management pilot rebind — ah 0.12.3 now emits no-tests-declared for empty [[tests]] tables (check added post-pilot; pilot had validated 0 findings under older ah). Current corpus: 421 findings (411 no-tests-declared, 10 no-toml). Schema: [[tests.cargo]] flags='<unique substring of real test name>' (+optional timeout_seconds); filter matching zero tests fails via no-tests-ran (typo-proof). Mapping verified against cargo test --list (1436 tests): add-research-to-current-project -> add_research_single_project_still_works_without_flag; add-research-to-specific-project -> add_research_explicit_project_works_with_multiple; add-research-from-file -> add_research_file_input_with_explicit_project_and_tags; research-with-frontmatter -> add_research_with_tags_includes_frontmatter + bead_field_written_to_frontmatter. No fabricated bindings; global commit gate (ah) stays red until ALL wai-4rn7 children land.

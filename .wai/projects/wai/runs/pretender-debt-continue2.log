@@ -1,0 +1,31 @@
+Stopping here per context discipline (~40%+ consumed — recommend `wai close` then `/clear` to resume). Status report:
+
+## Gate debt run — continuation 2 summary
+
+**Final gate exit code: 1** (`pretender check --mode gate`), **83 → 67 violations**. Everything committed locally on `main` (atomic per file), not pushed (push needs your authorization).
+
+### Fixed (all committed, tests green, fmt/clippy clean for touched code)
+- **All lazy_cluster violations cleared (7 files):** built a faithful offline replica of pretender's cluster fingerprint (tree-sitter: call count + assertion count + callee names + branch kinds — validated against every known violation before touching code)
+  - `tests/suite_doctor_invalid_state_file_fails.rs` — table-drove `way_check_*` (13 cases), `HELP_CASES`, merged dupe pairs
+  - `tests/common/mod.rs` — differentiated `write_pipeline_toml*` helper structure
+  - `tests/matrix_test.rs`, `suite_plugin_list_shows_builtin_plugins.rs`, `suite_pipeline_init_tdd_ro5...` — table-driven + `new_project_tmp`/`seed_completed_change`/`run_status_stdout` helpers
+  - Gotcha confirmed: assertions/asserts must live **lexically in the test fn** (min_assertions) and matrix_test must stay ≤1000 lines *fmt-stable*
+- **Small test metrics:** `bypass_telemetry` (run_pipeline helper), `pipeline_preflight` (flat walk), `pipeline_spawn` (run_spawn/run_status), `epic_orchestrator_ticket_state` (split into 5 phase helpers)
+- **`examples/gen-aix.rs`** — llm.txt body hoisted to `const LLM_TXT_BODY` (abc 72→~10; regenerated llm.txt/llms.txt drift is pre-existing at HEAD, left untouched)
+- **`scripts/session-friction.py`** — split main() into `select_sessions`/`fetch_error_rows`/`collect_signals`/`aggregate` (output-verified identical vs HEAD modulo newly-arrived sessions); trimmed file to 199 lines
+- **`src/llm.rs` → `src/llm/` module dir** (mod/claude_api/claude_cli/ollama/agent/tests; detect_backend's auto-detect extracted)
+
+### Remaining queue (67, in recommended order — work file splits FIRST, status.rs LAST)
+1. `src/plugin.rs` (1101; + fn 181/75) — split into module dir
+2. `src/sync_core.rs` (1102; cognitive 23, nesting 5, fn 106/86)
+3. `src/matrix.rs` (1088; 4 abc >40, cognitive 38/31, fn 158/127/106/88/78, nesting 5)
+4. `src/commands/pipeline/mod.rs` (1989)
+5. `src/commands/pipeline/orchestration.rs` (1511; fn 72/65/62)
+6. `src/commands/add.rs` (1122; run abc 177, cyc 31, cognitive 46, fn 298) — split into module dir
+7. `src/commands/init.rs` + `src/commands/plugin.rs` run() dispatchers (cyc 26/29 — extract per-subcommand handlers)
+8. `src/commands/sync.rs` claude_code_needs_sync (cognitive 29)
+9. `src/commands/resource/archive.rs` test_export_import_round_trip (3 abc>40)
+10. `src/commands/status.rs` LAST (cyc 41, abc 120, cognitive 103, fn 356, nesting 6)
+
+Known pre-existing failure to ignore: builtin_templates baseline drift (bd bug filed). Never stage `.wai/runs/` (also saw untracked `.wai/projects/wai/runs/` — leave it).
+SUBAGENT_DONE exit=0

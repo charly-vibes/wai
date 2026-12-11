@@ -1,0 +1,12 @@
+run_id: tdd-ro5-2026-12-01-wai-2how-editor-tester-procedural-gate-on-green-refactor-steps
+pipeline: tdd-ro5
+topic: wai-2how editor≠tester procedural gate on green/refactor steps
+created_at: '2026-12-01T15:32:05.736385790+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-12-01T16:06:26.882474328+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

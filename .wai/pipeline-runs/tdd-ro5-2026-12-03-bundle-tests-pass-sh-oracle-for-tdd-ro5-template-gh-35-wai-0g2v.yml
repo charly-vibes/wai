@@ -1,0 +1,12 @@
+run_id: tdd-ro5-2026-12-03-bundle-tests-pass-sh-oracle-for-tdd-ro5-template-gh-35-wai-0g2v
+pipeline: tdd-ro5
+topic: Bundle tests-pass.sh oracle for tdd-ro5 template (gh#35 / wai-0g2v)
+created_at: '2026-12-03T20:10:10.930697879+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-12-03T20:56:01.091434990+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

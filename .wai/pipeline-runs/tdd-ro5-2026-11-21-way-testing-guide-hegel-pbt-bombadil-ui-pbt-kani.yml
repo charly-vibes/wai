@@ -1,0 +1,12 @@
+run_id: tdd-ro5-2026-11-21-way-testing-guide-hegel-pbt-bombadil-ui-pbt-kani
+pipeline: tdd-ro5
+topic: 'way testing guide: hegel pbt, bombadil ui-pbt, kani'
+created_at: '2026-11-21T16:13:55.101127472+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-11-21T16:24:02.159283159+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5-2026-11-21-way-testing-guide-hegel-pbt-bombadil-ui-pbt-kani, pipeline-step:quality-ledger]
+---
+
+QUALITY LEDGER: Changed: src/commands/way/guide/testing.rs (new — facilitation guide recommending Hegel/hegel.dev for Rust PBT, Bombadil/antithesishq/bombadil for web+terminal UI PBT, Kani/model-checking.github.io/kani for Rust model checking, testaruda as exec harness; 2 unit tests; state detection for hegeltest/proptest/kani). guide/mod.rs + way/mod.rs (wiring: module, re-export, AVAILABLE_TOPICS 'testing', match arm). tests/way_test.rs (2 integration tests). Verified: cargo test --bin wai testing → 2 passed; cargo test --test way_test → 8 passed; just test → exit 0; cargo fmt --check clean; cargo clippy -D warnings clean (1 pre-existing manifest lint). Review: RO5U pass complete — 1 finding fixed (markdown links → plain URLs), 1 accepted heuristic (kani substring detection, advisory-only surface). Risks: none known — additive topic, no behavior change to checks or other topics. Next: ship-close — stage 4 files + pipeline artifacts, commit atomically on way-testing-guide branch.

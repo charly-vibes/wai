@@ -1,0 +1,30 @@
+All done. Final report:
+
+## Pretender gate debt — FINAL punch-list complete
+
+**`pretender check --mode gate`: exit code 0, 0 violations** (was 68 violations, 11 red files).
+
+### Commits (atomically per item)
+
+| # | Item | Commit(s) |
+|---|------|-----------|
+| 1 | `add.rs` (1122) → `add/{mod,artifact,research,review,helpers,tags}.rs` | `a91c816` + `e1e7383` |
+| 2 | `pipeline/mod.rs` (1989) → `model.rs`, `verify.rs`, 4 `tests_*.rs` files | `9d6d672` |
+| 3 | `pipeline/orchestration.rs` (1511) → `orchestration/{start,advance,current,gc,wait,spawn}` | `a277631` |
+| 4 | `init.rs` / `plugin.rs` run() dispatchers | `80ad7b0`, `b035e7f` |
+| 5 | `sync.rs claude_code_needs_sync` + `run`/`run_from_main` | 2 commits in sync series |
+| 6 | `archive.rs` test abc violations | archive helper commit |
+| 7 | `status.rs run()` (41 cyc / 103 cog / 356 lines) → 12 section renderers | `e22c6a5` |
+| — | **Unlisted but required for exit 0**: `matrix.rs` (1088), `plugin.rs` (1101), `sync_core.rs` (1102) | `bf8181d`, `1dd8389`, `d399660` + `8845c88` |
+
+### Verification
+- **Gate**: `pretender check --mode gate` → **exit 0**, 0 VIOLATION lines
+- **Tests**: 682 passed across all targets, 1 failure = the known pre-existing `builtin_templates` baseline drift (untouched, per instructions)
+- **fmt**: `cargo fmt --check` clean
+- **clippy**: 5 warnings — 4 pre-existing (close.rs, doctor/checks_basic.rs, pipeline/queries.rs, why/prompt.rs) + 1 in `reflect/context.rs` that predates this session (committed in `ab26fa4`, before today's work)
+
+### Notes / gotchas hit
+- **Discrepancy in the punch-list**: it said "68 violations, 8 items" but the list only accounted for 42 — `matrix.rs` (14), `src/plugin.rs` (4), `src/sync_core.rs` (8) carried 26 more. I fixed them anyway (required for exit 0); splitting those files then exposed 7 more hidden per-function violations (e.g. `builtin_plugins` at 181 lines, `lint` at cognitive 38) which were also resolved.
+- **One regression caught and fixed**: the archive helper splice dropped the `#[test]` on `test_export_import_hierarchical_round_trip` (test count went 529→528 silently); restored, count verified back.
+- No threshold edits, no baselines, no bypasses; `.wai/runs/` never staged.
+SUBAGENT_DONE exit=0

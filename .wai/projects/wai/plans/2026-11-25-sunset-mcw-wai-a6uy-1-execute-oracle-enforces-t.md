@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5-2026-11-25-sunset-mcw-enforce-oracle-timeouts-and-approval-first-gate-order, pipeline-step:plan]
+---
+
+sunset-mcw/wai-a6uy: (1) execute_oracle enforces timeout_secs: poll try_wait, kill+reap on expiry, Err 'Oracle <cmd> timed out after Ns'; 0 stays unbounded. Drain stdout/stderr on reader threads so chatty oracles cannot deadlock pipes during the poll. (2) evaluate_gates checks required approval BEFORE oracles (fail-fast; reorder already staged). OUT OF SCOPE: TOML authoring, caller wrapper conventions, Windows kill semantics beyond std Child. TESTS: a) execute_oracle_enforces_timeout: sleep 5 w/ timeout 1 -> Err 'timed out after 1s', elapsed <5s; b) approval_gate_blocks_oracle_execution: unapproved required-approval gate + touch oracle on tagged artifact -> failures[0] = approval message, artifact mtime unchanged (oracle skipped). NARROW: cargo test --lib commands::pipeline::tests_coverage_oracle. FULL: cargo test && cargo clippy --all-targets. FILES: src/commands/pipeline/gates.rs, tests_coverage_oracle.rs
