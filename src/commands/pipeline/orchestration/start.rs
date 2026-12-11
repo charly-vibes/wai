@@ -282,6 +282,7 @@ fn write_run_state(
         child_runs: Vec::new(),
         handoff_artifact: None,
         bypasses: Vec::new(),
+        degraded: None,
     };
 
     let runs_dir = crate::config::wai_dir(project_root).join("pipeline-runs");

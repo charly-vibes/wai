@@ -252,13 +252,15 @@ fn epic_walk_claim(tmp: &std::path::Path, ctx: &EpicWalk) {
     )
     .unwrap_or_else(|e| panic!("unwrap failed: {e}"));
 
-    // Orientation artifact satisfies the claim step's structural gate.
+    // Orientation artifact satisfies the claim step's structural gate,
+    // carries the claimed ticket for require_batch_review, ...
     let out = wai_out(
         tmp,
         &[
             "add",
             "research",
             "--project=demo",
+            "--tags=ticket:wai-test-child",
             "ORIENT: claimed wai-test-child; no blockers",
         ],
     );
@@ -267,6 +269,19 @@ fn epic_walk_claim(tmp: &std::path::Path, ctx: &EpicWalk) {
         "add research failed: {:?}",
         out.stderr
     );
+
+    // ... and a passing batch issue-review must list the ticket
+    // (require_batch_review: claims need the latest batch review to pass).
+    let reviews_dir = tmp.join(".wai/projects/demo/reviews");
+    fs::create_dir_all(&reviews_dir).unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    let now = chrono::Utc::now().to_rfc3339();
+    fs::write(
+        reviews_dir.join("batch-issue-review.md"),
+        format!(
+            "---\nreviews: state-file-wai-test-child\nverdict: pass\ntickets: [wai-test-child]\ntags: [issue-review]\ncreated: {now}\n---\n\nbatch issue-review pass\n"
+        ),
+    )
+    .unwrap_or_else(|e| panic!("unwrap failed: {e}"));
 
     // Advancing past claim prints the gates prompt.
     let out = wai_out(tmp, &["pipeline", "next"]);

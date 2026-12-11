@@ -51,6 +51,7 @@ pub fn pipeline_current_status(project_root: &Path) -> Result<Option<PipelineCur
         epic: epic_tree,
         bypass_count: (!run.bypasses.is_empty()).then_some(run.bypasses.len()),
         last_bypass_reason: run.bypasses.last().map(|b| b.reason.clone()),
+        degraded: run.degraded.as_ref().map(|d| d.reason.clone()),
     }))
 }
 

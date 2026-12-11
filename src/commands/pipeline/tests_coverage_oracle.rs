@@ -102,6 +102,7 @@ fn coverage_gate_scaffold(
         child_runs: Vec::new(),
         handoff_artifact: None,
         bypasses: Vec::new(),
+        degraded: None,
     };
     let def = PipelineDefinition {
         name: "test".to_string(),
@@ -495,6 +496,7 @@ fn approval_oracle_scaffold(
         child_runs: Vec::new(),
         handoff_artifact: None,
         bypasses: Vec::new(),
+        degraded: None,
     };
     let def = PipelineDefinition {
         name: "test".to_string(),

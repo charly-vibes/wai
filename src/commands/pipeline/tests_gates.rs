@@ -35,6 +35,7 @@ fn simple_run(approvals: HashMap<String, String>) -> PipelineRun {
         child_runs: Vec::new(),
         handoff_artifact: None,
         bypasses: Vec::new(),
+        degraded: None,
     }
 }
 
@@ -465,6 +466,7 @@ fn tester_run() -> PipelineRun {
         child_runs: Vec::new(),
         handoff_artifact: None,
         bypasses: Vec::new(),
+        degraded: None,
     }
 }
 

@@ -216,6 +216,18 @@ pub struct BypassEntry {
     pub reason: String,
 }
 
+/// TypeSafe unavailability recorded on a run (EGRP G9, wai-vqd8.30): the
+/// severity-audit client could not run (key absent, request error, non-2xx,
+/// unusable response). A degraded run counts as unverified — gates must not
+/// pass it on self-reported validation alone.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DegradedFlag {
+    /// Why the run degraded; suitable for a `DEGRADED: <reason>` line.
+    pub reason: String,
+    /// ISO 8601 timestamp of the degradation.
+    pub at: String,
+}
+
 /// Run state stored at `.wai/pipeline-runs/<run-id>.yml`.
 #[derive(Debug, serde::Serialize, Deserialize)]
 pub struct PipelineRun {
@@ -246,6 +258,11 @@ pub struct PipelineRun {
     /// state files predate the ledger — absent means empty, not error.
     #[serde(default)]
     pub bypasses: Vec<BypassEntry>,
+    /// DEGRADED marker (EGRP G9, wai-vqd8.30): TypeSafe verification was
+    /// unavailable during this run; never silently skipped. Older run state
+    /// files predate the flag — absent means None, not error.
+    #[serde(default)]
+    pub degraded: Option<DegradedFlag>,
 }
 
 /// Validation issue found during pipeline definition checking.

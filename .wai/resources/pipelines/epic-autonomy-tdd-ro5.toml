@@ -160,11 +160,27 @@ timeout = 300
 [[steps]]
 id = "ro5-review"
 prompt = """
-{topic}: Review the work using `rule-of-5-universal`.
+{topic}: Review the diff using `rule-of-5-universal`.
 
 Review only. Do not fix yet.
 
-Return findings grouped by:
+The review must be a distinct lane (author≠reviewer, wai-2how): spawn the
+reviewer with a brief listing ONLY the diff path, the frozen spec path, and
+the ticket id — never your implementer reasoning, plan text, or prior
+reviews:
+
+`wai pipeline spawn "subagent:<topic-slug>:review" "<diff path> <frozen spec path> <ticket id>" --lane review --budget 15`
+
+Add `--model <pattern>` to the spawn when a review model is configured.
+
+Probe it with `wai pipeline spawn-status`; the gate requires the run-tied
+`--lane review` checkpoint on advancement.
+
+The spawned reviewer records the review itself:
+
+`wai add review "RO5U: ..." --reviews <target artifact> --severity critical:N,high:N,... --produced-by <spawn name>`
+
+Findings grouped by:
 - Critical
 - High
 - Medium
@@ -175,14 +191,12 @@ Each finding must include:
 - evidence
 - concrete fix
 
-Record review:
-- `wai add review "RO5U: <id> ..."`
-
 Advance: `wai pipeline next`
 """
 
 [steps.gate.procedural]
 require_step_review = true
+require_spawned_lane = "review"
 
 [[steps]]
 id = "fix-review-findings"

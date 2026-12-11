@@ -125,11 +125,28 @@ Record synthesis: `wai add research "..."`
 Advance: `wai pipeline next`
 
 === step final-review ===
-SNAPSHOT_TOPIC: Full review of the synthesized output.
+SNAPSHOT_TOPIC: Full review of the synthesized output using `rule-of-5-universal`.
 
-Run /ro5 on the complete synthesized output. This is the final quality gate.
+This is the final quality gate. Review only; do not fix.
 
-Additionally verify:
+The review must be a distinct lane (author≠reviewer, wai-2how): spawn the
+reviewer with a brief listing ONLY the synthesis artifact path, the frozen
+spec path, and the ticket id — never your reasoning, plan text, or prior
+reviews:
+
+`wai pipeline spawn "subagent:<topic-slug>:review" "<synthesis artifact path> <frozen spec path> <ticket id>" --lane review --budget 15`
+
+Add `--model <pattern>` to the spawn when a review model is configured.
+
+Probe it with `wai pipeline spawn-status`; the gate requires the run-tied
+`--lane review` checkpoint on advancement.
+
+The spawned reviewer records the review itself against the synthesis
+artifact:
+
+`wai add review "FINAL: ..." --reviews <synthesis artifact> --severity critical:N,high:N,... --produced-by <spawn name>`
+
+The reviewer additionally verifies:
 - The result satisfies the success criteria defined in the describe step
 - The scope document from delimit was respected (no drift)
 - The decision matrix from direction is still valid given results
@@ -140,6 +157,5 @@ specific subtask that introduced the error.
 
 If review passes: the research output is ready for human review / publication.
 
-Record final assessment: `wai add research "..."`
 Pipeline complete.
 

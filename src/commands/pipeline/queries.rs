@@ -109,6 +109,7 @@ fn current_none(json: bool) -> Result<()> {
             gate_summary: None,
             next_command: Some("wai pipeline start <name> --topic=<topic>".to_string()),
             epic: None,
+            degraded: None,
         });
     }
     miette::bail!(
@@ -145,6 +146,13 @@ fn print_current_human(project_root: &Path, status: PipelineCurrentPayload) {
                 .next_command
                 .unwrap_or_else(|| "wai close".to_string())
         );
+    }
+
+    // DEGRADED run marker (EGRP G9, wai-vqd8.30): TypeSafe unavailability
+    // is never silent — a degraded run counts as unverified.
+    if let Some(reason) = &status.degraded {
+        println!();
+        println!("{} DEGRADED: {}", "◆".cyan(), reason);
     }
 
     // Gate bypass telemetry (wai-giqg): count + last disclosed reason.

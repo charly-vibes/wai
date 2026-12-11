@@ -18,6 +18,7 @@ mod model;
 pub(crate) mod orchestration;
 mod queries;
 mod setup;
+mod typesafe;
 mod verify;
 
 pub(crate) use canary::DEFAULT_P;
@@ -40,6 +41,8 @@ mod tests_locks;
 mod tests_overlap;
 #[cfg(test)]
 mod tests_risk;
+#[cfg(test)]
+mod tests_typesafe;
 
 // Re-export public items that other modules reference
 pub use definition::load_pipeline_toml;

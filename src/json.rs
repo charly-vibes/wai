@@ -253,6 +253,11 @@ pub struct PipelineCurrentPayload {
     /// Reason of the most recent bypass. Present only when count > 0.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_bypass_reason: Option<String>,
+    /// DEGRADED run marker reason (EGRP G9, wai-vqd8.30): TypeSafe
+    /// verification was unavailable for this run; a degraded run counts as
+    /// unverified. Absent when the run is not degraded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub degraded: Option<String>,
 }
 
 /// Epic run tree (wai-vx02.3): a parent run's epic id and its children.
