@@ -1,8 +1,10 @@
 ---
 name: narrative-article
-description: Write compelling articles using the Three-Act narrative structure. Works through Idea, Outline, Draft, and Review phases collaboratively.
+description: "Create engaging technical articles with narrative structure. Use when writing a story-driven technical article."
+installed-from: incitaciones
+installed-version: "npm:0.16.0"
+installed-at: "2026-12-11T17:20:27.262000Z"
 ---
-
 # Write a Narrative-Driven Article
 
 We will collaborate to write a compelling article or blog post using the Three-Act narrative structure. We will work through four phases: Idea, Outline, Draft, and Review.

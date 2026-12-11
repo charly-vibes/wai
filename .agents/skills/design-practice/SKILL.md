@@ -1,8 +1,10 @@
 ---
 name: design-practice
-description: Apply the 6-phase design framework (Describe, Diagnose, Delimit, Direction, Design, Develop) to understand a problem before implementing a solution.
+description: "Rich Hickey-inspired design methodology workflow. Use when a design must precede implementation."
+installed-from: incitaciones
+installed-version: "npm:0.16.0"
+installed-at: "2026-12-11T17:20:27.260000Z"
 ---
-
 Apply the 6-phase design framework to understand a problem before implementing a solution.
 
 ## Phases

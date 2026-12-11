@@ -1,8 +1,10 @@
 ---
 name: optionality-review
-description: Review code, architecture, plans, or decisions through the lens of strategic optionality. Assesses reversibility, resilience, and future value.
+description: "Evaluate design decisions for flexibility and reversibility. Use when weighing reversible versus irreversible design choices."
+installed-from: incitaciones
+installed-version: "npm:0.16.0"
+installed-at: "2026-12-11T17:20:27.262000Z"
 ---
-
 # Optionality Review
 
 Review this [CODE/ARCHITECTURE/PLAN/DECISION] through the lens of strategic optionality.

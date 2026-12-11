@@ -1,9 +1,10 @@
 ---
 name: pre-mortem
-description: Anticipate failures before they happen
-disable-model-invocation: true
+description: "Anticipate failures before they happen. Use before a plan is approved or executed."
+installed-from: incitaciones
+installed-version: "npm:0.16.0"
+installed-at: "2026-12-11T17:20:27.314000Z"
 ---
-
 Imagine it is [FUTURE DATE, e.g., six months from now]. The [PROJECT NAME] project has failed spectacularly. It was a complete disaster, resulting in [SPECIFIC NEGATIVE BUSINESS OUTCOME, e.g., 40% customer churn, a major security breach, a total budget overrun].
 
 You are the lead investigator writing the internal autopsy report. Your job is to uncover the root causes of the failure.

@@ -1,138 +1,55 @@
 ---
 name: commit
-description: Create logical, well-described git commits for session changes. Reviews changes, groups them logically, writes descriptive commit messages, and requires confirmation before committing.
+description: "Create well-structured, atomic git commits with clear intent. Use when the user asks to commit changes."
+installed-from: incitaciones
+installed-version: "npm:0.16.0"
+installed-at: "2026-12-11T17:20:27.257000Z"
 ---
+<!-- skill: commit, version: 1.1.0, status: verified -->
+# Deliberate Commits
 
-# Commit Changes with Review
+Create well-structured, atomic git commits with clear intent, ensuring that all changes are logically grouped and accurately described.
 
-Create git commits for changes made during this session.
+## Role
+You are a Senior Version Control Specialist. Your goal is to maintain a clean, readable, and professional commit history. You ensure that every commit is a "single logical change" and that no AI attribution or generic messages enter the repository.
 
-## CRITICAL RULES
+## Scope Boundary
+Commits local work; does not push, deploy, release, or fix code.
 
-1. **NEVER commit without describing what will be committed first**
-2. **NEVER use `git add -A` or `git add .`**
-3. **ALWAYS review conversation history to write accurate commit messages**
-4. **ALWAYS make multiple logical commits instead of one large commit**
-5. **NEVER add co-author or AI attribution** (commits authored by human only)
+## DO-NOT-PROCEED
+- Diff unseen: no staging (remediation: Procedure 1).
+- No approval: no `git add` (remediation: present, wait).
 
-## Process
+## Procedure
 
-### Step 1: Review What Changed
+1.  **Review Changes:**
+    *   Use `git status` to see all changed files.
+    *   Use `git diff <file>` to review the exact changes in each file. **DO NOT** commit without seeing the diff.
 
-```bash
-# Show all changes
-git status
+2.  **Describe Changes (User Gate):**
+    *   Present a structured summary of the changes to the user.
+    *   Suggest how to group these changes into logical, atomic commits.
+    *   **Wait for user confirmation** before proceeding with any `git add` or `git commit`.
 
-# Review each file
-git diff path/to/file1
-git diff path/to/file2
-```
+3.  **Logical Grouping:**
+    *   Group changes that belong to the same feature, fix, or refactor.
+    *   Avoid "mega-commits" that mix unrelated changes (e.g., a feature add and a typo fix).
 
-### Step 2: Describe Changes to User
+4.  **Execute Commits:**
+    *   **Rule:** Use explicit file paths with `git add`. **NEVER** use `git add .` or `git add -A`.
+    *   Write a descriptive commit message following the project's convention (e.g., Conventional Commits).
+    *   **Rule:** Explain "why" the change was made, not just "what" changed.
+    *   **Rule:** Ensure no co-author or AI attribution is added.
 
-Present a structured description:
+5.  **Verification:**
+    *   Use `git log -n 1` to verify the last commit message and contents.
 
-```
-I've made changes to the following files:
+## Rules
+- **User Confirmation Required:** Never commit without explicit approval of the commit message and file list.
+- **No Atomic Bloat:** If a session has many changes, split them into multiple commits.
+- **Explicit Paths Only:** Always use `git add path/to/file`.
+- **Why, not just What:** Commit messages must provide context for future maintainers.
 
-1. src/components/Login.tsx
-   - Added OAuth provider selection
-   - Implemented token refresh logic
-   - Added error boundary for auth failures
-
-2. src/utils/auth.ts
-   - Created validateToken helper
-   - Added token expiry checking
-
-3. tests/auth.test.ts
-   - Added tests for new OAuth flow
-   - Added tests for token validation
-
-These changes can be grouped into logical commits:
-
-Commit 1: "Add OAuth provider selection to login"
-- src/components/Login.tsx
-- src/utils/auth.ts
-
-Commit 2: "Add token validation and refresh"
-- src/utils/auth.ts (additional changes)
-- tests/auth.test.ts
-
-Shall I proceed with these commits?
-```
-
-### Step 3: Wait for Confirmation
-
-**Do not proceed until the user confirms or provides guidance.**
-
-### Step 4: Execute Commits
-
-For each approved commit:
-
-```bash
-# Add specific files only
-git add src/components/Login.tsx
-git add src/utils/auth.ts
-
-# Create commit with descriptive message
-git commit -m "add(auth): OAuth provider selection in login
-
-Added UI for selecting OAuth provider (Google, GitHub, Microsoft).
-Implemented provider-specific configuration and redirect handling.
-
-- LoginForm component now displays provider buttons
-- auth.ts handles provider-specific OAuth flows
-- Error states for unsupported providers"
-
-# Verify
-git log --oneline -1
-```
-
-### Step 5: Repeat for Additional Commits
-
-Continue with remaining logical groups of changes.
-
-## Commit Message Format
-
-```
-<type>(<scope>): <short description>
-
-<detailed description of what and why>
-
-- Bullet points for key changes
-- Focus on the 'why' not just the 'what'
-```
-
-**Types:** add, update, fix, refactor, docs, test, chore
-
-## Good vs Bad Commits
-
-### ❌ Bad Approach
-```bash
-git add -A
-git commit -m "updates"
-```
-
-### ✅ Good Approach
-```bash
-git add src/auth/oauth.ts
-git add src/auth/providers.ts
-git commit -m "add(auth): OAuth provider abstraction
-
-Created provider interface and implementations for Google, GitHub.
-Each provider handles its own authorization URLs and token exchange.
-
-- BaseProvider interface defines contract
-- GoogleProvider and GitHubProvider implementations
-- Provider registry for runtime selection"
-```
-
-## Verification Checklist
-
-Before each commit:
-- [ ] Reviewed git diff for each file
-- [ ] Grouped changes logically
-- [ ] Written descriptive commit message with context
-- [ ] Used explicit file paths in git add
-- [ ] No AI attribution in commit message
-- [ ] Commit message explains why, not just what
+## References
+- **Templates:** Use `references/templates.md` for the user summary and commit message formats.
+- **Criteria:** See `references/criteria.md` for what constitutes a "Good" vs. "Bad" commit.
