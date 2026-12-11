@@ -3,6 +3,7 @@
 
 use crate::commands::pipeline::model::{ProceduralGate, VerifyGate};
 
+use super::tests_claim_recheck::{claim_env_without_batch, valid_claim_env};
 use super::tests_gates::{
     checkpoint, review_failures, review_run, review_step, run_step_tags, tied, verify_step,
     write_artifact, write_checkpoint, write_review, write_review_body,
@@ -256,17 +257,7 @@ fn claim_passes_when_latest_listing_review_passed() {
     let step = claim_step();
     let run = review_run();
     let dir = tempfile::tempdir().unwrap();
-    write_artifact(
-        &dir,
-        "research",
-        "orient.md",
-        "---\ntags: [pipeline-run:test-run, pipeline-step:claim, ticket:wai-abc]\n---\n\nclaim\n",
-    );
-    write_review(
-        &dir,
-        "batch.md",
-        "tags: [issue-review]\ntickets: [wai-abc]\nverdict: pass",
-    );
+    valid_claim_env(&dir, "wai-abc", "src/lib.rs");
     let failures = review_failures(&step, &run, &dir);
     assert!(failures.is_empty(), "got: {failures:?}");
 }
@@ -277,12 +268,7 @@ fn claim_passes_when_batch_lists_prefixed_ticket() {
     let step = claim_step();
     let run = review_run();
     let dir = tempfile::tempdir().unwrap();
-    write_artifact(
-        &dir,
-        "research",
-        "orient.md",
-        "---\ntags: [pipeline-run:test-run, pipeline-step:claim, ticket:wai-abc]\n---\n\nclaim\n",
-    );
+    claim_env_without_batch(&dir, "wai-abc", "src/lib.rs");
     write_review(
         &dir,
         "batch.md",

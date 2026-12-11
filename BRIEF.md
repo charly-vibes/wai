@@ -25,7 +25,7 @@ none
 - wai-j333.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 16d; blocked by: wai-j333.6)
 - wai-jzhn — Implement Hegel property tests (status: open; priority: 1; age: 25d; blocked by: wai-4wp8)
 - wai-vqd8 — epic: EGRP Arbiter — spawned review, evidence gate, review canaries, batch gate, autonomy levels, digest (status: open; priority: 1; age: 0d)
-(111 more omitted)
+(110 more omitted)
 
 ## Blocked / waiting
 
@@ -55,11 +55,11 @@ none
 
 ## Recent
 
+- e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c egrp(p4b): Arbiter G3 severity audit at verify (wai-vqd8.22) (2026-12-11T22:55:21Z)
 - 2f01f85f73ffd138f4ec999a89803ca15433435d egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers (2026-12-11T22:34:55Z)
 - 4870a315842250f7cccd796ee73308b4f6541a30 egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines (2026-12-11T22:08:40Z)
 - 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design (2026-12-11T21:23:52Z)
 - 33fc96ba143233c0caef315d4bed404765150e29 egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step (2026-12-11T20:41:03Z)
-- a902a284881a0dcbacb34341b970e277f2c741e2 egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e) (2026-12-11T20:00:17Z)
 (195 more omitted)
 
 ## Health + confidence
@@ -72,12 +72,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-11T22:35:15Z | fresh | 23 malformed line(s) skipped in .beads/issues.jsonl |
-| git | present | 2026-12-11T22:34:55Z | fresh | none |
+| beads | present | 2026-12-11T22:55:28Z | fresh | 23 malformed line(s) skipped in .beads/issues.jsonl |
+| git | present | 2026-12-11T22:55:21Z | fresh | none |
 | openspec | present | 2026-12-11T20:56:00Z | fresh | none |
 | whisper | present | 2026-12-11T17:58:11Z | fresh | none |
 | curation | present | 2026-11-18T21:12:08Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:08Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-11T22:55:02Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-11T23:23:38Z; per-source observed_at and staleness are listed above.

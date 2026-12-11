@@ -2,14 +2,14 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-11T22:55:05.130805821+00:00",
+  "generated_at": "2026-12-11T23:23:40.514473360+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-11T22:54:58.482279179+00:00",
-        "staleness": "stale",
+        "observed_at": "2026-12-11T23:23:35.625991367+00:00",
+        "staleness": "fresh",
         "payload": {
           "cli_version": "0.4.0",
           "data": {
@@ -84,8 +84,8 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-11T22:54:58.360164100Z",
-            "head_sha": "2f01f85f73ffd138f4ec999a89803ca15433435d",
+            "generated_at": "2026-12-11T23:23:35.511567201Z",
+            "head_sha": "e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c",
             "health": {
               "basis": "signals",
               "owner": null,
@@ -319,6 +319,12 @@
             "purpose_lite": null,
             "recent": [
               {
+                "committed_at": "2026-12-11T22:55:21Z",
+                "outcome": null,
+                "sha": "e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c",
+                "subject": "egrp(p4b): Arbiter G3 severity audit at verify (wai-vqd8.22)"
+              },
+              {
                 "committed_at": "2026-12-11T22:34:55Z",
                 "outcome": null,
                 "sha": "2f01f85f73ffd138f4ec999a89803ca15433435d",
@@ -341,28 +347,22 @@
                 "outcome": null,
                 "sha": "33fc96ba143233c0caef315d4bed404765150e29",
                 "subject": "egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step"
-              },
-              {
-                "committed_at": "2026-12-11T20:00:17Z",
-                "outcome": null,
-                "sha": "a902a284881a0dcbacb34341b970e277f2c741e2",
-                "subject": "egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "8c20a0ce6ba8ba924d7a4a2c8bd29e0e8610025ecaf7a8fd3ee1b8a511ddac12",
+            "source_hash": "3bd4144b7d29f80525f40a2b15f2e98b6a7862a4a117703423c8a29fe31a3222",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-11T22:35:15Z",
+                "observed_at": "2026-12-11T22:55:28Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-11T22:34:55Z",
+                "observed_at": "2026-12-11T22:55:21Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -392,7 +392,7 @@
               "applied": true,
               "omitted_counts": {
                 "blocked": 10,
-                "in_flight": 111,
+                "in_flight": 110,
                 "next": 103,
                 "recent": 195
               }
@@ -419,7 +419,7 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-11T22:55:02.314180921+00:00",
+        "observed_at": "2026-12-11T23:23:38.267624487+00:00",
         "staleness": "fresh",
         "payload": [
           {
@@ -1263,79 +1263,6 @@
             "status": "open",
             "title": "Arbiter: non-G7 escalations become de-duplicated bd tickets (fingerprint) instead of blocking (EGRP G7)",
             "updated_at": "2026-12-11T19:32:19Z"
-          },
-          {
-            "acceptance_criteria": "- Tests: sample drawn independently of reviewer output ordering; all HIGH+ included; META on confirmed downgrade; DEGRADED when TypeSafe unavailable.",
-            "assignee": "charly vibes",
-            "comment_count": 0,
-            "created_at": "2026-12-11T14:44:39Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T19:30:00Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.31",
-                "issue_id": "wai-vqd8.22",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:44:40Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.3",
-                "issue_id": "wai-vqd8.22",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:44:40Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.22",
-                "metadata": "{}",
-                "type": "parent-child"
-              },
-              {
-                "created_at": "2026-12-11T19:29:57Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.30",
-                "issue_id": "wai-vqd8.22",
-                "metadata": "{}",
-                "type": "blocks"
-              }
-            ],
-            "dependency_count": 3,
-            "dependent_count": 0,
-            "description": "## Why\nG3/Q11 interim: severity must be audited by the Arbiter, not the reviewer (self-audit is gameable — issue-review ALIGN-001). The interim G4 relies on this audit.\n\n## Behaviour\n- At the verify step (wai-vqd8.31), wai draws an unpredictable 20% sample of MEDIUM/LOW findings plus all HIGH+, independent of the order findings appear in the review.\n- For each, wai asks the typed severity question via the TypeSafe client (wai-vqd8.30; incitaciones-cel.8 contract). TypeSafe unavailable → run DEGRADED, never silently passed.\n- Confirmed downgrade → META finding against the checkpoint model (counted by wai-vqd8.17); the original rating stays, flagged pending re-rating.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 120,
-            "heartbeat_at": "2026-12-11T22:35:15Z",
-            "id": "wai-vqd8.22",
-            "issue_type": "task",
-            "labels": [
-              "complexity:m",
-              "egrp",
-              "g3",
-              "phase-2",
-              "pipeline"
-            ],
-            "lease_expires_at": "2026-12-11T22:40:15Z",
-            "metadata": {
-              "base_commit": "d98a004a222df461d90dfe338651ba10bbd329f3",
-              "estimate_minutes": 120,
-              "files": [
-                "src/commands/pipeline/severity_audit.rs",
-                "src/templates/tdd-ro5.toml"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[issue-review 2026-12-11]\nRed gate (write/observe first): `severity_sample_drawn_by_arbiter_not_reviewer` via `cargo test`\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\n[epic-review 2026-12-11] Removed verify.rs target (artifact-lock module); hosted at verify step (wai-vqd8.31); TypeSafe client is wai-vqd8.30 (incitaciones typesafe slice 2 = incitaciones-cel.8, closed). Labelled phase-2 (Q11 interim pairs with the interim gate).",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "started_at": "2026-12-11T22:35:15Z",
-            "status": "in_progress",
-            "title": "Arbiter: G3 severity audit — Arbiter (not the reviewer) samples 20% of MEDIUM/LOW findings + all HIGH+ and runs the severity question (EGRP G3 / Q11 interim)",
-            "updated_at": "2026-12-11T22:35:15Z"
           },
           {
             "acceptance_criteria": "- Verdict creates the bug with both provenance fields.",
@@ -4375,19 +4302,19 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-11T22:55:02.345109401+00:00",
+        "observed_at": "2026-12-11T23:23:38.313287420+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 7,
+          "ahead": 8,
           "behind": 0,
           "branch": "main",
-          "dirty_files": 14,
+          "dirty_files": 15,
           "upstream_detail": null
         }
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-11T22:55:02.831837704+00:00",
+        "observed_at": "2026-12-11T23:23:38.695530363+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 22,

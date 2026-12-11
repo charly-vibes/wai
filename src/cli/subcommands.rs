@@ -583,6 +583,45 @@ pub enum PipelineCommands {
         name: Option<String>,
     },
 
+    /// Read the Arbiter metrics store: escape rate per (repo × lane) with
+    /// human-found share and unknown-provenance buckets, recall per
+    /// reviewer_model, and META rate per model and per (repo × lane) — every
+    /// figure with its sample size (EGRP G8, wai-vqd8.28).
+    ///
+    /// Aggregates are a pure fold over the git-tracked, hash-chained event
+    /// store at `.wai/metrics/events.jsonl`; nothing is persisted by this
+    /// read, and an absent or empty store yields zeroed aggregates (exit 0).
+    /// The JSON shape is the stable contract for the autonomy-level
+    /// evaluator and the quality-ledger step.
+    ///
+    /// EXAMPLES
+    ///   wai pipeline metrics
+    ///   wai pipeline metrics --json
+    ///   wai pipeline metrics --json --window 100
+    Metrics {
+        /// Machine-readable aggregates (stable contract shape)
+        #[arg(long)]
+        json: bool,
+
+        /// Window for the escape rate: last N ticket outcomes (default 50)
+        #[arg(long, value_name = "N")]
+        window: Option<usize>,
+    },
+
+    /// Refresh the metrics store from evidence sources (no event content is
+    /// ever accepted on the CLI — agents cannot append raw metrics)
+    ///
+    /// Reads the beads export (`.beads/issues.jsonl`) and records escape
+    /// observations attributed via `escaped_from` → the closed ticket's
+    /// (repo × lane), unknown and missing provenance included (wai-vqd8.8),
+    /// plus confirmed downgrades from the severity-audit sidecar ledgers
+    /// (wai-vqd8.17). Idempotent per evidence item: re-running against
+    /// unchanged sources writes nothing new.
+    ///
+    /// EXAMPLES
+    ///   wai pipeline metrics-refresh
+    MetricsRefresh,
+
     /// Show detailed pipeline definition with steps and gate configuration
     ///
     /// Displays the pipeline name, description, metadata (when, skills),

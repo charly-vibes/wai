@@ -14,6 +14,7 @@ mod gates_distinct_tester;
 mod gates_review;
 mod gates_skips;
 mod gates_verify;
+mod metrics;
 mod model;
 pub(crate) mod orchestration;
 mod queries;
@@ -26,6 +27,8 @@ pub(crate) use canary::DEFAULT_P;
 
 #[cfg(test)]
 mod tests_canary;
+#[cfg(test)]
+mod tests_claim_recheck;
 #[cfg(test)]
 mod tests_coverage_oracle;
 #[cfg(test)]
@@ -40,6 +43,8 @@ mod tests_gates;
 mod tests_gates_review;
 #[cfg(test)]
 mod tests_locks;
+#[cfg(test)]
+mod tests_metrics;
 #[cfg(test)]
 mod tests_overlap;
 #[cfg(test)]
@@ -98,6 +103,8 @@ pub fn run(cmd: PipelineCommands) -> Result<()> {
         PipelineCommands::CanaryPrepare { diff, p, name } => {
             canary::cmd_canary_prepare(diff, p, name)
         }
+        PipelineCommands::Metrics { json, window } => metrics::cmd_metrics(json, window),
+        PipelineCommands::MetricsRefresh => metrics::cmd_metrics_refresh(),
         PipelineCommands::Gates { name, step } => {
             queries::cmd_gates(name.as_deref(), step.as_deref())
         }

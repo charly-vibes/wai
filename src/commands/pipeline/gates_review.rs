@@ -5,8 +5,9 @@
 //! fix-review exit — E1-verified and E3-agreed open high+ findings block,
 //! confirmed E2 falsifiers are re-run and must now pass (with hash-protected
 //! falsifier files, wai-vqd8.23) — the require_review artifact/review
-//! pairing check, and the batch issue-review claim gate; plus the dispatch
-//! wrapper used by `evaluate_gates`. Verify-tier checks (skip ledger, second
+//! pairing check, and the batch issue-review claim gate with its Pass-0
+//! recheck (wai-vqd8.16); plus the dispatch wrapper used by
+//! `evaluate_gates`. Verify-tier checks (skip ledger, second
 //! reviewer, canary, verify-step falsifier runs) live in `gates_verify.rs`.
 //! Rationale: split out of `gates.rs` to keep each file within the repo's
 //! 1000-line file limit and the 60-line function limit.
@@ -354,6 +355,11 @@ pub(super) fn procedural_review_failures(
 /// Cross-ticket defects — shared files, deps, stale base_commit — only
 /// surface in a batch; a per-ticket review cannot substitute for it, so no
 /// batch listing the ticket means the claim is refused.
+///
+/// wai-vqd8.16: the claim gate also re-runs Pass-0 checks on the claimed
+/// ticket — required metadata (lane, estimate_minutes, files, base_commit;
+/// G5: missing blocks), base_commit resolution, and file drift since
+/// base_commit — reported cumulatively; the recheck runs no review.
 pub(super) fn batch_review_failures(
     step: &PipelineStep,
     run: &PipelineRun,
@@ -378,6 +384,7 @@ pub(super) fn batch_review_failures(
         }];
     };
     let reviews = find_issue_reviews(project_root);
+    let recheck = super::gates::claim_recheck_failures(claim, project_root);
     let Some(latest) = reviews
         .iter()
         // Batch entries may be bare ids or prefixed `ticket:<id>` forms;
@@ -390,22 +397,26 @@ pub(super) fn batch_review_failures(
         })
         .max_by(|a, b| a.created_at.cmp(&b.created_at))
     else {
-        return vec![format!(
+        let mut failures = vec![format!(
             "Ticket '{claim}' is not covered by any issue-review batch artifact — run the \
              batch issue-review (review artifact tagged `issue-review`, frontmatter \
              `tickets: [{claim}]`, `verdict: pass`) before claiming."
         )];
+        failures.extend(recheck);
+        return failures;
     };
     if latest.batch.verdict.as_deref() == Some("pass") {
-        return Vec::new();
+        return recheck;
     }
-    vec![format!(
+    let mut failures = vec![format!(
         "Ticket '{claim}' is covered by issue-review artifact '{}' with verdict '{}' (the \
          latest review listing it) — the claim is refused until a passing batch review \
          covers it.",
         latest.filename,
         latest.batch.verdict.as_deref().unwrap_or("(none)")
-    )]
+    )];
+    failures.extend(recheck);
+    failures
 }
 
 /// Distinct ticket ids claimed by this run: `ticket:<id>` tags on this

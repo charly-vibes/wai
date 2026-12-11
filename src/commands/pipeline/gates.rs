@@ -769,3 +769,155 @@ fn find_artifact_path(projects_dir: &Path, filename: &str) -> Option<String> {
     }
     None
 }
+
+// ─── Pass-0 claim recheck (wai-vqd8.16, EGRP Q12) ─────────────────────────────
+
+/// Metadata of the claimed ticket as far as its beads record parses; each
+/// `None` field counts as missing (EGRP G5).
+struct ClaimTicketMeta {
+    lane: Option<String>,
+    estimate_minutes: Option<u64>,
+    files: Option<Vec<String>>,
+    base_commit: Option<String>,
+}
+
+/// Pass-0 recheck of the claimed ticket at claim time (wai-vqd8.16): the
+/// ticket's `base_commit` must resolve in this repo, its `files` must be
+/// unchanged since it, and lane/estimate_minutes/files/base_commit must be
+/// present (EGRP G5: missing metadata scores as worst, never as a pass).
+/// Every problem is one blocking failure naming the field or path; the
+/// recheck runs no review and requires none.
+pub(super) fn claim_recheck_failures(claim: &str, project_root: &Path) -> Vec<String> {
+    let Some(meta) = claimed_ticket_meta(claim, &super::gates_skips::bead_ledger(project_root))
+    else {
+        return vec![format!(
+            "ticket {claim}: not found in .beads/issues.jsonl — required metadata (lane, \
+             estimate_minutes, files, base_commit) cannot be checked"
+        )];
+    };
+    let mut failures = Vec::new();
+    if meta.lane.is_none() {
+        failures.push(missing_metadata(claim, "lane"));
+    }
+    if meta.estimate_minutes.is_none() {
+        failures.push(missing_metadata(claim, "estimate_minutes"));
+    }
+    if meta.files.is_none() {
+        failures.push(missing_metadata(claim, "files"));
+    }
+    failures.extend(stale_base_failures(claim, &meta, project_root));
+    failures
+}
+
+/// base_commit staleness for the claimed ticket: metadata absence, hash
+/// resolution, and per-file drift since the base, each one blocking failure.
+fn stale_base_failures(claim: &str, meta: &ClaimTicketMeta, project_root: &Path) -> Vec<String> {
+    let Some(base) = meta.base_commit.as_deref() else {
+        return vec![missing_metadata(claim, "base_commit")];
+    };
+    let Some(out) = git_output(
+        project_root,
+        &["cat-file", "-e", &format!("{base}^{{commit}}")],
+    ) else {
+        degrade_note(claim);
+        return Vec::new();
+    };
+    if !out.status.success() {
+        return vec![format!(
+            "ticket {claim}: base_commit {base} not found in this repository — the claim is \
+             blocked (stale base_commit)"
+        )];
+    }
+    let Some(diff) = git_output(project_root, &["diff", "--name-only", base]) else {
+        degrade_note(claim);
+        return Vec::new();
+    };
+    if !diff.status.success() {
+        return vec![format!(
+            "ticket {claim}: drift could not be checked against base_commit {base} ('git diff' \
+             failed) — rule out drift before claiming"
+        )];
+    }
+    let stdout = String::from_utf8_lossy(&diff.stdout);
+    let changed: Vec<&str> = stdout.lines().collect();
+    meta.files
+        .iter()
+        .flatten()
+        .filter(|f| changed.contains(&f.as_str()))
+        .map(|f| {
+            format!(
+                "ticket {claim}: file '{f}' changed since base_commit {base} — the claim is \
+                 blocked (stale base_commit)"
+            )
+        })
+        .collect()
+}
+
+/// The beads record of `claim`: its metadata fields, `None` when the ledger
+/// has no parseable record for the id.
+fn claimed_ticket_meta(claim: &str, ledger: &str) -> Option<ClaimTicketMeta> {
+    let record = ledger.lines().find_map(|line| {
+        let value: serde_json::Value = serde_json::from_str(line).ok()?;
+        (value.get("id")?.as_str()? == claim).then_some(value)
+    })?;
+    let metadata = record.get("metadata")?;
+    Some(ClaimTicketMeta {
+        lane: string_field(metadata.get("lane")),
+        estimate_minutes: minutes_field(metadata.get("estimate_minutes")),
+        files: files_field(metadata.get("files")),
+        base_commit: string_field(metadata.get("base_commit")),
+    })
+}
+
+/// A non-empty trimmed JSON string field.
+fn string_field(value: Option<&serde_json::Value>) -> Option<String> {
+    value?
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+}
+
+/// A JSON number or numeric-string minute estimate.
+fn minutes_field(value: Option<&serde_json::Value>) -> Option<u64> {
+    let value = value?;
+    value
+        .as_u64()
+        .or_else(|| value.as_str()?.trim().parse().ok())
+}
+
+/// A non-empty JSON array of non-empty string file paths.
+fn files_field(value: Option<&serde_json::Value>) -> Option<Vec<String>> {
+    let files: Vec<String> = value?
+        .as_array()?
+        .iter()
+        .filter_map(|f| f.as_str().map(str::to_string))
+        .filter(|f| !f.is_empty())
+        .collect();
+    (!files.is_empty()).then_some(files)
+}
+
+/// The missing-metadata failure naming the field (EGRP G5: worst).
+fn missing_metadata(claim: &str, field: &str) -> String {
+    format!(
+        "ticket {claim}: required metadata '{field}' is missing — record it on the ticket before claiming"
+    )
+}
+
+/// Run git with `args` in `project_root`; `None` = git could not be spawned.
+fn git_output(project_root: &Path, args: &[&str]) -> Option<std::process::Output> {
+    std::process::Command::new("git")
+        .args(args)
+        .current_dir(project_root)
+        .output()
+        .ok()
+}
+
+/// Degrade note when git cannot even be spawned (mirrors the skip-ledger
+/// gate): the recheck cannot verify, so it loudly notes and passes.
+fn degrade_note(claim: &str) {
+    println!(
+        "    note: claim recheck DEGRADED — git unavailable; base_commit staleness NOT \
+         checked for ticket {claim}"
+    );
+}

@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-11",
-    "generated_at": "2026-12-11T22:55:02.841804118Z",
+    "generated_at": "2026-12-11T23:23:38.700334833Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-11T22:35:15Z",
+        "observed_at": "2026-12-11T22:55:28Z",
         "staleness": "fresh",
         "detail": "23 malformed line(s) skipped in .beads/issues.jsonl"
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-11T22:34:55Z",
+        "observed_at": "2026-12-11T22:55:21Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -331,6 +331,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c",
+        "committed_at": "2026-12-11T22:55:21Z",
+        "subject": "egrp(p4b): Arbiter G3 severity audit at verify (wai-vqd8.22)",
+        "outcome": null
+      },
+      {
         "sha": "2f01f85f73ffd138f4ec999a89803ca15433435d",
         "committed_at": "2026-12-11T22:34:55Z",
         "subject": "egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers",
@@ -352,12 +358,6 @@
         "sha": "33fc96ba143233c0caef315d4bed404765150e29",
         "committed_at": "2026-12-11T20:41:03Z",
         "subject": "egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step",
-        "outcome": null
-      },
-      {
-        "sha": "a902a284881a0dcbacb34341b970e277f2c741e2",
-        "committed_at": "2026-12-11T20:00:17Z",
-        "subject": "egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)",
         "outcome": null
       }
     ],
@@ -381,13 +381,13 @@
       "applied": true,
       "omitted_counts": {
         "blocked": 10,
-        "in_flight": 111,
+        "in_flight": 110,
         "next": 103,
         "recent": 195
       }
     },
-    "head_sha": "2f01f85f73ffd138f4ec999a89803ca15433435d",
-    "source_hash": "8c20a0ce6ba8ba924d7a4a2c8bd29e0e8610025ecaf7a8fd3ee1b8a511ddac12",
+    "head_sha": "e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c",
+    "source_hash": "3bd4144b7d29f80525f40a2b15f2e98b6a7862a4a117703423c8a29fe31a3222",
     "warnings": [
       {
         "source": "beads",

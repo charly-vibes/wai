@@ -237,6 +237,6 @@ fn token_after(text: &str, prefix: &str) -> Option<String> {
 
 /// Contents of `.beads/issues.jsonl` (cheap read, no bd subprocess); empty
 /// when the file is missing, so every ticket id then counts as unknown.
-fn bead_ledger(project_root: &Path) -> String {
+pub(super) fn bead_ledger(project_root: &Path) -> String {
     std::fs::read_to_string(project_root.join(".beads/issues.jsonl")).unwrap_or_default()
 }
