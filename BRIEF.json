@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-11",
-    "generated_at": "2026-12-11T17:53:48.770892297Z",
+    "generated_at": "2026-12-11T19:34:12.135056919Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-11T17:51:59Z",
+        "observed_at": "2026-12-11T19:33:26Z",
         "staleness": "fresh",
         "detail": "23 malformed line(s) skipped in .beads/issues.jsonl"
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-11T17:47:49Z",
+        "observed_at": "2026-12-11T17:53:49Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -32,7 +32,7 @@
       {
         "name": "whisper",
         "status": "present",
-        "observed_at": "2026-12-03T20:00:35Z",
+        "observed_at": "2026-12-11T17:58:11Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -261,7 +261,7 @@
       },
       {
         "id": "wai-vqd8.12",
-        "title": "tdd-ro5: ship-close oracles (ah check + just e2e on archived OpenSpec change + level policy) behind a flag (EGRP Q1) (slice 1)",
+        "title": "tdd-ro5: Arbiter ship-close oracles (level policy, metrics, feature-ship oracles at the wai-vqd8.29 locus) behind a flag (EGRP Q1) (slice 1)",
         "status": "blocked",
         "priority": 1,
         "blocked_by": [
@@ -271,6 +271,7 @@
           "wai-vqd8.18",
           "wai-vqd8.20",
           "wai-vqd8.23",
+          "wai-vqd8.29",
           "wai-vqd8.4"
         ],
         "age_days": 0,
@@ -334,6 +335,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "d98a004a222df461d90dfe338651ba10bbd329f3",
+        "committed_at": "2026-12-11T17:53:49Z",
+        "subject": "beads: file pretender skill-sync churn ticket (wai-phvm); refresh renders",
+        "outcome": null
+      },
+      {
         "sha": "4d46260532228c4eba4296d17273ae9b88a4cb9e",
         "committed_at": "2026-12-11T17:47:49Z",
         "subject": "chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync",
@@ -356,12 +363,6 @@
         "committed_at": "2026-12-11T17:47:48Z",
         "subject": "chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)",
         "outcome": null
-      },
-      {
-        "sha": "511c31eeca18879b9b11291520c8ed246d28ffb6",
-        "committed_at": "2026-12-11T17:47:47Z",
-        "subject": "chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration",
-        "outcome": null
       }
     ],
     "health": {
@@ -383,14 +384,14 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "blocked": 20,
-        "in_flight": 121,
-        "next": 105,
+        "blocked": 25,
+        "in_flight": 128,
+        "next": 107,
         "recent": 195
       }
     },
-    "head_sha": "4d46260532228c4eba4296d17273ae9b88a4cb9e",
-    "source_hash": "f2709e1a5cacd3824193c82cc2a3ab3cac2a1ad61100645b839e7a945d76b5c9",
+    "head_sha": "d98a004a222df461d90dfe338651ba10bbd329f3",
+    "source_hash": "4db75062d14f86895e1e328360783cc49cdd3cf47535ce6e41ccfb3394cf3737",
     "warnings": [
       {
         "source": "beads",

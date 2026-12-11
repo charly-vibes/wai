@@ -25,7 +25,7 @@ none
 - wai-j333.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 16d; blocked by: wai-j333.6)
 - wai-jzhn — Implement Hegel property tests (status: open; priority: 1; age: 25d; blocked by: wai-4wp8)
 - wai-vqd8 — epic: EGRP Arbiter — spawned review, evidence gate, review canaries, batch gate, autonomy levels, digest (status: open; priority: 1; age: 0d)
-(121 more omitted)
+(128 more omitted)
 
 ## Blocked / waiting
 
@@ -33,8 +33,8 @@ none
 - wai-j333.6 — kaya publication: generated dossier in docs + link check (status: open; priority: 1; age: 16d; blocked by: wai-j333.5)
 - wai-j333.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 16d; blocked by: wai-j333.6)
 - wai-jzhn — Implement Hegel property tests (status: open; priority: 1; age: 25d; blocked by: wai-4wp8)
-- wai-vqd8.12 — tdd-ro5: ship-close oracles (ah check + just e2e on archived OpenSpec change + level policy) behind a flag (EGRP Q1) (slice 1) (status: blocked; priority: 1; age: 0d; blocked by: wai-vqd8.10, wai-vqd8.11, wai-vqd8.13, wai-vqd8.18, wai-vqd8.20, wai-vqd8.23, wai-vqd8.4)
-(20 more omitted)
+- wai-vqd8.12 — tdd-ro5: Arbiter ship-close oracles (level policy, metrics, feature-ship oracles at the wai-vqd8.29 locus) behind a flag (EGRP Q1) (slice 1) (status: blocked; priority: 1; age: 0d; blocked by: wai-vqd8.10, wai-vqd8.11, wai-vqd8.13, wai-vqd8.18, wai-vqd8.20, wai-vqd8.23, wai-vqd8.29, wai-vqd8.4)
+(25 more omitted)
 
 ## Next / ready
 
@@ -43,7 +43,7 @@ none
 - wai-4wp8 — Research: Hegel property-based testing plan (antithesis-research) (status: open; priority: 1; age: 25d)
 - wai-fvhv — QA round: 100+ wai CLI findings across usability, docs, scope, code quality, and test coverage (status: open; priority: 1; age: 212d)
 - wai-fvhv.84 — Scope: Define product boundary between workflow management and repository-hygiene auditing (status: open; priority: 1; age: 212d)
-(105 more omitted)
+(107 more omitted)
 
 ## Parked
 
@@ -55,11 +55,11 @@ none
 
 ## Recent
 
+- d98a004a222df461d90dfe338651ba10bbd329f3 beads: file pretender skill-sync churn ticket (wai-phvm); refresh renders (2026-12-11T17:53:49Z)
 - 4d46260532228c4eba4296d17273ae9b88a4cb9e chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync (2026-12-11T17:47:49Z)
 - be59fdcf095451a968f2bca7d8a8d58f873ad71a chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks) (2026-12-11T17:47:49Z)
 - 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session) (2026-12-11T17:47:48Z)
 - b7d7ff8c803a7a576d687a9cc392feb4f347e14d chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03) (2026-12-11T17:47:48Z)
-- 511c31eeca18879b9b11291520c8ed246d28ffb6 chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration (2026-12-11T17:47:47Z)
 (195 more omitted)
 
 ## Health + confidence
@@ -72,12 +72,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-11T17:51:59Z | fresh | 23 malformed line(s) skipped in .beads/issues.jsonl |
-| git | present | 2026-12-11T17:47:49Z | fresh | none |
+| beads | present | 2026-12-11T19:33:26Z | fresh | 23 malformed line(s) skipped in .beads/issues.jsonl |
+| git | present | 2026-12-11T17:53:49Z | fresh | none |
 | openspec | present | 2026-12-03T20:13:42Z | fresh | none |
-| whisper | present | 2026-12-03T20:00:35Z | fresh | none |
+| whisper | present | 2026-12-11T17:58:11Z | fresh | none |
 | curation | present | 2026-11-18T21:12:08Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:08Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-11T17:53:48Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-11T19:34:12Z; per-source observed_at and staleness are listed above.
