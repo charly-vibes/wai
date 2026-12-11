@@ -284,7 +284,7 @@ fn builtin_template_tdd_ro5_has_autonomous_ro5u_steps() {
     let content = get_builtin_template("tdd-ro5").unwrap();
     let f = write_toml(content);
     let def = load_pipeline_toml(f.path()).expect("should parse tdd-ro5 template");
-    assert_eq!(def.steps.len(), 9);
+    assert_eq!(def.steps.len(), 10);
     let ids: Vec<&str> = def.steps.iter().map(|s| s.id.as_str()).collect();
     assert_eq!(
         ids,
@@ -295,6 +295,7 @@ fn builtin_template_tdd_ro5_has_autonomous_ro5u_steps() {
             "green",
             "refactor",
             "ro5u-review",
+            "verify",
             "fix-review",
             "quality-ledger",
             "ship-close"
@@ -313,8 +314,8 @@ fn builtin_template_tdd_ro5_has_autonomous_gates() {
     // ro5u-review step has procedural review gate
     let review_gate = def.steps[5].gate.as_ref().unwrap();
     assert!(review_gate.procedural.is_some());
-    // green/refactor/fix-review/ship-close steps have oracle gates
-    for idx in [3, 4, 6, 8] {
+    // green/refactor/verify/fix-review/ship-close steps have oracle gates
+    for idx in [3, 4, 6, 7, 9] {
         let gate = def.steps[idx].gate.as_ref().unwrap();
         assert!(
             !gate.oracles.is_empty(),

@@ -39,6 +39,8 @@ Run:
 Rules:
 - Select exactly one ready, unblocked child issue. Prefer P1, then P2, then P3.
 - Claim atomically: `bd update <id> --claim`.
+- Record the claim for the batch-review gate (wai-vqd8.7):
+  `wai add research "CLAIM: <id>" --tags "ticket:<id>"`
 - Check for file-level conflicts with other in_progress tickets before writing code.
 - Write the durable per-ticket run state file (create if absent):
   `.wai/projects/<project>/runs/<ticket>.state` containing the ticket id,
@@ -58,6 +60,11 @@ State checkpoint: append the step id + sha (current HEAD) to the state file befo
 [steps.gate.structural]
 min_artifacts = 1
 types = ["research"]
+
+[steps.gate.procedural]
+# Claim gate (wai-vqd8.7): the claimed ticket needs a `ticket:<id>`-tagged
+# claim artifact and a passing batch issue-review covering it.
+require_batch_review = true
 
 [[steps]]
 id = "gates"

@@ -39,6 +39,8 @@ Rules:
 
 Record orientation:
 - `wai add research "ORIENT: selected <id>; why chosen; blockers checked; relevant files/commands"`
+- Record the claim for the batch-review gate (wai-vqd8.7):
+  `wai add research "CLAIM: <id>" --tags "ticket:<id>"`
 
 Advance: `wai pipeline next`
 """
@@ -46,6 +48,11 @@ Advance: `wai pipeline next`
 [steps.gate.structural]
 min_artifacts = 1
 types = ["research"]
+
+[steps.gate.procedural]
+# Claim gate (wai-vqd8.7): the claimed ticket needs a `ticket:<id>`-tagged
+# claim artifact and a passing batch issue-review covering it.
+require_batch_review = true
 
 [[steps]]
 id = "plan"

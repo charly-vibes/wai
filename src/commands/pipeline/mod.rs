@@ -6,9 +6,11 @@ use crate::cli::PipelineCommands;
 use crate::context::current_context;
 
 mod definition;
+mod findings;
 mod gates;
 mod gates_distinct_tester;
 mod gates_review;
+mod gates_skips;
 mod model;
 pub(crate) mod orchestration;
 mod queries;
@@ -19,6 +21,8 @@ mod verify;
 mod tests_coverage_oracle;
 #[cfg(test)]
 mod tests_definition;
+#[cfg(test)]
+mod tests_findings;
 #[cfg(test)]
 mod tests_gates;
 #[cfg(test)]

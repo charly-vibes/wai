@@ -21,6 +21,45 @@ fn write_toml(content: &str) -> NamedTempFile {
     f
 }
 
+/// Helper: the plain run most gate tests evaluate against.
+fn simple_run(approvals: HashMap<String, String>) -> PipelineRun {
+    PipelineRun {
+        run_id: "test-run".to_string(),
+        pipeline: "test".to_string(),
+        topic: "topic".to_string(),
+        created_at: "2026-04-02T00:00:00Z".to_string(),
+        current_step: 0,
+        approvals,
+        epic: None,
+        child_issues: Vec::new(),
+        child_runs: Vec::new(),
+        handoff_artifact: None,
+        bypasses: Vec::new(),
+    }
+}
+
+/// Helper: a step with the given id and gate.
+fn step_with(id: &str, gate: StepGate) -> PipelineStep {
+    PipelineStep {
+        id: id.to_string(),
+        prompt: "test".to_string(),
+        gate: Some(gate),
+        lock: false,
+    }
+}
+
+/// Helper: evaluate `gate` for `step`/`run` in a fresh tempdir.
+fn gate_failures(gate: &StepGate, step: &PipelineStep, run: &PipelineRun) -> Vec<String> {
+    let dir = tempfile::tempdir().unwrap();
+    let def = PipelineDefinition {
+        name: "test".to_string(),
+        description: None,
+        steps: vec![step.clone()],
+        metadata: None,
+    };
+    evaluate_gates(gate, step, run, &def, dir.path()).unwrap()
+}
+
 // ── gate evaluation ──────────────────────────────────────────────────
 
 #[test]
@@ -32,33 +71,8 @@ fn structural_gate_fails_on_missing_artifacts() {
         }),
         ..Default::default()
     };
-    let step = PipelineStep {
-        id: "gen".to_string(),
-        prompt: "test".to_string(),
-        gate: Some(gate.clone()),
-        lock: false,
-    };
-    let run = PipelineRun {
-        run_id: "test-run".to_string(),
-        pipeline: "test".to_string(),
-        topic: "topic".to_string(),
-        created_at: "2026-04-02T00:00:00Z".to_string(),
-        current_step: 0,
-        approvals: HashMap::new(),
-        epic: None,
-        child_issues: Vec::new(),
-        child_runs: Vec::new(),
-        handoff_artifact: None,
-        bypasses: Vec::new(),
-    };
-    let def = PipelineDefinition {
-        name: "test".to_string(),
-        description: None,
-        steps: vec![step.clone()],
-        metadata: None,
-    };
-    let dir = tempfile::tempdir().unwrap();
-    let failures = evaluate_gates(&gate, &step, &run, &def, dir.path()).unwrap();
+    let step = step_with("gen", gate.clone());
+    let failures = gate_failures(&gate, &step, &simple_run(HashMap::new()));
     assert!(!failures.is_empty());
     assert!(
         failures[0].contains("requires at least 1"),
@@ -76,33 +90,8 @@ fn approval_gate_fails_when_not_approved() {
         }),
         ..Default::default()
     };
-    let step = PipelineStep {
-        id: "review-step".to_string(),
-        prompt: "test".to_string(),
-        gate: Some(gate.clone()),
-        lock: false,
-    };
-    let run = PipelineRun {
-        run_id: "test-run".to_string(),
-        pipeline: "test".to_string(),
-        topic: "topic".to_string(),
-        created_at: "2026-04-02T00:00:00Z".to_string(),
-        current_step: 0,
-        approvals: HashMap::new(),
-        epic: None,
-        child_issues: Vec::new(),
-        child_runs: Vec::new(),
-        handoff_artifact: None,
-        bypasses: Vec::new(),
-    };
-    let def = PipelineDefinition {
-        name: "test".to_string(),
-        description: None,
-        steps: vec![step.clone()],
-        metadata: None,
-    };
-    let dir = tempfile::tempdir().unwrap();
-    let failures = evaluate_gates(&gate, &step, &run, &def, dir.path()).unwrap();
+    let step = step_with("review-step", gate.clone());
+    let failures = gate_failures(&gate, &step, &simple_run(HashMap::new()));
     assert!(!failures.is_empty());
     assert!(
         failures[0].contains("Please review."),
@@ -120,38 +109,13 @@ fn approval_gate_passes_when_approved() {
         }),
         ..Default::default()
     };
-    let step = PipelineStep {
-        id: "review-step".to_string(),
-        prompt: "test".to_string(),
-        gate: Some(gate.clone()),
-        lock: false,
-    };
+    let step = step_with("review-step", gate.clone());
     let mut approvals = HashMap::new();
     approvals.insert(
         "review-step".to_string(),
         "2099-01-01T00:00:00Z".to_string(),
     );
-    let run = PipelineRun {
-        run_id: "test-run".to_string(),
-        pipeline: "test".to_string(),
-        topic: "topic".to_string(),
-        created_at: "2026-04-02T00:00:00Z".to_string(),
-        current_step: 0,
-        approvals,
-        epic: None,
-        child_issues: Vec::new(),
-        child_runs: Vec::new(),
-        handoff_artifact: None,
-        bypasses: Vec::new(),
-    };
-    let def = PipelineDefinition {
-        name: "test".to_string(),
-        description: None,
-        steps: vec![step.clone()],
-        metadata: None,
-    };
-    let dir = tempfile::tempdir().unwrap();
-    let failures = evaluate_gates(&gate, &step, &run, &def, dir.path()).unwrap();
+    let failures = gate_failures(&gate, &step, &simple_run(approvals));
     assert!(
         failures.is_empty(),
         "expected no failures, got: {:?}",
@@ -224,33 +188,8 @@ prompt = "Do {topic}."
 #[test]
 fn no_gates_means_no_failures() {
     let gate = StepGate::default();
-    let step = PipelineStep {
-        id: "free".to_string(),
-        prompt: "test".to_string(),
-        gate: Some(gate.clone()),
-        lock: false,
-    };
-    let run = PipelineRun {
-        run_id: "r".to_string(),
-        pipeline: "p".to_string(),
-        topic: "t".to_string(),
-        created_at: "2026-04-02T00:00:00Z".to_string(),
-        current_step: 0,
-        approvals: HashMap::new(),
-        epic: None,
-        child_issues: Vec::new(),
-        child_runs: Vec::new(),
-        handoff_artifact: None,
-        bypasses: Vec::new(),
-    };
-    let def = PipelineDefinition {
-        name: "p".to_string(),
-        description: None,
-        steps: vec![step.clone()],
-        metadata: None,
-    };
-    let dir = tempfile::tempdir().unwrap();
-    let failures = evaluate_gates(&gate, &step, &run, &def, dir.path()).unwrap();
+    let step = step_with("free", gate.clone());
+    let failures = gate_failures(&gate, &step, &simple_run(HashMap::new()));
     assert!(failures.is_empty());
 }
 
@@ -547,14 +486,14 @@ fn tester_step() -> PipelineStep {
 }
 
 /// Helper: write a checkpoint into the canonical spawns dir for `root`.
-fn write_checkpoint(root: &std::path::Path, name: &str, cp: &SpawnCheckpoint) {
+pub(super) fn write_checkpoint(root: &std::path::Path, name: &str, cp: &SpawnCheckpoint) {
     let dir = root.join(".wai/pipeline-runs/spawns");
     std::fs::create_dir_all(&dir).unwrap();
     cp.save(&dir.join(format!("{name}.json"))).unwrap();
 }
 
 /// Helper: a checkpoint with the given identity (lane/run/step unset).
-fn checkpoint(session: &str, prompt: &str, lane: Option<&str>) -> SpawnCheckpoint {
+pub(super) fn checkpoint(session: &str, prompt: &str, lane: Option<&str>) -> SpawnCheckpoint {
     SpawnCheckpoint {
         session: session.to_string(),
         pid: 12345,
@@ -572,7 +511,7 @@ fn checkpoint(session: &str, prompt: &str, lane: Option<&str>) -> SpawnCheckpoin
 }
 
 /// Helper: tie a checkpoint to a run and step (chainable).
-fn tied(mut cp: SpawnCheckpoint, run_id: &str, step_id: &str) -> SpawnCheckpoint {
+pub(super) fn tied(mut cp: SpawnCheckpoint, run_id: &str, step_id: &str) -> SpawnCheckpoint {
     cp.tie.run_id = Some(run_id.to_string());
     cp.tie.step_id = Some(step_id.to_string());
     cp
@@ -850,16 +789,38 @@ pub(super) fn review_failures(
 
 /// Helper: write a review artifact into `<root>/projects/<proj>/reviews/`.
 pub(super) fn write_review(dir: &tempfile::TempDir, filename: &str, frontmatter: &str) {
-    let reviews = dir
+    write_artifact(
+        dir,
+        "reviews",
+        filename,
+        &format!("---\n{frontmatter}\n---\n\nbody\n"),
+    );
+}
+
+/// Helper: write a review artifact with a custom body.
+pub(super) fn write_review_body(
+    dir: &tempfile::TempDir,
+    filename: &str,
+    frontmatter: &str,
+    body: &str,
+) {
+    write_artifact(
+        dir,
+        "reviews",
+        filename,
+        &format!("---\n{frontmatter}\n---\n\n{body}\n"),
+    );
+}
+
+/// Helper: write an artifact with verbatim content into
+/// `<root>/projects/<proj>/<subdir>/`.
+pub(super) fn write_artifact(dir: &tempfile::TempDir, subdir: &str, filename: &str, content: &str) {
+    let target = dir
         .path()
         .join(crate::config::projects_dir(dir.path()).join("proj"))
-        .join("reviews");
-    std::fs::create_dir_all(&reviews).unwrap();
-    std::fs::write(
-        reviews.join(filename),
-        format!("---\n{frontmatter}\n---\n\nbody\n"),
-    )
-    .unwrap();
+        .join(subdir);
+    std::fs::create_dir_all(&target).unwrap();
+    std::fs::write(target.join(filename), content).unwrap();
 }
 
 pub(super) fn run_step_tags(step_id: &str) -> String {
@@ -878,7 +839,6 @@ fn require_review_same_step_still_passes() {
             ..Default::default()
         },
     );
-    let run = review_run();
     let dir = tempfile::tempdir().unwrap();
     write_review(
         &dir,
@@ -895,6 +855,118 @@ fn require_review_same_step_still_passes() {
         format!("---\n{}\n---\n\nbody\n", run_step_tags("green")),
     )
     .unwrap();
-    let failures = review_failures(&step, &run, &dir);
+    let failures = review_failures(&step, &review_run(), &dir);
     assert!(failures.is_empty(), "got: {failures:?}");
+}
+
+// ── skip-ledger gate (wai-vqd8.24) ──────────────────────────────────
+
+/// Helper: run a git command in `root`, asserting success.
+fn git(root: &std::path::Path, args: &[&str]) {
+    let out = std::process::Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+/// Helper: tempdir git repo whose committed source file now carries
+/// `marker` in the working tree (the run's diff), with an optional beads
+/// ledger containing ticket wai-abc; returns the skip-ledger gate failures.
+fn skip_case(marker_rel: &str, marker: &str, with_ledger: bool) -> Vec<String> {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git(root, &["init", "-q"]);
+    git(root, &["config", "user.email", "t@t"]);
+    git(root, &["config", "user.name", "t"]);
+    git(root, &["config", "commit.gpgsign", "false"]);
+    let path = root.join(marker_rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, "").unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "base"]);
+    std::fs::write(&path, marker).unwrap();
+    if with_ledger {
+        let beads = root.join(".beads");
+        std::fs::create_dir_all(&beads).unwrap();
+        std::fs::write(beads.join("issues.jsonl"), "{\"id\":\"wai-abc\"}\n").unwrap();
+    }
+    let step = review_step(
+        "green",
+        ProceduralGate {
+            skip_ledger: true,
+            ..Default::default()
+        },
+    );
+    review_failures(&step, &review_run(), &dir)
+}
+
+#[test]
+fn skip_added_without_ticket_id_fails() {
+    let failures = skip_case("src/lib.rs", "#[ignore]\n#[test]\nfn t() {}\n", false);
+    assert!(
+        failures.iter().any(|f| f.contains("src/lib.rs:1")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn pytest_skip_marker_requires_annotation() {
+    let marker = "import pytest\n\n@pytest.mark.skip(reason=\"later\")\ndef test_x():\n    pass\n";
+    let failures = skip_case("tests/x_test.py", marker, false);
+    assert!(
+        failures.iter().any(|f| f.contains("tests/x_test.py:3")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn jest_skip_marker_requires_annotation() {
+    let failures = skip_case("src/app.test.ts", "it.skip('later', () => {});\n", false);
+    assert!(
+        failures.iter().any(|f| f.contains("src/app.test.ts:1")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn julia_test_skip_marker_requires_annotation() {
+    let failures = skip_case("test/runtests.jl", "@test_skip broken()\n", false);
+    assert!(
+        failures.iter().any(|f| f.contains("test/runtests.jl:1")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn annotated_skip_within_window_passes() {
+    // Annotation lives 3 lines BELOW the marker: inside the annotation window.
+    let marker = "#[ignore]\n#[test]\nfn t() {}\n// ticket:wai-abc until:2099-12-31\n";
+    let failures = skip_case("src/lib.rs", marker, true);
+    assert!(failures.is_empty(), "got: {failures:?}");
+}
+
+#[test]
+fn skip_ticket_unknown_to_beads_fails() {
+    let marker = "#[ignore] // ticket:wai-zzz until:2099-12-31\n#[test]\nfn t() {}\n";
+    let failures = skip_case("src/lib.rs", marker, false);
+    assert!(
+        failures.iter().any(|f| f.contains("wai-zzz")),
+        "got: {failures:?}"
+    );
+}
+
+#[test]
+fn expired_skip_annotation_fails() {
+    let marker = "#[ignore] // ticket:wai-abc until:2020-01-01\n#[test]\nfn t() {}\n";
+    let failures = skip_case("src/lib.rs", marker, true);
+    assert!(
+        failures.iter().any(|f| f.contains("expired")),
+        "got: {failures:?}"
+    );
 }

@@ -1,6 +1,10 @@
-//! Purpose: review-tier procedural gate checks (wai-vqd8.26).
+//! Purpose: review-tier procedural gate checks (wai-vqd8.26, wai-vqd8.3,
+//! wai-vqd8.7).
 //! Responsibilities: step-review presence/severity checks, resolved-review
-//! severity-maxima checks, and the dispatch wrapper used by `evaluate_gates`.
+//! severity-maxima checks plus structured-findings E1 evaluation at the
+//! fix-review exit, the require_review artifact/review pairing check, and
+//! the batch issue-review claim gate; plus the dispatch wrapper used by
+//! `evaluate_gates`.
 //! Rationale: split out of `gates.rs` to keep each file within the repo's
 //! 1000-line file limit and the 60-line function limit.
 
@@ -54,7 +58,7 @@ pub(super) fn step_review_failures(
         ));
     }
     for review in &reviews {
-        if !review.severity_declared {
+        if !review.severity.declared {
             failures.push(format!(
                 "Review artifact '{}' does not declare a `severity:` frontmatter; it must declare its finding counts explicitly.",
                 review.filename
@@ -67,8 +71,9 @@ pub(super) fn step_review_failures(
 
 /// Tier 2 — procedural (resolved review, wai-vqd8.26): the latest review of
 /// the run — a review tagged with this step if one exists, else the latest
-/// review of the run — must stay within the configured severity maxima. No
-/// review artifact for the run at this point is a failure.
+/// review of the run — must stay within the configured severity maxima
+/// (wai-vqd8.3: its `egrp-findings` block is evaluated too). No review
+/// artifact for the run at this point is a failure.
 pub(super) fn resolved_review_failures(
     pg: &ProceduralGate,
     step: &PipelineStep,
@@ -93,7 +98,34 @@ pub(super) fn resolved_review_failures(
             step.id, run.run_id
         )];
     };
-    check_review_maxima(pg, review)
+    let mut failures = check_review_maxima(pg, review);
+    failures.extend(findings_failures(review, project_root));
+    failures
+}
+
+/// wai-vqd8.3: evaluate the latest review's `egrp-findings` block at the
+/// fix-review exit. Only open high+ findings whose E1 quote VERIFIES block;
+/// failed checks demote to E0 and unchecked findings are printed as notes —
+/// the failure list stays empty for them.
+fn findings_failures(review: &ArtifactInfo, project_root: &Path) -> Vec<String> {
+    let parsed = match super::findings::parse_findings(&review.body) {
+        Ok(f) => f,
+        Err(e) => {
+            println!(
+                "    note: review '{}' has a malformed egrp-findings block ({e}) — ignored.",
+                review.filename
+            );
+            return Vec::new();
+        }
+    };
+    if parsed.is_empty() {
+        return Vec::new();
+    }
+    let eval = super::findings::evaluate_findings(&parsed, &review.filename, project_root);
+    for note in &eval.notes {
+        println!("    {note}");
+    }
+    eval.blocking
 }
 
 /// Shared severity-maxima check for the review-tier procedural gates.
@@ -106,15 +138,156 @@ fn check_review_maxima(pg: &ProceduralGate, review: &ArtifactInfo) -> Vec<String
             )
         })
     };
-    over(review.severity_critical, pg.max_critical, "critical")
+    over(review.severity.critical, pg.max_critical, "critical")
         .into_iter()
-        .chain(over(review.severity_high, pg.max_high, "high"))
+        .chain(over(review.severity.high, pg.max_high, "high"))
         .collect()
 }
 
-/// Find all review artifacts in any project tagged with the given run ID,
+/// Tier 2 — procedural (require_review): every reviewable artifact must have
+/// a review whose critical/high finding counts stay within the configured
+/// maxima.
+pub(super) fn procedural_review_failures(
+    pg: &ProceduralGate,
+    step_artifacts: &[ArtifactInfo],
+) -> Vec<String> {
+    let mut failures = Vec::new();
+    let reviewable: Vec<_> = step_artifacts
+        .iter()
+        .filter(|a| {
+            if a.artifact_type == "review" {
+                return false; // reviews never need reviews
+            }
+            pg.review_types.is_empty() || pg.review_types.contains(&a.artifact_type)
+        })
+        .collect();
+
+    let review_artifacts: Vec<_> = step_artifacts
+        .iter()
+        .filter(|a| a.artifact_type == "review")
+        .collect();
+
+    for artifact in &reviewable {
+        let review = review_artifacts
+            .iter()
+            .find(|r| r.reviews_target.as_deref() == Some(&artifact.filename));
+        let Some(review) = review else {
+            failures.push(format!("Artifact '{}' has no review.", artifact.filename));
+            continue;
+        };
+        if let Some(max_crit) = pg.max_critical
+            && review.severity.critical > max_crit
+        {
+            failures.push(format!(
+                "Review of '{}' has {} critical findings (max: {}).",
+                artifact.filename, review.severity.critical, max_crit
+            ));
+        }
+        if let Some(max_h) = pg.max_high
+            && review.severity.high > max_h
+        {
+            failures.push(format!(
+                "Review of '{}' has {} high findings (max: {}).",
+                artifact.filename, review.severity.high, max_h
+            ));
+        }
+    }
+    failures
+}
+
+/// Tier 2 — procedural (claim gate, wai-vqd8.7 EGRP Q12): the run must
+/// record exactly one claimed ticket (a `ticket:<id>` tag on an artifact of
+/// the run) and the LATEST `issue-review` batch artifact listing that ticket
+/// must have `verdict: pass`.
+///
+/// Batch issue-review convention: a review artifact tagged `issue-review`
+/// whose frontmatter carries `tickets: [id, ...]` (flow sequence listing
+/// every ticket the batch covered) and `verdict: pass` (or otherwise).
+/// Cross-ticket defects — shared files, deps, stale base_commit — only
+/// surface in a batch; a per-ticket review cannot substitute for it, so no
+/// batch listing the ticket means the claim is refused.
+pub(super) fn batch_review_failures(
+    step: &PipelineStep,
+    run: &PipelineRun,
+    project_root: &Path,
+) -> Vec<String> {
+    let claimed = claimed_tickets(step, run, project_root);
+    let [claim] = claimed.as_slice() else {
+        return vec![if claimed.is_empty() {
+            format!(
+                "Step '{}' requires the claimed ticket recorded as a `ticket:<id>` tag on an \
+                 artifact of this run — record the claim with \
+                 `wai add research \"CLAIM: <id>\" --tags \"ticket:<id>\"`.",
+                step.id
+            )
+        } else {
+            format!(
+                "Step '{}' records multiple ticket claims ({}) — a run claims exactly one \
+                 ticket; fix the claim tags before advancing.",
+                step.id,
+                claimed.join(", ")
+            )
+        }];
+    };
+    let reviews = find_issue_reviews(project_root);
+    let Some(latest) = reviews
+        .iter()
+        // Batch entries may be bare ids or prefixed `ticket:<id>` forms;
+        // compare both against the bare claimed id.
+        .filter(|r| {
+            r.batch
+                .tickets
+                .iter()
+                .any(|t| t.strip_prefix("ticket:").unwrap_or(t) == claim.as_str())
+        })
+        .max_by(|a, b| a.created_at.cmp(&b.created_at))
+    else {
+        return vec![format!(
+            "Ticket '{claim}' is not covered by any issue-review batch artifact — run the \
+             batch issue-review (review artifact tagged `issue-review`, frontmatter \
+             `tickets: [{claim}]`, `verdict: pass`) before claiming."
+        )];
+    };
+    if latest.batch.verdict.as_deref() == Some("pass") {
+        return Vec::new();
+    }
+    vec![format!(
+        "Ticket '{claim}' is covered by issue-review artifact '{}' with verdict '{}' (the \
+         latest review listing it) — the claim is refused until a passing batch review \
+         covers it.",
+        latest.filename,
+        latest.batch.verdict.as_deref().unwrap_or("(none)")
+    )]
+}
+
+/// Distinct ticket ids claimed by this run: `ticket:<id>` tags on this
+/// step's artifacts, else on any artifact of the run — normalised to bare
+/// ids (the form batch reviews list), sorted, deduplicated.
+fn claimed_tickets(step: &PipelineStep, run: &PipelineRun, project_root: &Path) -> Vec<String> {
+    let claim_tag = |a: &ArtifactInfo| {
+        a.tags
+            .iter()
+            .filter_map(|t| t.strip_prefix("ticket:").map(str::to_string))
+            .collect::<Vec<_>>()
+    };
+    let mut tags: Vec<String> = find_step_artifacts(project_root, &run.run_id, &step.id)
+        .iter()
+        .flat_map(claim_tag)
+        .collect();
+    if tags.is_empty() {
+        tags = find_run_artifacts(project_root, &run.run_id)
+            .iter()
+            .flat_map(claim_tag)
+            .collect();
+    }
+    tags.sort();
+    tags.dedup();
+    tags
+}
+
+/// Find all artifacts in any project tagged with the given run ID,
 /// regardless of step.
-fn find_run_reviews(project_root: &Path, run_id: &str) -> Vec<ArtifactInfo> {
+fn find_run_artifacts(project_root: &Path, run_id: &str) -> Vec<ArtifactInfo> {
     let projects = crate::config::projects_dir(project_root);
     let run_tag = format!("pipeline-run:{}", run_id);
     let mut artifacts = Vec::new();
@@ -125,6 +298,32 @@ fn find_run_reviews(project_root: &Path, run_id: &str) -> Vec<ArtifactInfo> {
         let project_dir = entry.path();
         if project_dir.is_dir() {
             collect_artifacts_from_project(&project_dir, &run_tag, None, &mut artifacts);
+        }
+    }
+    artifacts
+}
+
+/// Find all review artifacts in any project tagged with the given run ID,
+/// regardless of step.
+fn find_run_reviews(project_root: &Path, run_id: &str) -> Vec<ArtifactInfo> {
+    let mut artifacts = find_run_artifacts(project_root, run_id);
+    artifacts.retain(|a| a.artifact_type == "review");
+    artifacts
+}
+
+/// All review artifacts in any project tagged `issue-review`. Batch reviews
+/// audit the backlog rather than one run, so they are not run-scoped and
+/// every claim gate sees all of them.
+fn find_issue_reviews(project_root: &Path) -> Vec<ArtifactInfo> {
+    let projects = crate::config::projects_dir(project_root);
+    let mut artifacts = Vec::new();
+    let Ok(entries) = std::fs::read_dir(&projects) else {
+        return artifacts;
+    };
+    for entry in entries.flatten() {
+        let project_dir = entry.path();
+        if project_dir.is_dir() {
+            collect_artifacts_from_project(&project_dir, "issue-review", None, &mut artifacts);
         }
     }
     artifacts.retain(|a| a.artifact_type == "review");

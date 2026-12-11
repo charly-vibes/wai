@@ -1,74 +1,109 @@
-//! Distinct-tester lane gate (wai-2how, editor≠tester).
-//!
-//! Purpose: verify from run-tied spawn checkpoints that the test pass ran in
-//! a distinct spawned lane, not the editor's context. Responsibilities:
-//! collect checkpoints tied to the run, require a `--lane test` checkpoint
-//! for the step, and prove session + brief isolation from every `--lane
-//! edit` checkpoint. Rationale: declarative gates evaluate stored artifact
-//! state only; lane separation is execution provenance, observable because
-//! `wai pipeline spawn` stamps lane/run/step into each checkpoint and stores
-//! the brief verbatim.
+//! Purpose: spawned-lane gate (wai-2how editor≠tester; wai-vqd8.13
+//! run-tied review spawn, EGRP G6).
+//! Responsibilities: verify from run-tied spawn checkpoints that the
+//! required lane actually ran in a distinct spawned session tied to this
+//! run and step — for the test lane, session + brief isolation from every
+//! `--lane edit` checkpoint; for other lanes (review), that every target
+//! artifact of the step carries `produced_by:` equal to such a checkpoint's
+//! session, plus the checkpoint-sourced reviewer_model in the pass message.
+//! Rationale: declarative gates evaluate stored artifact state only; lane
+//! separation is execution provenance, observable because `wai pipeline
+//! spawn` stamps lane/run/step/model into each checkpoint and stores the
+//! brief verbatim. Proven honestly: fresh-process spawn + artifact binding;
+//! brief-content isolation is only checkable against recorded edit-lane
+//! briefs.
 
+use super::gates::{ArtifactInfo, find_step_artifacts};
 use crate::pipeline_spawn::SpawnCheckpoint;
 use std::fs;
 use std::path::Path;
 
 use super::{PipelineRun, PipelineStep};
 
-/// Gate failures for the distinct-tester lane (empty = pass):
-///   1. a checkpoint tied to this run and step, stamped `--lane test`,
-///      exists (the tester actually ran in a distinct session);
-///   2. its session differs from every `--lane edit` session of the run
-///      (a shared session is the editor itself);
-///   3. its brief does NOT embed any editor lane's brief verbatim (the
-///      tester receives the written diff + test command, not the editor's
-///      reasoning — checkpoints store the prompt verbatim, so this is a
-///      deterministic substring check).
+/// Which lane a step requires, and what must be bound to it. `test` keeps
+/// the historical distinct-tester checks (session + brief isolation vs the
+/// edit lane); any other lane additionally requires every artifact of
+/// `bind_artifact_kind` on the step to be `produced_by:` a lane checkpoint
+/// session of this run + step.
+pub(super) struct LaneSpec<'a> {
+    /// Lane label stamped via `--lane` at spawn time.
+    pub(super) lane: &'a str,
+    /// Artifact kind bound to the lane (`None` = isolation-check mode).
+    pub(super) bind_artifact_kind: Option<&'a str>,
+}
+
+/// Lane gate failures for `spec` (empty = pass):
+///   1. a checkpoint tied to this run and step, stamped `--lane <lane>`,
+///      exists;
+///   2. tester lane: its session differs from every `--lane edit` session
+///      of the run, and its brief does NOT embed any editor brief verbatim;
+///   3. other lanes: every artifact of the bound kind on the step carries
+///      `produced_by:` equal to one of the lane checkpoints' sessions.
 ///
 /// Lane-less checkpoints tied to this run cannot prove lane separation and
 /// are rejected with re-spawn guidance. Checkpoints from other runs or steps
 /// are ignored (scoped evidence, not global).
-pub(super) fn distinct_tester_failures(
+pub(super) fn spawned_lane_failures(
     step: &PipelineStep,
     run: &PipelineRun,
     project_root: &Path,
+    spec: &LaneSpec<'_>,
 ) -> Vec<String> {
     let tied = run_tied_checkpoints(project_root, &run.run_id);
     let mut failures = laneless_failures(&tied);
-    let testers = testers_for_step(&tied, &step.id);
-    if testers.is_empty() {
-        failures.push(no_tester_failure(&step.id, &tied));
+    let lane_cps = lane_cps_for_step(&tied, spec.lane, &step.id);
+    if lane_cps.is_empty() {
+        failures.push(no_spawn_failure(&step.id, &tied, spec.lane));
         return failures;
     }
-    let editors = lanes(&tied, "edit");
-    for tester in &testers {
-        failures.extend(session_failures(tester, &editors));
-        failures.extend(brief_failures(tester, &editors));
+    match spec.bind_artifact_kind {
+        None => {
+            let editors = lanes(&tied, "edit");
+            for tester in &lane_cps {
+                failures.extend(session_failures(tester, &editors));
+                failures.extend(brief_failures(tester, &editors));
+            }
+        }
+        Some(kind) => {
+            let artifacts = find_step_artifacts(project_root, &run.run_id, &step.id);
+            failures.extend(produced_by_failures(kind, spec.lane, &lane_cps, &artifacts));
+            if failures.is_empty() {
+                print_lane_pass(spec.lane, &step.id, &lane_cps);
+            }
+        }
     }
     failures
 }
 
-/// Failure for a step with no tester checkpoint bound to it. When a
-/// lane=test checkpoint IS tied to the run but carries no step stamp (the
-/// run definition was unreadable at spawn time), the message names that gap
-/// instead of sending the operator chasing a tester that actually ran
-/// (wai-ygn2, EDGE-001).
-fn no_tester_failure(step_id: &str, tied: &[(String, SpawnCheckpoint)]) -> String {
-    if tied
+/// Failure for a step with no `<lane>` checkpoint bound to it. The test-lane
+/// wording is kept byte-identical (wai-2how); when a `<lane>` checkpoint IS
+/// tied to the run but carries no step stamp (the run definition was
+/// unreadable at spawn time), the message names that gap instead of sending
+/// the operator chasing a spawn that actually ran (wai-ygn2, EDGE-001).
+fn no_spawn_failure(step_id: &str, tied: &[(String, SpawnCheckpoint)], lane: &str) -> String {
+    let unstamped = tied
         .iter()
-        .any(|(_, cp)| cp.tie.lane.as_deref() == Some("test") && cp.tie.step_id.is_none())
-    {
-        format!(
-            "step '{step_id}': a --lane test checkpoint exists but carries no step stamp \
-             (the run definition was unreadable at spawn time) — re-spawn the tester \
-             while this step is current"
-        )
-    } else {
-        format!(
+        .any(|(_, cp)| cp.tie.lane.as_deref() == Some(lane) && cp.tie.step_id.is_none());
+    match (lane, unstamped) {
+        ("test", false) => format!(
             "step '{step_id}': no distinct tester spawn for this step — run the test pass \
              via `wai pipeline spawn <name> \"<diff path + test command>\" --lane test` \
              before advancing"
-        )
+        ),
+        ("test", true) => format!(
+            "step '{step_id}': a --lane test checkpoint exists but carries no step stamp \
+             (the run definition was unreadable at spawn time) — re-spawn the tester \
+             while this step is current"
+        ),
+        (_, false) => format!(
+            "step '{step_id}': no {lane}-lane spawn for this step — spawn it via \
+             `wai pipeline spawn <name> \"<{lane} brief>\" --lane {lane}` before advancing"
+        ),
+        (_, true) => format!(
+            "step '{step_id}': a --lane {lane} checkpoint exists but carries no step stamp \
+             (the run definition was unreadable at spawn time) — re-spawn the {lane} pass \
+             while this step is current"
+        ),
     }
 }
 
@@ -117,13 +152,14 @@ fn laneless_failures(tied: &[(String, SpawnCheckpoint)]) -> Vec<String> {
         .collect()
 }
 
-fn testers_for_step<'a>(
+fn lane_cps_for_step<'a>(
     tied: &'a [(String, SpawnCheckpoint)],
+    lane: &str,
     step_id: &str,
 ) -> Vec<&'a SpawnCheckpoint> {
     tied.iter()
         .filter(|(_, cp)| {
-            cp.tie.lane.as_deref() == Some("test") && cp.tie.step_id.as_deref() == Some(step_id)
+            cp.tie.lane.as_deref() == Some(lane) && cp.tie.step_id.as_deref() == Some(step_id)
         })
         .map(|(_, cp)| cp)
         .collect()
@@ -162,6 +198,48 @@ fn brief_failures(tester: &SpawnCheckpoint, editors: &[&SpawnCheckpoint]) -> Vec
             )
         })
         .collect()
+}
+
+/// wai-vqd8.13: every artifact of `kind` on the step must name a
+/// `--lane <lane>` checkpoint of this run + step as its producer — otherwise
+/// any session could have written the artifact next to a decoy spawn.
+fn produced_by_failures(
+    kind: &str,
+    lane: &str,
+    lane_cps: &[&SpawnCheckpoint],
+    artifacts: &[ArtifactInfo],
+) -> Vec<String> {
+    artifacts
+        .iter()
+        .filter(|a| a.artifact_type == kind)
+        .filter(|a| {
+            !lane_cps
+                .iter()
+                .any(|cp| Some(cp.session.as_str()) == a.produced_by.as_deref())
+        })
+        .map(|a| {
+            format!(
+                "{kind} artifact '{}' must carry `produced_by:` equal to the session of a \
+                 `--lane {lane}` spawn checkpoint tied to this run and step (found: {})",
+                a.filename,
+                a.produced_by.as_deref().unwrap_or("none")
+            )
+        })
+        .collect()
+}
+
+/// Gate pass message for a bound lane: reviewer_model comes from the matched
+/// checkpoint (`tie.model`, never review text); independence is derived by
+/// the gate (context; a model-family check arrives with wai-vqd8.5).
+fn print_lane_pass(lane: &str, step_id: &str, lane_cps: &[&SpawnCheckpoint]) {
+    let model = lane_cps
+        .iter()
+        .find_map(|cp| cp.tie.model.as_deref())
+        .unwrap_or("default");
+    println!(
+        "    spawned-lane gate: --lane {lane} verified for step '{step_id}'; \
+         reviewer_model={model}, independence=context"
+    );
 }
 
 #[cfg(test)]

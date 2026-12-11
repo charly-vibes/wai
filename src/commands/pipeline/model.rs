@@ -75,6 +75,26 @@ pub struct ProceduralGate {
     /// it. Missing review artifact for the run at this point is a failure.
     #[serde(default)]
     pub require_resolved_review: bool,
+    /// Require the named lane to be spawned via a checkpoint tied to this
+    /// run and step (wai-vqd8.13); every review artifact on the step must
+    /// carry `produced_by:` equal to such a checkpoint's session. The value
+    /// `"test"` is equivalent to `require_distinct_tester` (one shared code
+    /// path); `"review"` is the ro5u-review spawn gate.
+    #[serde(default)]
+    pub require_spawned_lane: Option<String>,
+    /// Skip ledger (wai-vqd8.24, EGRP G2/FM-09): every skip-test marker
+    /// added in the run's diff must carry
+    /// `ticket:<existing-bd-id> until:<YYYY-MM-DD>`; missing annotation or
+    /// expired date fails. Git being unavailable degrades the gate to a
+    /// non-blocking note.
+    #[serde(default)]
+    pub skip_ledger: bool,
+    /// Require a passing batch issue-review before advancing (wai-vqd8.7,
+    /// EGRP Q12): an artifact of this run must carry a `ticket:<id>` tag
+    /// (the claim) and the latest `issue-review` batch artifact listing
+    /// that id must have `verdict: pass`.
+    #[serde(default)]
+    pub require_batch_review: bool,
 }
 
 impl ProceduralGate {

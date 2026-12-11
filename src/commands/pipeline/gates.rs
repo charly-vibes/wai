@@ -1,5 +1,8 @@
-use super::gates_distinct_tester::distinct_tester_failures;
-use super::gates_review::review_gate_failures;
+use super::gates_distinct_tester::{LaneSpec, spawned_lane_failures};
+use super::gates_review::{
+    batch_review_failures, procedural_review_failures, review_gate_failures,
+};
+use super::gates_skips::skip_ledger_failures;
 use crate::commands::pipeline::{ApprovalGate, ProceduralGate, StructuralGate};
 use miette::Result;
 use owo_colors::OwoColorize;
@@ -10,17 +13,40 @@ use super::{OracleGate, PipelineDefinition, PipelineRun, PipelineStep, StepGate}
 
 // ─── Artifact scanning helpers ────────────────────────────────────────────────
 
+/// Severity counts read from a review artifact's frontmatter.
+#[derive(Debug, Clone, Default)]
+pub(super) struct SeverityCounts {
+    pub(super) critical: u32,
+    pub(super) high: u32,
+    /// Whether the artifact declared an explicit `severity:` frontmatter.
+    pub(super) declared: bool,
+}
+
+/// Batch issue-review fields (wai-vqd8.7).
+#[derive(Debug, Clone, Default)]
+pub(super) struct BatchFields {
+    /// Tickets the batch review covered (`tickets: [id, ...]`).
+    pub(super) tickets: Vec<String>,
+    /// Batch outcome (`verdict: pass` or otherwise).
+    pub(super) verdict: Option<String>,
+}
+
 /// Metadata about an artifact found in the project.
 #[derive(Debug, Clone)]
 pub(super) struct ArtifactInfo {
     pub(super) filename: String,
     pub(super) artifact_type: String,
     pub(super) reviews_target: Option<String>,
-    pub(super) severity_critical: u32,
-    pub(super) severity_high: u32,
-    /// Whether the artifact declared an explicit `severity:` frontmatter.
-    pub(super) severity_declared: bool,
+    pub(super) severity: SeverityCounts,
     pub(super) created_at: Option<String>,
+    /// All frontmatter tags (claim lookup, wai-vqd8.7).
+    pub(super) tags: Vec<String>,
+    /// Batch-review coverage + verdict (wai-vqd8.7).
+    pub(super) batch: BatchFields,
+    /// Spawn session that produced the artifact (wai-vqd8.13).
+    pub(super) produced_by: Option<String>,
+    /// Full artifact content (egrp-findings parsing, wai-vqd8.3).
+    pub(super) body: String,
 }
 
 /// Parsed frontmatter fields relevant to gate evaluation.
@@ -28,6 +54,12 @@ pub(super) struct ArtifactInfo {
 pub(super) struct Frontmatter {
     pub(super) tags: Vec<String>,
     pub(super) reviews: Option<String>,
+    /// Batch-review coverage (wai-vqd8.7): `tickets: [id, ...]` flow sequence.
+    pub(super) tickets: Vec<String>,
+    /// Batch-review outcome (wai-vqd8.7): `verdict: pass` (or otherwise).
+    pub(super) verdict: Option<String>,
+    /// Spawn binding (wai-vqd8.13): `produced_by: <session>`.
+    pub(super) produced_by: Option<String>,
     pub(super) severity_critical: u32,
     pub(super) severity_high: u32,
     /// Whether a `severity:` frontmatter was present at all (wai-vqd8.26):
@@ -51,9 +83,15 @@ pub(super) fn parse_frontmatter(content: &str) -> Frontmatter {
     for line in fm_block.lines() {
         let line = line.trim();
         if let Some(value) = line.strip_prefix("tags:") {
-            parse_tags(&mut fm, value);
+            fm.tags = parse_flow_seq(value);
         } else if let Some(value) = line.strip_prefix("reviews:") {
             fm.reviews = Some(value.trim().to_string());
+        } else if let Some(value) = line.strip_prefix("tickets:") {
+            fm.tickets = parse_flow_seq(value);
+        } else if let Some(value) = line.strip_prefix("verdict:") {
+            fm.verdict = non_empty_field(value);
+        } else if let Some(value) = line.strip_prefix("produced_by:") {
+            fm.produced_by = non_empty_field(value);
         } else if let Some(value) = line.strip_prefix("severity:") {
             parse_severity(&mut fm, value);
         }
@@ -61,19 +99,24 @@ pub(super) fn parse_frontmatter(content: &str) -> Frontmatter {
     fm
 }
 
-/// Parse a `tags:` flow sequence value: `[a, b]`.
-fn parse_tags(fm: &mut Frontmatter, value: &str) {
+/// Trimmed scalar field; empty values parse as absent.
+fn non_empty_field(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_string())
+}
+
+/// Parse a flow sequence value: `[a, b]`.
+fn parse_flow_seq(value: &str) -> Vec<String> {
     let value = value.trim();
     if !value.starts_with('[') {
-        return;
+        return Vec::new();
     }
     let inner = value.trim_start_matches('[').trim_end_matches(']');
-    for tag in inner.split(',') {
-        let t = tag.trim().to_string();
-        if !t.is_empty() {
-            fm.tags.push(t);
-        }
-    }
+    inner
+        .split(',')
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty())
+        .collect()
 }
 
 /// Parse a `severity:` flow mapping value: `{critical: 0, high: 1}`.
@@ -163,12 +206,12 @@ pub(super) fn collect_artifacts_from_project(
             {
                 continue;
             }
-            artifacts.push(artifact_info(&path, art_type, &fm));
+            artifacts.push(artifact_info(&path, art_type, &fm, &content));
         }
     }
 }
 
-fn artifact_info(path: &Path, art_type: &str, fm: &Frontmatter) -> ArtifactInfo {
+fn artifact_info(path: &Path, art_type: &str, fm: &Frontmatter, content: &str) -> ArtifactInfo {
     let filename = path
         .file_name()
         .and_then(|n| n.to_str())
@@ -185,10 +228,19 @@ fn artifact_info(path: &Path, art_type: &str, fm: &Frontmatter) -> ArtifactInfo 
         filename,
         artifact_type: art_type.to_string(),
         reviews_target: fm.reviews.clone(),
-        severity_critical: fm.severity_critical,
-        severity_high: fm.severity_high,
-        severity_declared: fm.severity_declared,
+        severity: SeverityCounts {
+            critical: fm.severity_critical,
+            high: fm.severity_high,
+            declared: fm.severity_declared,
+        },
         created_at,
+        tags: fm.tags.clone(),
+        batch: BatchFields {
+            tickets: fm.tickets.clone(),
+            verdict: fm.verdict.clone(),
+        },
+        produced_by: fm.produced_by.clone(),
+        body: content.to_string(),
     }
 }
 
@@ -345,8 +397,10 @@ fn non_empty(failures: Vec<String>) -> Option<Vec<String>> {
     (!failures.is_empty()).then_some(failures)
 }
 
-/// Tier 2 — procedural: review presence, review-gate checks, and the
-/// distinct-tester lane gate, evaluated in gate order.
+/// Tier 2 — procedural: review presence, review-gate checks, the spawned
+/// lane gate, the skip ledger, and the batch-review claim gate, evaluated in
+/// gate order. The skip ledger and batch review report cumulatively; the
+/// earlier checks short-circuit on first failure.
 fn procedural_gate_failures(
     pg: &ProceduralGate,
     step: &PipelineStep,
@@ -364,12 +418,31 @@ fn procedural_gate_failures(
     {
         return f;
     }
-    if pg.requires_distinct_tester()
-        && let Some(f) = non_empty(distinct_tester_failures(step, run, project_root))
+    let lane_req = pg
+        .require_spawned_lane
+        .as_deref()
+        .or_else(|| pg.requires_distinct_tester().then_some("test"));
+    if let Some(lane) = lane_req
+        && let Some(f) = non_empty(spawned_lane_failures(
+            step,
+            run,
+            project_root,
+            &LaneSpec {
+                lane,
+                bind_artifact_kind: (lane != "test").then_some(lane),
+            },
+        ))
     {
         return f;
     }
-    Vec::new()
+    let mut failures = Vec::new();
+    if pg.skip_ledger {
+        failures.extend(skip_ledger_failures(step, project_root));
+    }
+    if pg.require_batch_review {
+        failures.extend(batch_review_failures(step, run, project_root));
+    }
+    failures
 }
 
 /// Tier 1 — structural: minimum artifact count per type.
@@ -402,57 +475,6 @@ fn structural_failures(
         type_desc,
         matching.len()
     )]
-}
-
-/// Tier 2 — procedural: every reviewable artifact must have a review whose
-/// critical/high finding counts stay within the configured maxima.
-fn procedural_review_failures(pg: &ProceduralGate, step_artifacts: &[ArtifactInfo]) -> Vec<String> {
-    let mut failures = Vec::new();
-    let reviewable: Vec<_> = step_artifacts
-        .iter()
-        .filter(|a| {
-            if a.artifact_type == "review" {
-                return false; // reviews never need reviews
-            }
-            if pg.review_types.is_empty() {
-                true
-            } else {
-                pg.review_types.contains(&a.artifact_type)
-            }
-        })
-        .collect();
-
-    let review_artifacts: Vec<_> = step_artifacts
-        .iter()
-        .filter(|a| a.artifact_type == "review")
-        .collect();
-
-    for artifact in &reviewable {
-        let review = review_artifacts
-            .iter()
-            .find(|r| r.reviews_target.as_deref() == Some(&artifact.filename));
-        let Some(review) = review else {
-            failures.push(format!("Artifact '{}' has no review.", artifact.filename));
-            continue;
-        };
-        if let Some(max_crit) = pg.max_critical
-            && review.severity_critical > max_crit
-        {
-            failures.push(format!(
-                "Review of '{}' has {} critical findings (max: {}).",
-                artifact.filename, review.severity_critical, max_crit
-            ));
-        }
-        if let Some(max_h) = pg.max_high
-            && review.severity_high > max_h
-        {
-            failures.push(format!(
-                "Review of '{}' has {} high findings (max: {}).",
-                artifact.filename, review.severity_high, max_h
-            ));
-        }
-    }
-    failures
 }
 
 /// Tier 5 — approval: an approval must exist and predate every artifact.
@@ -757,13 +779,19 @@ pub(super) fn format_gate_summary(gate: &Option<StepGate>) -> String {
     if g.structural.is_some() {
         parts.push("structural");
     }
-    if g.procedural.is_some() {
+    if let Some(p) = &g.procedural {
         parts.push("procedural");
-        if g.procedural
-            .as_ref()
-            .is_some_and(|p| p.requires_distinct_tester())
-        {
+        if p.requires_distinct_tester() {
             parts.push("distinct-tester");
+        }
+        if p.require_spawned_lane.is_some() {
+            parts.push("spawned-lane");
+        }
+        if p.skip_ledger {
+            parts.push("skip-ledger");
+        }
+        if p.require_batch_review {
+            parts.push("batch-review");
         }
     }
     if g.coverage.is_some() {
