@@ -118,6 +118,16 @@ pub struct VerifyGate {
     /// no injection happened = pass.
     #[serde(default)]
     pub canary_check: bool,
+    /// E2 falsifier execution (wai-vqd8.4, EGRP G4/G2): wai itself runs
+    /// each open E2 finding's falsifier (encoded in its `evidence` as
+    /// `command=<shell cmd> expect_fail_for=<reason>`) against the run's
+    /// latest review. A falsifier that fails at HEAD with the claimed
+    /// reason confirms the finding as E2 and hash-locks its falsifier
+    /// files (wai-vqd8.23); one that passes at HEAD rejects the finding as
+    /// not-E2. Both outcomes are recorded by wai as notes — this check
+    /// never blocks on its own.
+    #[serde(default)]
+    pub e2_falsifier: bool,
 }
 
 impl ProceduralGate {

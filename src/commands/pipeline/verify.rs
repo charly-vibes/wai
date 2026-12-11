@@ -1,4 +1,6 @@
-//! Artifact lock verification, hashing, and lock file I/O.
+//! Artifact lock verification, hashing, and lock file I/O; evidence locks
+//! hash-protecting falsifier files and skip markers per finding
+//! (wai-vqd8.23).
 
 use miette::{IntoDiagnostic, Result};
 use std::fs;
@@ -138,6 +140,132 @@ pub fn write_artifact_lock(
 pub fn read_artifact_lock(lock_path: &Path) -> Result<ArtifactLock> {
     let content = fs::read_to_string(lock_path).into_diagnostic()?;
     toml::from_str(&content).into_diagnostic()
+}
+
+// ─── Evidence locks (wai-vqd8.23) ─────────────────────────────────────────────
+
+/// Identifies the run, step, and finding an evidence lock protects.
+pub(super) struct EvidenceSpec<'a> {
+    pub(super) run_id: &'a str,
+    pub(super) step_id: &'a str,
+    pub(super) finding_id: &'a str,
+}
+
+/// One evidence lock read back from disk: the protected project-root-relative
+/// path and the lock record.
+pub(super) struct EvidenceLock {
+    pub(super) protected: String,
+    pub(super) lock: ArtifactLock,
+}
+
+/// `.wai/pipeline-runs/locks/` — where per-finding evidence locks live
+/// (kept out of `.wai/projects/` so `cmd_verify`'s artifact walk never
+/// sees them).
+fn locks_dir(project_root: &Path) -> std::path::PathBuf {
+    project_root
+        .join(".wai")
+        .join("pipeline-runs")
+        .join("locks")
+}
+
+/// Filesystem-safe lock-name token for run/finding ids and paths (path
+/// separators flatten so every lock stays a flat file in `locks/`).
+fn lock_token(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            if c.is_alphanumeric() || matches!(c, '-' | '_' | '.') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+fn evidence_lock_suffix(run_id: &str, finding_id: &str) -> String {
+    format!(".{}.{}.lock", lock_token(run_id), lock_token(finding_id))
+}
+
+/// Write a SHA-256 evidence lock for one protected file under
+/// `.wai/pipeline-runs/locks/`, reusing the ArtifactLock machinery.
+/// Existing locks for the same (run, finding, file) are overwritten, so
+/// re-writing IS the lock refresh after a verified fix.
+pub(super) fn write_evidence_lock(
+    project_root: &Path,
+    spec: &EvidenceSpec,
+    protected: &Path,
+) -> Result<()> {
+    let hash = artifact_hash(&project_root.join(protected))?;
+    let lock = ArtifactLock {
+        artifact: protected.to_string_lossy().to_string(),
+        locked_at: chrono::Utc::now().to_rfc3339(),
+        lock_hash: hash,
+        pipeline_run: spec.run_id.to_string(),
+        pipeline_step: spec.step_id.to_string(),
+    };
+    let dir = locks_dir(project_root);
+    fs::create_dir_all(&dir).into_diagnostic()?;
+    let name = format!(
+        "{}{}",
+        lock_token(&protected.to_string_lossy()),
+        evidence_lock_suffix(spec.run_id, spec.finding_id)
+    );
+    let path = dir.join(name);
+    let toml_content = toml::to_string_pretty(&lock).into_diagnostic()?;
+    fs::write(&path, toml_content).into_diagnostic()?;
+    Ok(())
+}
+
+/// Read every evidence lock recorded for (run, finding), sorted by the
+/// protected path. Missing or unparsable lock files are skipped.
+pub(super) fn evidence_locks(
+    project_root: &Path,
+    run_id: &str,
+    finding_id: &str,
+) -> Vec<EvidenceLock> {
+    let suffix = evidence_lock_suffix(run_id, finding_id);
+    let mut out = Vec::new();
+    let Ok(entries) = fs::read_dir(locks_dir(project_root)) else {
+        return out;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let is_match = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.ends_with(&suffix));
+        if !is_match {
+            continue;
+        }
+        if let Ok(lock) = read_artifact_lock(&path) {
+            out.push(EvidenceLock {
+                protected: lock.artifact.clone(),
+                lock,
+            });
+        }
+    }
+    out.sort_by(|a, b| a.protected.cmp(&b.protected));
+    out
+}
+
+/// Remove every evidence lock recorded for (run, finding) — the clearing
+/// half of a re-lock, so stale protections cannot linger after the
+/// protected file set changes.
+pub(super) fn clear_evidence_locks(project_root: &Path, run_id: &str, finding_id: &str) {
+    let suffix = evidence_lock_suffix(run_id, finding_id);
+    let Ok(entries) = fs::read_dir(locks_dir(project_root)) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let is_match = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.ends_with(&suffix));
+        if is_match {
+            let _ = fs::remove_file(&path);
+        }
+    }
 }
 
 // ─── Unit tests ───────────────────────────────────────────────────────────────

@@ -119,6 +119,7 @@ Each finding must include:
 - file/location
 - evidence
 - concrete fix
+- for every E2 finding, `falsifier_files: <test path(s)>` in the evidence — the falsifier test files wai must hash-protect (e.g. `falsifier_files: tests/foo.rs`)
 
 Advance: `wai pipeline next`
 

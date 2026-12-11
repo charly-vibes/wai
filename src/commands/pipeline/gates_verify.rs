@@ -1,11 +1,17 @@
-//! Purpose: verify-tier gate checks (wai-vqd8.24, wai-vqd8.5, wai-vqd8.6).
+//! Purpose: verify-tier gate checks (wai-vqd8.24, wai-vqd8.5, wai-vqd8.6,
+//! wai-vqd8.4).
 //! Responsibilities: the verify gate dispatch used by `evaluate_gates`
-//! (skip ledger, second reviewer, canary) plus the second-reviewer gate:
-//! high-risk classification, reviewer/checkpoint binding, blindness, and
-//! the finding-set overlap verdict.
+//! (skip ledger, second reviewer, canary, E2 falsifier runs) plus the
+//! second-reviewer gate: high-risk classification, reviewer/checkpoint
+//! binding, blindness, and the finding-set overlap verdict. The E2
+//! falsifier check (wai-vqd8.4) runs each open E2 finding's falsifier by
+//! wai itself: fail at HEAD with the claimed reason confirms E2 (and
+//! hash-locks its files, wai-vqd8.23); a passing falsifier rejects the
+//! finding as not-E2. It never blocks — blocking happens at the fix-review
+//! exit (gates_review.rs).
 //! Rationale: split out of `gates.rs`/`gates_review.rs` to keep each file
 //! within the repo's 1000-line file limit and the 60-line function limit,
-//! and to give the verify tier (EGRP G2/G6/G8) its own module.
+//! and to give the verify tier (EGRP G2/G4/G6/G8) its own module.
 
 use std::path::Path;
 
@@ -35,7 +41,88 @@ pub(super) fn verify_gate_failures(
     if vg.canary_check {
         failures.extend(canary::canary_check_failures(step, run, project_root));
     }
+    if vg.e2_falsifier {
+        failures.extend(e2_falsifier_outcome(run, step, project_root));
+    }
     failures
+}
+
+// ─── E2 falsifiers run by wai (wai-vqd8.4, EGRP G4/G2) ───────────────────────
+
+/// E2 falsifier check at the verify step: for each OPEN E2 finding in the
+/// run's latest review, wai itself runs the falsifier encoded in its
+/// evidence. Failing at HEAD with the claimed reason CONFIRMS the finding
+/// as E2 and hash-locks its falsifier files + the run's skip-marker files
+/// (wai-vqd8.23); passing at HEAD REJECTS the finding as not-E2; anything
+/// else (no reason match, timeout, malformed evidence) leaves it unconfirmed
+/// — demoted to E0. Observational: never blocks.
+fn e2_falsifier_outcome(
+    run: &PipelineRun,
+    step: &PipelineStep,
+    project_root: &Path,
+) -> Vec<String> {
+    let Some(review) = super::gates_review::latest_run_review(step, run, project_root) else {
+        println!(
+            "    note: e2 falsifier gate (step '{}'): no review of the run yet — nothing \
+             to verify",
+            step.id
+        );
+        return Vec::new();
+    };
+    let parsed = match super::findings::parse_findings(&review.body) {
+        Ok(f) => f,
+        Err(e) => {
+            println!(
+                "    note: review '{}' has a malformed egrp-findings block ({e}) — ignored.",
+                review.filename
+            );
+            return Vec::new();
+        }
+    };
+    for f in parsed.iter().filter(|f| {
+        f.status == super::findings::FindingStatus::Open
+            && f.evidence_level == super::findings::EvidenceLevel::E2
+    }) {
+        e2_verify_finding(f, run, step, project_root);
+    }
+    Vec::new()
+}
+
+/// Run one open E2 finding's falsifier at the verify step and record the
+/// result wai observed (never the agent's claim): confirm + lock, or demote.
+fn e2_verify_finding(
+    f: &super::findings::Finding,
+    run: &PipelineRun,
+    step: &PipelineStep,
+    project_root: &Path,
+) {
+    let falsifier = match super::findings::parse_falsifier(&f.evidence) {
+        Ok(fx) => fx,
+        Err(e) => {
+            println!(
+                "    note: finding '{}' E2 evidence malformed ({e}) — treated E0, never blocks",
+                f.id
+            );
+            return;
+        }
+    };
+    let outcome = super::findings::run_falsifier(&falsifier, project_root);
+    if outcome.fails_with(&falsifier.expect_fail_for) {
+        if super::verify::evidence_locks(project_root, &run.run_id, &f.id).is_empty() {
+            super::findings::record_evidence_locks(f, run, step, project_root);
+        }
+        println!(
+            "    note: finding '{}' E2 CONFIRMED — falsifier failed at HEAD with the \
+             claimed reason (recorded by wai, not the agent)",
+            f.id
+        );
+    } else {
+        println!(
+            "    note: finding '{}' E2 REJECTED ({}) — demoted to E0, never blocks",
+            f.id,
+            outcome.reject_reason(&falsifier)
+        );
+    }
 }
 
 // ─── second reviewer (wai-vqd8.5, EGRP G6) ───────────────────────────────────

@@ -2,13 +2,13 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-11T22:08:22.687037553+00:00",
+  "generated_at": "2026-12-11T22:33:56.826391008+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-11T22:08:18.406009906+00:00",
+        "observed_at": "2026-12-11T22:33:54.526680737+00:00",
         "staleness": "fresh",
         "payload": {
           "cli_version": "0.4.0",
@@ -86,16 +86,16 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-11T22:08:18.327309584Z",
-            "head_sha": "48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5",
+            "generated_at": "2026-12-11T22:33:54.439150035Z",
+            "head_sha": "4870a315842250f7cccd796ee73308b4f6541a30",
             "health": {
               "basis": "signals",
               "owner": null,
-              "reason": "orphan_commits: 31 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `add-arbiter-metrics-store` changed 0 days ago, `add-autonomy-levels` changed 0 days ago, `add-feature-ship-gate` changed 0 days ago, `add-init-new-ux` changed 8 days ago, `add-way-typescript-guide` changed 8 days ago",
+              "reason": "orphan_commits: 32 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4870a315842250f7cccd796ee73308b4f6541a30 (egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `add-arbiter-metrics-store` changed 0 days ago, `add-autonomy-levels` changed 0 days ago, `add-feature-ship-gate` changed 0 days ago, `add-init-new-ux` changed 8 days ago, `add-way-typescript-guide` changed 8 days ago",
               "signals": [
                 {
                   "kind": "orphan_commits",
-                  "reason": "31 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
+                  "reason": "32 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 403defe51ed30dd2e6c1541b452ead573da824bd (refactor: adopt genesis 0.15 — atomic_write for state saves, worktree_facts replaces hand-rolled rev-parse (genesis-mqt, genesis-jxg.3)); 4870a315842250f7cccd796ee73308b4f6541a30 (egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 5d0292d4dda5be97e8b6744713d104aaf9f70ccb (feat(release): attach wild contract bundle to releases (bd wild-5n8)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b8ab82195a357ab2ed058d1518104f32ffbfab09 (chore: drop temporary debug test module); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
                 },
                 {
                   "kind": "spec_change_without_bead",
@@ -321,6 +321,12 @@
             "purpose_lite": null,
             "recent": [
               {
+                "committed_at": "2026-12-11T22:08:40Z",
+                "outcome": null,
+                "sha": "4870a315842250f7cccd796ee73308b4f6541a30",
+                "subject": "egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines"
+              },
+              {
                 "committed_at": "2026-12-11T21:23:52Z",
                 "outcome": null,
                 "sha": "48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5",
@@ -343,28 +349,22 @@
                 "outcome": null,
                 "sha": "a0bca97e2ff687e47a8cfbf4492f717d277d9241",
                 "subject": "egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs"
-              },
-              {
-                "committed_at": "2026-12-11T19:34:19Z",
-                "outcome": null,
-                "sha": "3b5dec27257c6144dd6834b6052dc8a3556c2e53",
-                "subject": "beads: ground EGRP epic wai-vqd8 against code; file .26–.32, rework children"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "a65d5fa7c5b38be5b1997a4b21e9815a35d954da10474540471a28d884ca6d24",
+            "source_hash": "78b410d75149be4a33694faafc9cc210ad8106d5fb48f018632703297be80d74",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-11T21:58:57Z",
+                "observed_at": "2026-12-11T22:08:58Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-11T21:23:52Z",
+                "observed_at": "2026-12-11T22:08:40Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -393,8 +393,8 @@
             "truncation": {
               "applied": true,
               "omitted_counts": {
-                "blocked": 12,
-                "in_flight": 115,
+                "blocked": 11,
+                "in_flight": 113,
                 "next": 104,
                 "recent": 195
               }
@@ -421,7 +421,7 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-11T22:08:20.792479793+00:00",
+        "observed_at": "2026-12-11T22:33:55.835670501+00:00",
         "staleness": "fresh",
         "payload": [
           {
@@ -586,6 +586,7 @@
           },
           {
             "acceptance_criteria": "- Gate tests: E2 falsifier passing at HEAD → not E2 (rejected); failing at HEAD, passing after fix → E2; E3 from two-reviewer overlap; E0-only review never blocks.\n- tdd-ro5 verify/fix-review gates updated; rendered baseline regenerated.",
+            "assignee": "charly vibes",
             "comment_count": 0,
             "created_at": "2026-12-11T14:33:27Z",
             "created_by": "charly vibes",
@@ -627,6 +628,7 @@
             "dependent_count": 2,
             "description": "## Why\nLabel-counting gates are self-reported; max_high would only push downgrades to MEDIUM. E1 lands in wai-vqd8.3; this slice adds the higher evidence levels. If the agent reports the falsifier result, E2 is just another self-report.\n\n## Behaviour\n- E2: wai itself runs each finding's falsifier command (oracle machinery, timeout) at the verify step (wai-vqd8.31): it must fail at HEAD for the claimed reason (expected failure text/test name in output) and be committed. At fix-review exit wai re-runs it: must pass. Results are recorded by wai, not the agent.\n- E3: agreement between the spawned reviewer and the blind second reviewer from wai-vqd8.14 (weak when same model).\n- Per-lens blocking per G2: code Correctness/Edge needs E2; prose needs E1+E3. Unresolved HIGH+ at the required level blocks; E0 never blocks.\n- tdd-ro5: keeps max_critical = 0, adds no max_high.\n\n## Anti-goals\n- Hash protection of falsifiers (wai-vqd8.23).\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
             "estimated_minutes": 120,
+            "heartbeat_at": "2026-12-11T22:08:57Z",
             "id": "wai-vqd8.4",
             "issue_type": "task",
             "labels": [
@@ -636,6 +638,7 @@
               "phase-3",
               "pipeline"
             ],
+            "lease_expires_at": "2026-12-11T22:13:57Z",
             "metadata": {
               "base_commit": "d98a004a222df461d90dfe338651ba10bbd329f3",
               "estimate_minutes": 120,
@@ -651,9 +654,10 @@
             "owner": "charly.vibes@proton.me",
             "parent": "wai-vqd8",
             "priority": 1,
-            "status": "open",
+            "started_at": "2026-12-11T22:08:57Z",
+            "status": "in_progress",
             "title": "gates: E2 falsifier run by wai and E3 independent agreement in the evidence gate; tdd-ro5 verify step wiring (EGRP G4 slice 2, G2)",
-            "updated_at": "2026-12-11T19:30:52Z"
+            "updated_at": "2026-12-11T22:08:57Z"
           },
           {
             "acceptance_criteria": "- Gates installed; selftest green; baseline recorded; 2 weeks of 100% compliant new work (Q10 exit).",
@@ -1210,112 +1214,6 @@
             "updated_at": "2026-12-11T20:23:22Z"
           },
           {
-            "acceptance_criteria": "- Template-load gate tests per pipeline: missing review spawn → fail; spawned review → pass; baselines regenerated.",
-            "assignee": "charly vibes",
-            "comment_count": 0,
-            "created_at": "2026-12-11T19:29:22Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T19:30:00Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.13",
-                "issue_id": "wai-vqd8.32",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T19:29:22Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.32",
-                "metadata": "{}",
-                "type": "parent-child"
-              }
-            ],
-            "dependency_count": 1,
-            "dependent_count": 0,
-            "description": "## Why\nG6: reviews ALWAYS run as a spawned review lane. The G6 tickets only touch tdd-ro5.toml; epic-autonomy-tdd-ro5 (ro5-review — the pipeline used to execute epic children) and scientific-research (final-review) keep reviewing in the author's context.\n\n## Behaviour\n- Same spawned-review prompt and `require_spawned_lane = \"review\"` gate as tdd-ro5 (after wai-vqd8.2/.13) in both pipelines.\n- Rendered baselines regenerated.\n\n## Anti-goals\n- Second reviewer (wai-vqd8.5).\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 60,
-            "heartbeat_at": "2026-12-11T21:24:05Z",
-            "id": "wai-vqd8.32",
-            "issue_type": "task",
-            "labels": [
-              "complexity:m",
-              "egrp",
-              "g6",
-              "phase-2",
-              "pipeline"
-            ],
-            "lease_expires_at": "2026-12-11T21:29:05Z",
-            "metadata": {
-              "base_commit": "d98a004a222df461d90dfe338651ba10bbd329f3",
-              "estimate_minutes": 60,
-              "files": [
-                ".wai/resources/pipelines/epic-autonomy-tdd-ro5.toml",
-                "src/templates/scientific-research.toml"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[epic-review 2026-12-11] Filed from the vqd8 epic grounding review.\nRed gate (write/observe first): `epic_autonomy_review_gate_requires_review_spawn` via `cargo test`\nRegression suite (pass-to-pass): `cargo test` full run must stay green.",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "started_at": "2026-12-11T21:24:05Z",
-            "status": "in_progress",
-            "title": "G6 beyond tdd-ro5: spawned review lane in epic-autonomy-tdd-ro5 and scientific-research final-review (EGRP G6)",
-            "updated_at": "2026-12-11T21:24:05Z"
-          },
-          {
-            "acceptance_criteria": "- Tests (HTTP mocked): key absent → DEGRADED; API error → DEGRADED; success → typed verdict parsed; old run files load.",
-            "assignee": "charly vibes",
-            "comment_count": 0,
-            "created_at": "2026-12-11T19:29:20Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T19:29:20Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.30",
-                "metadata": "{}",
-                "type": "parent-child"
-              }
-            ],
-            "dependency_count": 0,
-            "dependent_count": 1,
-            "description": "## Why\nwai-vqd8.22 has the Arbiter (not the reviewer) run the G3 severity question; wai has no TypeSafe client. G9 requires a run to be marked DEGRADED when TypeSafe is unavailable — not ticketed in wai.\nContract: incitaciones `skills/review/references/rule-of-5-universal/references/typesafe-verification.md` (incitaciones-cel.6, cel.8 — closed; v0.16.0): POST https://api.typesafe.ai/v1/systemone, Bearer `TYPESAFE_API_KEY`, model `jev-latest`; Stage A mechanical pre-gate needs no API. reqwest (blocking) is already a dependency.\n\n## Behaviour\n- Client for the severity question (and Stage A pre-gate) per the incitaciones contract.\n- Absent key or API failure → run marked `degraded` in PipelineRun (persisted, `#[serde(default)]`); shown by `wai pipeline current`; never silently skipped.\n\n## Anti-goals\n- Sampling / META logic (wai-vqd8.22).\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 90,
-            "heartbeat_at": "2026-12-11T21:24:04Z",
-            "id": "wai-vqd8.30",
-            "issue_type": "task",
-            "labels": [
-              "complexity:m",
-              "egrp",
-              "g9",
-              "phase-2",
-              "pipeline"
-            ],
-            "lease_expires_at": "2026-12-11T21:29:04Z",
-            "metadata": {
-              "base_commit": "d98a004a222df461d90dfe338651ba10bbd329f3",
-              "estimate_minutes": 90,
-              "files": [
-                "src/commands/pipeline/typesafe.rs",
-                "src/commands/pipeline/model.rs"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[epic-review 2026-12-11] Filed from the vqd8 epic grounding review.\nRed gate (write/observe first): `missing_typesafe_key_marks_run_degraded` via `cargo test`\nNew/reshaped source files carry a Purpose/Responsibilities/Rationale header (file-headers).\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\nSubagent run tdd-ro5-2026-12-11-wai-vqd8-30-... removed by orchestrator after gate verification (its tester spawns hit upstream 429 rate limits; RED/GREEN artifacts retain tags in .wai/projects).",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "started_at": "2026-12-11T21:24:04Z",
-            "status": "in_progress",
-            "title": "Arbiter TypeSafe client + DEGRADED run flag (EGRP G9/G3)",
-            "updated_at": "2026-12-11T21:58:57Z"
-          },
-          {
             "comment_count": 0,
             "created_at": "2026-12-11T17:24:27Z",
             "created_by": "charly vibes",
@@ -1445,6 +1343,7 @@
           },
           {
             "acceptance_criteria": "- Review records hashes of falsifier files; fix-review gate fails if a protected file changed without the finding reopening.\n- Tests for unchanged/changed falsifier.",
+            "assignee": "charly vibes",
             "comment_count": 0,
             "created_at": "2026-12-11T14:44:41Z",
             "created_by": "charly vibes",
@@ -1470,6 +1369,7 @@
             "dependent_count": 1,
             "description": "## Why\nG2 (issue-review ALIGN-002): falsifiers must be hash-protected through fix-review; otherwise the implementer can edit the test instead of the behaviour.\n\n## Behaviour\n- When a finding reaches E2, wai records SHA-256 hashes of its falsifier files (and skip markers created in review), reusing the artifact-lock machinery in verify.rs / ArtifactLock.\n- fix-review exit: a protected file whose hash changed reopens its finding (status open, reason recorded) and blocks until re-verified at E2.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
             "estimated_minutes": 120,
+            "heartbeat_at": "2026-12-11T22:08:58Z",
             "id": "wai-vqd8.23",
             "issue_type": "task",
             "labels": [
@@ -1479,6 +1379,7 @@
               "phase-3",
               "pipeline"
             ],
+            "lease_expires_at": "2026-12-11T22:13:58Z",
             "metadata": {
               "base_commit": "d98a004a222df461d90dfe338651ba10bbd329f3",
               "estimate_minutes": 120,
@@ -1493,9 +1394,10 @@
             "owner": "charly.vibes@proton.me",
             "parent": "wai-vqd8",
             "priority": 2,
-            "status": "open",
+            "started_at": "2026-12-11T22:08:58Z",
+            "status": "in_progress",
             "title": "fix-review: hash-protect falsifier tests and skip markers created in review; change reopens the finding (EGRP G2)",
-            "updated_at": "2026-12-11T19:32:17Z"
+            "updated_at": "2026-12-11T22:08:58Z"
           },
           {
             "acceptance_criteria": "- Tests: sample drawn independently of reviewer output ordering; all HIGH+ included; META on confirmed downgrade; DEGRADED when TypeSafe unavailable.",
@@ -4604,19 +4506,19 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-11T22:08:20.824360013+00:00",
+        "observed_at": "2026-12-11T22:33:55.854717881+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 5,
+          "ahead": 6,
           "behind": 0,
           "branch": "main",
-          "dirty_files": 28,
+          "dirty_files": 17,
           "upstream_detail": null
         }
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-11T22:08:21.227194601+00:00",
+        "observed_at": "2026-12-11T22:33:56.076391699+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 22,

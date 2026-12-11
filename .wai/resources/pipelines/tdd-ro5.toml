@@ -191,6 +191,7 @@ Each finding must include:
 - file/location
 - evidence
 - concrete fix
+- for every E2 finding, `falsifier_files: <test path(s)>` in the evidence — the falsifier test files wai must hash-protect (e.g. `falsifier_files: tests/foo.rs`)
 
 Advance: `wai pipeline next`
 """
@@ -218,6 +219,13 @@ Advance: `wai pipeline next`
 [steps.gate.structural]
 min_artifacts = 1
 types = ["research"]
+
+# wai-vqd8.4: wai itself runs each open E2 finding's falsifier at this step —
+# failing at HEAD with the claimed reason confirms E2 (files hash-locked,
+# wai-vqd8.23); a falsifier that passes at HEAD rejects the finding as
+# not-E2. Never blocks here; blocking happens at the fix-review exit.
+[steps.gate.verify]
+e2_falsifier = true
 
 [[steps.gate.oracles]]
 name = "tests-pass"

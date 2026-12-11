@@ -30,6 +30,8 @@ mod tests_coverage_oracle;
 #[cfg(test)]
 mod tests_definition;
 #[cfg(test)]
+mod tests_evidence;
+#[cfg(test)]
 mod tests_findings;
 #[cfg(test)]
 mod tests_gates;

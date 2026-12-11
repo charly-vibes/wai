@@ -8,8 +8,8 @@
 //! evidence on open high+ findings; these tests pin that exact boundary.
 
 use crate::commands::pipeline::findings::{
-    EvidenceLevel, Finding, FindingKind, FindingStatus, Location, Severity, evaluate_findings,
-    parse_findings, serialize_findings, verify_e1,
+    EvidenceLevel, Finding, FindingKind, FindingStatus, Location, Severity,
+    evaluate_findings_with_agreement, parse_findings, serialize_findings, verify_e1,
 };
 use crate::commands::pipeline::model::ProceduralGate;
 
@@ -126,7 +126,7 @@ fn absent_e1_quote_demotes_to_e0_not_blocking() {
     let dir = lib_fixture();
     let mut f = finding("F1", Severity::High, FindingStatus::Open, EvidenceLevel::E1);
     f.evidence = "this quote appears nowhere".to_string();
-    let eval = evaluate_findings(&[f], "rev.md", dir.path());
+    let eval = evaluate_findings_with_agreement(&[f], "rev.md", dir.path(), &[]);
     assert!(eval.blocking.is_empty(), "got: {:?}", eval.blocking);
     assert!(
         eval.notes
@@ -140,7 +140,7 @@ fn absent_e1_quote_demotes_to_e0_not_blocking() {
 #[test]
 fn resolved_and_e0_findings_never_block() {
     let dir = lib_fixture();
-    let eval = evaluate_findings(
+    let eval = evaluate_findings_with_agreement(
         &[
             finding(
                 "F1",
@@ -152,6 +152,7 @@ fn resolved_and_e0_findings_never_block() {
         ],
         "rev.md",
         dir.path(),
+        &[],
     );
     assert!(eval.blocking.is_empty(), "got: {:?}", eval.blocking);
 }
