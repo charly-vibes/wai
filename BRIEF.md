@@ -25,7 +25,7 @@ none
 - wai-j333.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 17d; blocked by: wai-j333.6)
 - wai-jzhn — Implement Hegel property tests (status: open; priority: 1; age: 26d; blocked by: wai-4wp8)
 - wai-vqd8 — epic: EGRP Arbiter — spawned review, evidence gate, review canaries, batch gate, autonomy levels, digest (status: open; priority: 1; age: 1d)
-(102 more omitted)
+(101 more omitted)
 
 ## Blocked / waiting
 
@@ -33,8 +33,8 @@ none
 - wai-j333.6 — kaya publication: generated dossier in docs + link check (status: open; priority: 1; age: 17d; blocked by: wai-j333.5)
 - wai-j333.7 — kaya SSOT cutover: versions.ddl.toml pin + duplicate-doc retirement (status: open; priority: 1; age: 17d; blocked by: wai-j333.6)
 - wai-jzhn — Implement Hegel property tests (status: open; priority: 1; age: 26d; blocked by: wai-4wp8)
-- wai-vqd8.12 — tdd-ro5: Arbiter ship-close oracles (level policy, metrics, feature-ship oracles at the wai-vqd8.29 locus) behind a flag (EGRP Q1) (slice 1) (status: blocked; priority: 1; age: 1d; blocked by: wai-vqd8.20)
-(5 more omitted)
+- wai-vqd8.21 — HITL: go/no-go to enable Arbiter ship-close by default (remove per-run human approval) (EGRP Q1) (status: open; priority: 1; age: 1d; blocked by: wai-vqd8.12)
+(3 more omitted)
 
 ## Next / ready
 
@@ -55,11 +55,11 @@ none
 
 ## Recent
 
+- b7dafd34db55b1963cfe9122817ece01ae8db356 egrp: audit verdict CLI files bugs with human provenance (wai-vqd8.20) (2026-12-12T00:35:15Z)
 - 3c0a5189e5baff20e306725568658d56b8e3a9f0 egrp(p7): claim-gate fixtures for epic-orchestrator walk suites (2026-12-12T00:19:49Z)
 - 3027f5fc9b932ed7997168cf68667a879bf9f745 egrp(p6): autonomy levels + breaker, audit sampler, escalation filing (2026-12-12T00:05:03Z)
 - 7fb809dbeab81f6f432f8c1cd2307a6da14a2903 egrp(p5): metrics module sources (store/escapes/recall/meta) (2026-12-11T23:24:35Z)
 - 3ced12dfd05a3578d0a340e528120ed5cb785807 egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck (2026-12-11T23:24:23Z)
-- e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c egrp(p4b): Arbiter G3 severity audit at verify (wai-vqd8.22) (2026-12-11T22:55:21Z)
 (195 more omitted)
 
 ## Health + confidence
@@ -72,12 +72,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-12T00:20:23Z | fresh | 23 malformed line(s) skipped in .beads/issues.jsonl |
-| git | present | 2026-12-12T00:19:49Z | fresh | none |
+| beads | present | 2026-12-12T00:35:27Z | fresh | 23 malformed line(s) skipped in .beads/issues.jsonl |
+| git | present | 2026-12-12T00:35:15Z | fresh | none |
 | openspec | present | 2026-12-11T20:56:00Z | fresh | none |
 | whisper | present | 2026-12-11T17:58:11Z | fresh | none |
 | curation | present | 2026-11-18T21:12:08Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:08Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-12T00:35:04Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-12T00:43:15Z; per-source observed_at and staleness are listed above.

@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-12T00:35:04.906302165Z",
+    "generated_at": "2026-12-12T00:43:15.178250073Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-12T00:20:23Z",
+        "observed_at": "2026-12-12T00:35:27Z",
         "staleness": "fresh",
         "detail": "23 malformed line(s) skipped in .beads/issues.jsonl"
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-12T00:19:49Z",
+        "observed_at": "2026-12-12T00:35:15Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -260,12 +260,12 @@
         "confirmed_at": null
       },
       {
-        "id": "wai-vqd8.12",
-        "title": "tdd-ro5: Arbiter ship-close oracles (level policy, metrics, feature-ship oracles at the wai-vqd8.29 locus) behind a flag (EGRP Q1) (slice 1)",
-        "status": "blocked",
+        "id": "wai-vqd8.21",
+        "title": "HITL: go/no-go to enable Arbiter ship-close by default (remove per-run human approval) (EGRP Q1)",
+        "status": "open",
         "priority": 1,
         "blocked_by": [
-          "wai-vqd8.20"
+          "wai-vqd8.12"
         ],
         "age_days": 1,
         "reason": null,
@@ -328,6 +328,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "b7dafd34db55b1963cfe9122817ece01ae8db356",
+        "committed_at": "2026-12-12T00:35:15Z",
+        "subject": "egrp: audit verdict CLI files bugs with human provenance (wai-vqd8.20)",
+        "outcome": null
+      },
+      {
         "sha": "3c0a5189e5baff20e306725568658d56b8e3a9f0",
         "committed_at": "2026-12-12T00:19:49Z",
         "subject": "egrp(p7): claim-gate fixtures for epic-orchestrator walk suites",
@@ -350,12 +356,6 @@
         "committed_at": "2026-12-11T23:24:23Z",
         "subject": "egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck",
         "outcome": null
-      },
-      {
-        "sha": "e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c",
-        "committed_at": "2026-12-11T22:55:21Z",
-        "subject": "egrp(p4b): Arbiter G3 severity audit at verify (wai-vqd8.22)",
-        "outcome": null
       }
     ],
     "health": {
@@ -377,14 +377,14 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "blocked": 5,
-        "in_flight": 102,
+        "blocked": 3,
+        "in_flight": 101,
         "next": 100,
         "recent": 195
       }
     },
-    "head_sha": "3c0a5189e5baff20e306725568658d56b8e3a9f0",
-    "source_hash": "eec1a9f544b427974b655216245b8aca8dc07f809354bc6e69cdbdcdb05aad5c",
+    "head_sha": "b7dafd34db55b1963cfe9122817ece01ae8db356",
+    "source_hash": "d42f7afa59a393848b4af82e3d7a12494546df53a551202b0f26795170b8b8dd",
     "warnings": [
       {
         "source": "beads",

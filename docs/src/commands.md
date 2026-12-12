@@ -552,6 +552,8 @@ See [Pipelines](./concepts/pipelines.md) for conceptual background on pipeline s
 | `wai pipeline bypass <reason>` | Record a disclosed gate bypass in the active run's ledger (silent no-op with no active run) |
 | `wai pipeline lock` | Lock current step's artifacts (SHA-256 hash sidecars) |
 | `wai pipeline verify` | Verify integrity of all locked artifacts |
+| `wai pipeline metrics [--json] [--window N]` | Escape rate, recall per reviewer model, META rate from the metrics store |
+| `wai pipeline metrics-refresh` | Re-fold the metrics event store into the report |
 
 ```bash
 # Start a research pipeline
@@ -569,6 +571,52 @@ wai pipeline next
 # Lock artifacts at a milestone step
 wai pipeline lock
 ```
+
+---
+
+## Autonomy Levels
+
+Per-(repo × lane) autonomy level tracked in `.wai/autonomy/` (EGRP v0.3 §L).
+Promotion is earned from measured escape rates; the human can only lower.
+
+### `wai autonomy status`
+
+```bash
+wai autonomy status <repo> <lane>
+```
+
+Prints the current level, the aggregates behind it (tickets, escape rate,
+recall, META rate), the distance to the next threshold, and any pending
+decision. A stale or absent main-health record is warned, never punished.
+
+### `wai autonomy lower`
+
+```bash
+wai autonomy lower <repo> <lane> [--by N]
+```
+
+Lowers the level by one (or `--by N`). This is the only human override —
+raising a level is rejected. The breaker (main red over 24h, or an escape
+on a frozen scenario) demotes automatically.
+
+---
+
+## Audit Sampling
+
+At ship, wai draws an audit decision per shipped ticket from an OS-seeded
+CSPRNG at the level's rate (20% at L0, 10% at L1, 5% at L2). Sampled
+tickets are recorded in the metrics store for the human digest.
+
+### `wai audit verdict`
+
+```bash
+wai audit verdict wai-x7k2 escaped --note "missed the off-by-one"
+```
+
+Records your verdict on a sampled ticket. Verdicts on unsampled tickets are
+rejected. `escaped` files a bug with `found_by: human` and
+`escaped_from: <ticket>`; filing the same escape twice appends a note to
+the existing ticket instead of creating a duplicate.
 
 ---
 

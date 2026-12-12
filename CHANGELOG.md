@@ -7,6 +7,102 @@ and this project adheres to [Calendar Versioning](https://calver.org/) (YYYY.M.M
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-12
+
+### Added
+
+- EGRP Arbiter gates for spawned-review pipelines (epic wai-vqd8, protocol
+  EGRP v0.3): the pipeline, not the agent, decides from checked evidence.
+  - **Findings + evidence levels**: review artifacts carry typed findings
+    (`severity`, `status`, `evidence_level` E0–E3); a HIGH+ open finding
+    blocks advancement only when its evidence is machine-checked (E1 quote
+    at the cited location), never on prose claims alone.
+  - **Non-vacuous review gate**: a review whose findings are all empty
+    boilerplate no longer satisfies procedural review gates.
+  - **Batch-review claim gate**: claiming a ticket requires a `ticket:<id>`-
+    tagged artifact and a passing batch issue-review; a Pass-0 recheck at
+    claim verifies `lane`, `estimate_minutes`, `files`, `base_commit`
+    resolve and the ticket's files are unchanged since the base (stale or
+    incomplete blocks, naming the field).
+  - **Spawned review-lane gate**: review spawns must carry a distinct lane,
+    model provenance, and a second reviewer on high-risk runs; overlap
+    between two reviews surfaces agreed findings (E3).
+  - **Falsifier verification**: the verify step runs each open E2 finding's
+    falsifier (`command=… expect_fail_for=…`); a falsifier still failing at
+    HEAD with the claimed reason confirms the finding, one passing at HEAD
+    rejects it as not-E2. Falsifier test files are hash-locked — editing a
+    protected file reopens the finding.
+  - **Severity audit**: wai (not the reviewer) re-asks the severity question
+    on all HIGH+ findings plus a 20% sample of the rest via the TypeSafe
+    client; confirmed downgrades land in a per-run ledger. TypeSafe
+    unavailable flags the run DEGRADED — never a silent pass.
+  - **Skip ledger**: skip markers need a ticket id + expiry; the skip count
+    may not grow without approval.
+
+- Metrics store: append-only, hash-chained JSONL event log under
+  `.wai/metrics/` with typed read surfaces —
+  `wai pipeline metrics [--json] [--window N]` reports escape rate (by
+  repo × lane, with `escaped_from`-unknown / missing-provenance buckets and
+  human-found share), recall per reviewer model from canary outcomes
+  (zero-sample models reported explicitly), and META rate from canary
+  misses plus confirmed severity downgrades. `metrics-refresh` re-folds the
+  store.
+
+- Autonomy levels (L0/L1/L2 per repo × lane, tracked TOML state in
+  `.wai/autonomy/`): promotion thresholds (20 tickets / 0 escapes → L1;
+  50 tickets / <3% escapes → L2), demotion on a >2% escape rate or a
+  breaker — main branch red over 24h or an escape on a frozen scenario.
+  `wai autonomy status` prints the level, aggregates, and distance to the
+  next threshold; `wai autonomy lower <repo> <lane>` lowers a level and is
+  the only human override (raising is rejected).
+
+- Audit sampling: at ship, wai draws an audit decision per shipped ticket
+  (20% at L0, 10% at L1, 5% at L2) from an OS-seeded CSPRNG — no
+  deterministic schedule, no readable seed. `wai audit verdict <ticket>
+  good|escaped [--note]` records the human verdict on a sampled ticket;
+  `escaped` files a bug with `found_by: human` and `escaped_from: <ticket>`
+  (fingerprint de-duplicated — a repeat appends a note instead of a
+  duplicate ticket).
+
+- Escalation filing path: non-G7 escalations and e2e failures become
+  tracker tickets with a `repo:kind:location` fingerprint; an existing open
+  ticket with the same fingerprint gets a note instead of a duplicate.
+
+- `wai init --no-commit`: scaffold without creating the initial commit;
+  reinit honors `--name`; `wai new` prints the created project path
+  (gh#48).
+
+- `wai way typescript` guide topic (gh#62).
+
+### Fixed
+
+- `wai doctor` bridges genesis 0.17's `CheckStatus::NotApplicable` —
+  summary counts, Advisory severity, dimmed dash icon (genesis-vibes 0.17).
+- Doctor agent-config-sync check unified with `wai sync --status`,
+  including the Claude Code settings sentinel (gh#21).
+- `wai add --reviews` with a cwd-relative path now suggests `--file`
+  instead of misusing the file as a directory, and reports the searched
+  dir (gh#67, gh#50).
+- `wai feedback` persists the error message to scratch and renders it in
+  the GitHub issue body (gh#32).
+- `wai pipeline init tdd-ro5` bundles the `tests-pass.sh` oracle script it
+  references; the release-docs-fresh oracle is manifest-aware (gh#35).
+- Compound command help for `wai pipeline approve/gates/check` and a
+  start-time checkpoint hint (gh#69).
+- Pre-push `ah check` runs the declared-backlog ratchet so backlog
+  scenarios cannot regress silently.
+
+### Changed
+
+- Pipeline templates (epic-orchestrator, tdd-ro5, scientific-research)
+  carry the new gates. Behavior changes on **re-initialized** pipelines
+  only — installed template copies and in-flight runs are untouched until
+  you run `wai pipeline init` again. Claims on the new templates need the
+  batch-review + metadata evidence described above.
+- CI pins pretender at 0.13.0 (was 0.7.0); `tests/workflows_test.rs` ctx
+  helper updated for the new params gate.
+- Dropped unused `indicatif` dependency.
+
 ## [2026.12.1] - 2026-12-01
 
 ### Added

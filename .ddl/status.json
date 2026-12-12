@@ -2,13 +2,13 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-12T00:35:05.650861445+00:00",
+  "generated_at": "2026-12-12T00:43:19.379577981+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-12T00:35:03.475845678+00:00",
+        "observed_at": "2026-12-12T00:43:15.296465097+00:00",
         "staleness": "fresh",
         "payload": {
           "cli_version": "0.4.0",
@@ -66,14 +66,14 @@
               {
                 "age_days": 1,
                 "blocked_by": [
-                  "wai-vqd8.20"
+                  "wai-vqd8.12"
                 ],
                 "confirmed_at": null,
-                "id": "wai-vqd8.12",
+                "id": "wai-vqd8.21",
                 "priority": 1,
                 "reason": null,
-                "status": "blocked",
-                "title": "tdd-ro5: Arbiter ship-close oracles (level policy, metrics, feature-ship oracles at the wai-vqd8.29 locus) behind a flag (EGRP Q1) (slice 1)"
+                "status": "open",
+                "title": "HITL: go/no-go to enable Arbiter ship-close by default (remove per-run human approval) (EGRP Q1)"
               }
             ],
             "curation": {
@@ -81,8 +81,8 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-12T00:35:03.398044880Z",
-            "head_sha": "3c0a5189e5baff20e306725568658d56b8e3a9f0",
+            "generated_at": "2026-12-12T00:43:15.218679317Z",
+            "head_sha": "b7dafd34db55b1963cfe9122817ece01ae8db356",
             "health": {
               "basis": "signals",
               "owner": null,
@@ -316,6 +316,12 @@
             "purpose_lite": null,
             "recent": [
               {
+                "committed_at": "2026-12-12T00:35:15Z",
+                "outcome": null,
+                "sha": "b7dafd34db55b1963cfe9122817ece01ae8db356",
+                "subject": "egrp: audit verdict CLI files bugs with human provenance (wai-vqd8.20)"
+              },
+              {
                 "committed_at": "2026-12-12T00:19:49Z",
                 "outcome": null,
                 "sha": "3c0a5189e5baff20e306725568658d56b8e3a9f0",
@@ -338,28 +344,22 @@
                 "outcome": null,
                 "sha": "3ced12dfd05a3578d0a340e528120ed5cb785807",
                 "subject": "egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck"
-              },
-              {
-                "committed_at": "2026-12-11T22:55:21Z",
-                "outcome": null,
-                "sha": "e8ba4be779c2d268c535e6ab4aa78e21f18d3a5c",
-                "subject": "egrp(p4b): Arbiter G3 severity audit at verify (wai-vqd8.22)"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "eec1a9f544b427974b655216245b8aca8dc07f809354bc6e69cdbdcdb05aad5c",
+            "source_hash": "d42f7afa59a393848b4af82e3d7a12494546df53a551202b0f26795170b8b8dd",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-12T00:20:23Z",
+                "observed_at": "2026-12-12T00:35:27Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-12T00:19:49Z",
+                "observed_at": "2026-12-12T00:35:15Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -388,8 +388,8 @@
             "truncation": {
               "applied": true,
               "omitted_counts": {
-                "blocked": 5,
-                "in_flight": 102,
+                "blocked": 3,
+                "in_flight": 101,
                 "next": 100,
                 "recent": 195
               }
@@ -416,7 +416,7 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-12T00:35:04.664371597+00:00",
+        "observed_at": "2026-12-12T00:43:18.541685960+00:00",
         "staleness": "fresh",
         "payload": [
           {
@@ -1216,61 +1216,6 @@
             "status": "open",
             "title": "session-friction.py: by_repo key normalization is a no-op and default project regex drops suffix repos (ro5u CORR-001/CORR-002)",
             "updated_at": "2026-12-11T17:24:19Z"
-          },
-          {
-            "acceptance_criteria": "- Verdict creates the bug with both provenance fields.",
-            "assignee": "charly vibes",
-            "comment_count": 0,
-            "created_at": "2026-12-11T14:44:34Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T14:44:34Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.19",
-                "issue_id": "wai-vqd8.20",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:44:34Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.20",
-                "metadata": "{}",
-                "type": "parent-child"
-              }
-            ],
-            "dependency_count": 1,
-            "dependent_count": 1,
-            "description": "## Why\nAudit verdicts must feed metrics: an \"escaped\" verdict is a human-found escape (Q5, Q7). Split from wai-vqd8.11.\n\n## Behaviour\n- `wai audit verdict <ticket> good|escaped [--note]` records the verdict on the sampled ticket.\n- `escaped` files a bd bug with `found_by: human` and `escaped_from: <ticket>` (fields required by DDL-c0a9.2's gate), linked to the audited ticket.\n- Verdicts on unsampled tickets are rejected.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 60,
-            "heartbeat_at": "2026-12-12T00:20:23Z",
-            "id": "wai-vqd8.20",
-            "issue_type": "task",
-            "labels": [
-              "complexity:m",
-              "egrp",
-              "phase-4",
-              "pipeline"
-            ],
-            "lease_expires_at": "2026-12-12T00:25:23Z",
-            "metadata": {
-              "base_commit": "b568482eb61092f0aee7bfe318f875dc0c7027de",
-              "estimate_minutes": 60,
-              "files": [
-                "src/commands/pipeline/"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[issue-review 2026-12-11]\nRed gate (write/observe first): `escaped_verdict_files_bug_with_provenance` via `cargo test`\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\n[epic-review 2026-12-11] Behaviour written out (split had none).",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "started_at": "2026-12-12T00:20:23Z",
-            "status": "in_progress",
-            "title": "Arbiter: audit verdict \"escaped\" files a bug with found_by=human + escaped_from (slice 3)",
-            "updated_at": "2026-12-12T00:20:23Z"
           },
           {
             "acceptance_criteria": "- Digest renders all four sections from fixtures.",
@@ -3866,19 +3811,19 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-12T00:35:04.681897174+00:00",
+        "observed_at": "2026-12-12T00:43:18.594925640+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 12,
+          "ahead": 0,
           "behind": 0,
           "branch": "main",
-          "dirty_files": 15,
+          "dirty_files": 9,
           "upstream_detail": null
         }
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-12T00:35:04.902990498+00:00",
+        "observed_at": "2026-12-12T00:43:19.379565918+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 22,
