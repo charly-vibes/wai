@@ -7,7 +7,7 @@ use miette::{IntoDiagnostic, Result};
 use owo_colors::OwoColorize;
 
 use crate::commands::pipeline::{
-    BypassEntry, PipelineDefinition, PipelineRun, PipelineStep, load_pipeline_toml,
+    BypassEntry, PipelineDefinition, PipelineRun, PipelineStep, audit, load_pipeline_toml,
     write_artifact_lock,
 };
 use crate::commands::require_project;
@@ -82,6 +82,7 @@ pub(crate) fn cmd_next() -> Result<()> {
 
     // 6. Advance step
     let next_step = run.current_step + 1;
+    let completed = next_step >= definition.steps.len();
     let updated = PipelineRun {
         current_step: next_step,
         ..run
@@ -90,8 +91,13 @@ pub(crate) fn cmd_next() -> Result<()> {
         .map_err(|e| miette::miette!("Failed to serialize run state: {}", e))?;
     fs::write(&run_path, yaml).into_diagnostic()?;
 
-    // 7. Print next step or completion block
-    if next_step >= definition.steps.len() {
+    // 7. Print next step or completion block; a completed run that just
+    //    shipped draws its audit sample (wai-vqd8.11) — failure warns, the
+    //    ship itself never blocks on sampling.
+    if completed {
+        if let Err(e) = audit::record_ship_completion(&project_root, &updated, &current_step.id) {
+            let _ = log::warning(format!("Audit sampling failed (ship continued): {e}"));
+        }
         print_pipeline_complete(&definition.name);
     } else {
         print_step(&definition, next_step, &updated.topic);

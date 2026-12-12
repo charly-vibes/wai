@@ -712,3 +712,52 @@ pub enum PipelineCommands {
     ///   wai pipeline verify
     Verify,
 }
+
+#[derive(Subcommand)]
+pub enum AutonomyCommands {
+    /// Lower a lane's autonomy level (the only human override; monotone)
+    ///
+    /// Records `override = {level, by, at}` in the lane's tracked state file
+    /// at `.wai/autonomy/<repo>__<lane>.toml` and counts as a transition:
+    /// promotion windows restart from it. Equal or higher targets (and the
+    /// L0 floor without `--to`) are rejected with an error naming the
+    /// current level — no verb raises a level; levels rise only through
+    /// automatic promotion.
+    ///
+    /// EXAMPLES
+    ///   wai autonomy lower wai design --to L0
+    ///   wai autonomy lower wai afk
+    Lower {
+        /// Repo key of the lane (slug-matched against the state filename)
+        repo: String,
+
+        /// Lane key to lower (e.g. afk, design, hitl)
+        lane: String,
+
+        /// Target level (L0|L1|L2); without it, lowers one step (floor L0)
+        #[arg(long, value_name = "LEVEL")]
+        to: Option<String>,
+
+        /// Override author (defaults to git config user.name)
+        #[arg(long, value_name = "WHO")]
+        by: Option<String>,
+    },
+
+    /// Show per-(repo × lane) autonomy levels, aggregates, and thresholds
+    ///
+    /// Read-only: reports each known lane's level (implicit L0 when no state
+    /// file exists), the rolling and since-transition escape aggregates,
+    /// next-threshold distance, the recorded override, and the main-health
+    /// watcher summary (stale or absent observations warn and never trip a
+    /// breaker). An invalid state file fails safe: the command errors naming
+    /// the file.
+    ///
+    /// EXAMPLES
+    ///   wai autonomy status
+    ///   wai autonomy status --json
+    Status {
+        /// Output machine-readable JSON (stable contract shape)
+        #[arg(long)]
+        json: bool,
+    },
+}

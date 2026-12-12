@@ -25,7 +25,7 @@ use std::path::Path;
 use miette::{IntoDiagnostic, Result};
 use serde::Serialize;
 
-pub(crate) use escapes::EscapeReport;
+pub(crate) use escapes::{EscapeFilter, EscapeReport};
 pub(crate) use meta::MetaReport;
 pub(crate) use recall::RecallReport;
 
@@ -48,11 +48,22 @@ pub(crate) struct MetricsReport {
 /// Verifies the chain, then folds the aggregates — the entry point for the
 /// autonomy-level evaluator (wai-vqd8.10); no gate wiring lives here.
 pub(crate) fn load_report(project_root: &Path, window: Option<usize>) -> Result<MetricsReport> {
+    load_report_filtered(project_root, window, &EscapeFilter::default())
+}
+
+/// The same report over a filtered fold: since-transition windows and
+/// frozen-scenario filters for the level evaluator (add-autonomy-levels
+/// coordination note — a parameterization, no JSON-contract change).
+pub(crate) fn load_report_filtered(
+    project_root: &Path,
+    window: Option<usize>,
+    filter: &EscapeFilter,
+) -> Result<MetricsReport> {
     let events = store::load_events(project_root)?;
     let window = window.unwrap_or(DEFAULT_WINDOW);
     Ok(MetricsReport {
         window,
-        escapes: escapes::escape_fold(&events, window),
+        escapes: escapes::escape_fold_filtered(&events, window, filter),
         recall: recall::recall_fold(&events),
         meta: meta::meta_fold(&events),
     })

@@ -74,6 +74,10 @@ flate2 = "1"
 sha2 = "0.10"
 pathdiff = "0.2.3"
 
+# OS CSPRNG for the ship-time audit sampler (wai-vqd8.11): getrandom-style
+# entropy with no readable seed and no deterministic schedule
+getrandom = "0.4"
+
 # Shared infra crate (suggestions, managed_block, envelope, config, guide)
 genesis-vibes = { version = "0.17", features = ["update-check"] }
 

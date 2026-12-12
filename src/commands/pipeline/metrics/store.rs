@@ -34,6 +34,8 @@ pub(crate) enum EventKind {
     MetaFinding,
     EscapeRecorded,
     AuditSample,
+    AuditDraw,
+    AuditBatch,
 }
 
 /// Who found an escaped bug (EGRP provenance enum); outside values and
@@ -205,6 +207,25 @@ pub(crate) struct AuditSamplePayload {
     pub(crate) sampler: String,
 }
 
+/// `audit_draw`: one ship-time audit decision over one shipped ticket
+/// (wai-vqd8.11) — sampled draws await the human verdict written as
+/// `audit_sample` (wai-vqd8.20); unsampled draws keep per-ship totals
+/// auditable instead of invisible.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(crate) struct AuditDrawPayload {
+    pub(crate) ticket: String,
+    pub(crate) level: String,
+    pub(crate) sampled: bool,
+}
+
+/// `audit_batch`: the per-ship totals of one ship-step completion — how
+/// many tickets the ship sampled over and how many drew an audit.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(crate) struct AuditBatchPayload {
+    pub(crate) total: usize,
+    pub(crate) sampled: usize,
+}
+
 /// Typed payload; the variant determines the envelope `kind` (one source of
 /// truth — callers cannot desynchronize kind and payload).
 #[derive(Debug, Clone, PartialEq)]
@@ -215,6 +236,8 @@ pub(crate) enum Payload {
     MetaFinding(MetaFindingPayload),
     EscapeRecorded(EscapePayload),
     AuditSample(AuditSamplePayload),
+    AuditDraw(AuditDrawPayload),
+    AuditBatch(AuditBatchPayload),
 }
 
 impl Payload {
@@ -227,6 +250,8 @@ impl Payload {
             Self::MetaFinding(_) => EventKind::MetaFinding,
             Self::EscapeRecorded(_) => EventKind::EscapeRecorded,
             Self::AuditSample(_) => EventKind::AuditSample,
+            Self::AuditDraw(_) => EventKind::AuditDraw,
+            Self::AuditBatch(_) => EventKind::AuditBatch,
         }
     }
 
@@ -240,6 +265,8 @@ impl Payload {
             Self::MetaFinding(p) => serde_json::to_value(p),
             Self::EscapeRecorded(p) => serde_json::to_value(p),
             Self::AuditSample(p) => serde_json::to_value(p),
+            Self::AuditDraw(p) => serde_json::to_value(p),
+            Self::AuditBatch(p) => serde_json::to_value(p),
         };
         value.expect("payload serializes")
     }
@@ -267,6 +294,12 @@ impl Payload {
             }
             EventKind::AuditSample => {
                 serde_json::from_value::<AuditSamplePayload>(value.clone()).map(Self::AuditSample)
+            }
+            EventKind::AuditDraw => {
+                serde_json::from_value::<AuditDrawPayload>(value.clone()).map(Self::AuditDraw)
+            }
+            EventKind::AuditBatch => {
+                serde_json::from_value::<AuditBatchPayload>(value.clone()).map(Self::AuditBatch)
             }
         };
         parsed.map_err(|e| format!("payload does not match {kind:?}: {e}"))

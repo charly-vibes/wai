@@ -69,6 +69,7 @@ pub fn run(cli: Cli, guide: &Guide) -> Result<()> {
         Some(Commands::Resource(cmd)) => dispatch_resource(cmd),
         Some(Commands::Feedback(args)) => feedback::run(args),
         Some(Commands::Pipeline(cmd)) => pipeline::run(cmd),
+        Some(Commands::Autonomy(cmd)) => pipeline::levels::run_autonomy(cmd),
         Some(Commands::Artifacts(cmd)) => artifacts::run(cmd),
         Some(Commands::Matrix(cmd)) => matrix::run(cmd),
         Some(Commands::Close {

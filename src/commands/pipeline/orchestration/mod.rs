@@ -3,12 +3,17 @@
 
 mod advance;
 mod current;
+#[cfg(test)]
+mod escalate;
 mod gc;
 mod overlap;
 mod risk;
 mod spawn;
 mod start;
 mod wait;
+
+#[cfg(test)]
+mod tests_escalate;
 
 pub(crate) use advance::{cmd_approve, cmd_bypass, cmd_lock, cmd_next, record_handoff_artifact};
 pub(crate) use current::{

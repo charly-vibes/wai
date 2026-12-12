@@ -14,6 +14,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 
+use chrono::{DateTime, Utc};
 use serde::Serialize;
 
 use super::store::{EscapePayload, EscapedFrom, Event, FoundBy, Payload, PendingEvent};
@@ -51,13 +52,52 @@ pub(crate) struct UnknownProvenance {
     pub(crate) found_by_unknown_share: f64,
 }
 
-/// Fold escape observations per (repo × lane) over the last `window` events.
-///
-/// A missing key side lands on the `unknown` side of that key's bucket;
-/// events arrive in seq order.
-pub(crate) fn escape_fold(events: &[Event], window: usize) -> EscapeReport {
+/// Filter parameterization of the pure fold (add-autonomy-levels design
+/// coordination note): events strictly after a transition instant and/or
+/// frozen-scenario escapes only. No JSON-contract change.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct EscapeFilter {
+    /// Keep events stamped strictly after this instant (the level's last
+    /// transition; `None` = store start).
+    pub(crate) after: Option<DateTime<Utc>>,
+    /// Keep only `escape_recorded` events with `frozen_scenario: true` —
+    /// positive evidence; an absent flag never trips the breaker.
+    pub(crate) frozen_only: bool,
+}
+
+impl EscapeFilter {
+    fn keeps(&self, event: &Event) -> bool {
+        let in_window = self
+            .after
+            .is_none_or(|after| event_ts(event).is_some_and(|ts| ts > after));
+        in_window && (!self.frozen_only || is_frozen_escape(event))
+    }
+}
+
+fn event_ts(event: &Event) -> Option<DateTime<Utc>> {
+    DateTime::parse_from_rfc3339(&event.ts)
+        .ok()
+        .map(|ts| ts.with_timezone(&Utc))
+}
+
+fn is_frozen_escape(event: &Event) -> bool {
+    matches!(
+        super::store::payload_of(event),
+        Ok(Payload::EscapeRecorded(payload)) if payload.frozen_scenario == Some(true)
+    )
+}
+
+/// The same fold over only the events that survive `filter` — with the
+/// default filter it is the plain last-`window` fold (`wai pipeline
+/// metrics`, autonomy levels' since-transition windows and frozen-scenario
+/// breakers).
+pub(crate) fn escape_fold_filtered(
+    events: &[Event],
+    window: usize,
+    filter: &EscapeFilter,
+) -> EscapeReport {
     let mut per_key: BTreeMap<(String, String), Vec<EscapePayload>> = BTreeMap::new();
-    for event in events {
+    for event in events.iter().filter(|event| filter.keeps(event)) {
         let Ok(Payload::EscapeRecorded(payload)) = super::store::payload_of(event) else {
             continue;
         };

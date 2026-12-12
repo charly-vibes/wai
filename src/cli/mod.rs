@@ -367,6 +367,27 @@ pub enum Commands {
     #[command(subcommand)]
     Pipeline(PipelineCommands),
 
+    /// Manage autonomy levels per (repo × lane) (EGRP Q7)
+    ///
+    /// Autonomy levels per (repo × lane) gate which lanes may ship without
+    /// the human: L0 20% audit → L1 10% → L2 5%. Promotion and demotion run
+    /// automatically from measured escape rates and breakers; the human can
+    /// only lower a level (monotone rule).
+    #[command(
+        about = "Manage autonomy levels per (repo × lane) (EGRP Q7)",
+        long_about = "Autonomy levels per (repo × lane) gate which lanes may ship without the\n\
+            human (EGRP Q7): L0 20% audit → L1 10% → L2 5%. Promotion and demotion\n\
+            run automatically from measured escape rates and breakers; the human\n\
+            can only lower a level (monotone rule).\n\n\
+            EXAMPLES\n\
+              wai autonomy status\n\
+              wai autonomy status --json\n\
+              wai autonomy lower wai design --to L0\n\
+              wai autonomy lower wai afk"
+    )]
+    #[command(subcommand)]
+    Autonomy(AutonomyCommands),
+
     /// Manage the decision matrix (Design in Practice) for a project
     ///
     /// A plain directory tree under .wai/projects/<project>/designs/matrix/

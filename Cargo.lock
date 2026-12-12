@@ -2080,6 +2080,7 @@ dependencies = [
  "filetime",
  "flate2",
  "genesis-vibes",
+ "getrandom 0.4.3",
  "indicatif 0.17.11",
  "miette",
  "owo-colors",

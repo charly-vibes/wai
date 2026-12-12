@@ -5,6 +5,7 @@ use miette::Result;
 use crate::cli::PipelineCommands;
 use crate::context::current_context;
 
+mod audit;
 mod canary;
 mod definition;
 mod findings;
@@ -14,6 +15,7 @@ mod gates_distinct_tester;
 mod gates_review;
 mod gates_skips;
 mod gates_verify;
+pub(crate) mod levels;
 mod metrics;
 mod model;
 pub(crate) mod orchestration;
@@ -25,6 +27,8 @@ mod verify;
 
 pub(crate) use canary::DEFAULT_P;
 
+#[cfg(test)]
+mod tests_audit;
 #[cfg(test)]
 mod tests_canary;
 #[cfg(test)]
@@ -41,6 +45,8 @@ mod tests_findings;
 mod tests_gates;
 #[cfg(test)]
 mod tests_gates_review;
+#[cfg(test)]
+mod tests_levels;
 #[cfg(test)]
 mod tests_locks;
 #[cfg(test)]
