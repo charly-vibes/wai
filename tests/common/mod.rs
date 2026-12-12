@@ -474,6 +474,60 @@ prompt = "{topic}: review."
 
 // ─── wai-vx02.4: approval + release oracle gates in shipped tdd-ro5 ─────────
 
+/// Ledger entry for a claimed ticket satisfying the Pass-0 claim recheck
+/// (wai-vqd8.16): lane, estimate_minutes, files, base_commit all present.
+/// base_commit resolves to the fixture repo's HEAD when one exists (a repo
+/// makes the check binding); the 40-zero placeholder only appears where no
+/// git repo exists and the check degrades to a no-op.
+pub fn claim_ticket_ledger(dir: &std::path::Path, id: &str) {
+    let beads = dir.join(".beads");
+    std::fs::create_dir_all(&beads).unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    // `wai init` git-inits the fixture; give the base-commit check a real
+    // commit to resolve when the repo has none yet.
+    let git = |args: &[&str]| {
+        std::process::Command::new("git")
+            .args(args)
+            .current_dir(dir)
+            .env("GIT_AUTHOR_NAME", "test")
+            .env("GIT_AUTHOR_EMAIL", "test@example.com")
+            .env("GIT_COMMITTER_NAME", "test")
+            .env("GIT_COMMITTER_EMAIL", "test@example.com")
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+    };
+    if git(&["rev-parse", "HEAD"]).is_none() {
+        git(&["init"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-m", "claim-fixture", "--no-gpg-sign"]);
+    }
+    let head = git(&["rev-parse", "HEAD"])
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|| "0".repeat(40));
+    let record = format!(
+        "{{\"id\":\"{id}\",\"status\":\"open\",\"metadata\":{{\"lane\":\"afk\",\
+         \"estimate_minutes\":30,\"files\":[\"CLAUDE.md\"],\"base_commit\":\"{head}\"}}}}\n"
+    );
+    std::fs::write(beads.join("issues.jsonl"), record)
+        .unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+}
+
+/// Batch issue-review artifact (wai-vqd8.7): a passing review listing the
+/// claimed ticket, written where `find_issue_reviews` looks.
+pub fn write_passing_batch_review(dir: &std::path::Path, project: &str, ticket: &str) {
+    let reviews = dir.join(".wai/projects").join(project).join("reviews");
+    std::fs::create_dir_all(&reviews).unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+    let now = chrono::Utc::now().to_rfc3339();
+    std::fs::write(
+        reviews.join("batch-issue-review.md"),
+        format!(
+            "---\nreviews: state-file-{ticket}\nverdict: pass\ntickets: [{ticket}]\n\
+             tags: [issue-review]\ncreated: {now}\n---\n\nbatch issue-review pass\n"
+        ),
+    )
+    .unwrap_or_else(|e| panic!("unwrap failed: {e}"));
+}
+
 /// Helper: initialize a git repo in `dir` and commit everything present.
 pub fn git_repo_init_and_commit(dir: &std::path::Path, message: &str) {
     let run = |args: &[&str]| {

@@ -2,14 +2,14 @@
   "ok": true,
   "envelope_version": "0.1",
   "schema_version": "repo-status.v1",
-  "generated_at": "2026-12-12T00:04:42.048565531+00:00",
+  "generated_at": "2026-12-12T00:19:38.229253865+00:00",
   "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
   "data": {
     "feeds": [
       {
         "name": "podras",
-        "observed_at": "2026-12-12T00:04:37.518590452+00:00",
-        "staleness": "fresh",
+        "observed_at": "2026-12-12T00:19:33.699364266+00:00",
+        "staleness": "stale",
         "payload": {
           "cli_version": "0.4.0",
           "data": {
@@ -66,9 +66,6 @@
               {
                 "age_days": 1,
                 "blocked_by": [
-                  "wai-vqd8.10",
-                  "wai-vqd8.11",
-                  "wai-vqd8.18",
                   "wai-vqd8.20"
                 ],
                 "confirmed_at": null,
@@ -84,16 +81,16 @@
               "updated_at": "2026-11-18T21:12:08.489748936Z"
             },
             "focus": [],
-            "generated_at": "2026-12-12T00:04:37.403667764Z",
-            "head_sha": "7fb809dbeab81f6f432f8c1cd2307a6da14a2903",
+            "generated_at": "2026-12-12T00:19:33.621911260Z",
+            "head_sha": "3027f5fc9b932ed7997168cf68667a879bf9f745",
             "health": {
               "basis": "signals",
               "owner": null,
-              "reason": "orphan_commits: 32 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 2f01f85f73ffd138f4ec999a89803ca15433435d (egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 3ced12dfd05a3578d0a340e528120ed5cb785807 (egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck); 4870a315842250f7cccd796ee73308b4f6541a30 (egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 7fb809dbeab81f6f432f8c1cd2307a6da14a2903 (egrp(p5): metrics module sources (store/escapes/recall/meta)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `add-arbiter-metrics-store` changed 1 days ago, `add-autonomy-levels` changed 1 days ago, `add-feature-ship-gate` changed 1 days ago, `add-init-new-ux` changed 9 days ago, `add-way-typescript-guide` changed 9 days ago",
+              "reason": "orphan_commits: 33 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 2f01f85f73ffd138f4ec999a89803ca15433435d (egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers); 3027f5fc9b932ed7997168cf68667a879bf9f745 (egrp(p6): autonomy levels + breaker, audit sampler, escalation filing); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 3ced12dfd05a3578d0a340e528120ed5cb785807 (egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck); 4870a315842250f7cccd796ee73308b4f6541a30 (egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 7fb809dbeab81f6f432f8c1cd2307a6da14a2903 (egrp(p5): metrics module sources (store/escapes/recall/meta)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1); spec_change_without_bead: openspec changes link no tracker id: `add-arbiter-metrics-store` changed 1 days ago, `add-autonomy-levels` changed 1 days ago, `add-feature-ship-gate` changed 1 days ago, `add-init-new-ux` changed 9 days ago, `add-way-typescript-guide` changed 9 days ago",
               "signals": [
                 {
                   "kind": "orphan_commits",
-                  "reason": "32 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 2f01f85f73ffd138f4ec999a89803ca15433435d (egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 3ced12dfd05a3578d0a340e528120ed5cb785807 (egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck); 4870a315842250f7cccd796ee73308b4f6541a30 (egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 7fb809dbeab81f6f432f8c1cd2307a6da14a2903 (egrp(p5): metrics module sources (store/escapes/recall/meta)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
+                  "reason": "33 commits in the 14-day window link no tracker id or open work-item path: 23db9e9bd6bce3f2926edbbee472b681c1dff20a (fix(release): pin wild-vibes 0.2.0 — the 0.2.1 pin never existed); 2ab444f0f390adcbb6f92febf63bd36c3a838646 (docs: session close — handoff + whisper routing (gate dogfood, v2026.12.1 release)); 2f01f85f73ffd138f4ec999a89803ca15433435d (egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers); 3027f5fc9b932ed7997168cf68667a879bf9f745 (egrp(p6): autonomy levels + breaker, audit sampler, escalation filing); 33fc96ba143233c0caef315d4bed404765150e29 (egrp(p2): findings+E1 gate, skip ledger, batch-review claim gate, spawned review lane, verify step); 3ced12dfd05a3578d0a340e528120ed5cb785807 (egrp(p5): metrics store (escape/recall/META) + Pass-0 claim recheck); 4870a315842250f7cccd796ee73308b4f6541a30 (egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines); 48e6e356a6bfb0a5c68ce3aaaba1ff206fa77af5 (egrp(p3a): high-risk second reviewer, overlap/E3, review canary, levels design); 4afd57fa640476ab5c90b96d66d1012a3c7b4f3c (fix: wai doctor bridges genesis 0.17 CheckStatus::NotApplicable — summary count, Advisory severity, dimmed dash icon); 4b591c13140260cf6489ffb5e51a7ca13e0e8041 (chore(pins): pretender 0.7.0 → 0.13.0 — completes b93939f (ci.yml updated then, pin file missed); caught by ddl's s4 fleet dogfood matrix); 4d401d93229af664449844e48ace159f3a385e7b (deps: genesis-vibes 0.17 (follows 5fc90b0; push blocked by ah-check corpus debt)); 4d46260532228c4eba4296d17273ae9b88a4cb9e (chore(gates): refresh ddl renders + pretender baseline after ticket batch + skill sync); 511c31eeca18879b9b11291520c8ed246d28ffb6 (chore(specs): bind cargo tests to research-management specs; track decision-matrix + orchestration-integrity; genesis tools.toml regeneration); 7fb809dbeab81f6f432f8c1cd2307a6da14a2903 (egrp(p5): metrics module sources (store/escapes/recall/meta)); 8353224c9f1f6ebb53421f6be79d86cb376e8bdf (adoption: ddl 0.12.0 init --gates — armed pre-commit gates, beads-semantics block, dolt-server-config, status record + brief renders (DDL-44k)); 83c8ac1827c93e68d8db102db45fee312e021654 (fix(ci): update-notice tests under GITHUB_ACTIONS; docs tag runs build-only); 87119db7fe41689bf5f92b277a6c8976d82d063b (beads: EGRP tickets — files metadata as JSON lists, issue-review source prompt, release+reinstall ticket); 95efe5ac7438db3186693639168c04e99576883a (chore(deps): commit genesis-vibes 0.17 lock entry (completes 4d401d9)); 9ac406e89f42e5f1c8ec8edb5d3daebbfb9de7a1 (beads: apply issue-review fixes to EGRP tickets (splits ≤120m, deps, red gates, files, base_commit, x-repo blocks)); 9c4c28cb7b30cdce1fb8d5c01d78eff83bc415c4 (chore(skills): sync incitaciones 0.16.0 — session skill consolidation (close/next/renew/handoff → session)); a0bca97e2ff687e47a8cfbf4492f717d277d9241 (egrp(p1): non-vacuous review gate, spawn --model provenance, metrics+ship-gate designs); a902a284881a0dcbacb34341b970e277f2c741e2 (egrp(p1): review-gate modules + spawn tie wiring (completes a0bca97e)); b1a5d51c9c21293ca2e6b9517ee79a1aeb4630c8 (tickets: ground 9 open gh issues into bd (gh#21,#32,#35,#48,#62,#64,#67,#69,#68)); b38b7b20b5f563682584a3d0aa3070462fa47cef (chore(deps): genesis-vibes 0.15 -> 0.16 (uncommitted_files rename-line contract, tpf 3.7 verified migrated)); b3f0e4916174e9aaf955f5bf1eaa4e6570d4ce65 (tickets: issue-review fixes over the gh-grounded batch (ro5)); b568482eb61092f0aee7bfe318f875dc0c7027de (beads: file EGRP v0.3 implementation tickets (epic + children, phase-ordered)); b7d7ff8c803a7a576d687a9cc392feb4f347e14d (chore(wai): project artifacts — runs, research, reviews, designs, plans, handoffs, pipeline-runs (2026-11-21..12-03)); b93939fbb2a8abd096766b911108771fa5efbce0 (chore(tooling): pin pretender 0.13.0 (local+CI), fix ctx helper under new gate); bb718ea38d5d68162e983c3f7fd1705f01683050 (tickets: close 9 gh-grounded tickets (batch fixes), file 2 follow-ups; refresh renders); be59fdcf095451a968f2bca7d8a8d58f873ad71a (chore: track dont-drift config + seed; ignore dont data and lefthook stubs (.my-hooks)); dc3e86dc8a7e93a278a3ddd1b6b9be645efdbdfb (chore(gates): refresh ddl renders + pretender baseline after ticket batch); f73e858d01c3597fb6f1c66ac706666963a8c456 (chore(whisper): snap — 12-03 session records (gh-ticket grounding, supersession pair)); fa358ff9b6926e8e7d3cef536440564242925c50 (release: v2026.12.1)"
                 },
                 {
                   "kind": "spec_change_without_bead",
@@ -319,6 +316,12 @@
             "purpose_lite": null,
             "recent": [
               {
+                "committed_at": "2026-12-12T00:05:03Z",
+                "outcome": null,
+                "sha": "3027f5fc9b932ed7997168cf68667a879bf9f745",
+                "subject": "egrp(p6): autonomy levels + breaker, audit sampler, escalation filing"
+              },
+              {
                 "committed_at": "2026-12-11T23:24:35Z",
                 "outcome": null,
                 "sha": "7fb809dbeab81f6f432f8c1cd2307a6da14a2903",
@@ -341,28 +344,22 @@
                 "outcome": null,
                 "sha": "2f01f85f73ffd138f4ec999a89803ca15433435d",
                 "subject": "egrp(p4a): E2 falsifier run by wai + E3 agreement in evidence gate; hash-protected falsifiers"
-              },
-              {
-                "committed_at": "2026-12-11T22:08:40Z",
-                "outcome": null,
-                "sha": "4870a315842250f7cccd796ee73308b4f6541a30",
-                "subject": "egrp(p3b): TypeSafe severity client + DEGRADED run flag; G6 review lanes in other pipelines"
               }
             ],
             "schema_version": "brief.v1",
-            "source_hash": "c846ce0c869dd789b80a9632be44174be1a8632d3bbad1c537be3fcb93a4ee13",
+            "source_hash": "0c73bcb44aab35d9995e3722f9323584782999b63c42f4bce0b3e58ac229a86b",
             "sources": [
               {
                 "detail": "23 malformed line(s) skipped in .beads/issues.jsonl",
                 "name": "beads",
-                "observed_at": "2026-12-11T23:25:02Z",
+                "observed_at": "2026-12-12T00:05:15Z",
                 "staleness": "fresh",
                 "status": "present"
               },
               {
                 "detail": null,
                 "name": "git",
-                "observed_at": "2026-12-11T23:24:35Z",
+                "observed_at": "2026-12-12T00:05:03Z",
                 "staleness": "fresh",
                 "status": "present"
               },
@@ -391,9 +388,9 @@
             "truncation": {
               "applied": true,
               "omitted_counts": {
-                "blocked": 8,
-                "in_flight": 106,
-                "next": 102,
+                "blocked": 5,
+                "in_flight": 102,
+                "next": 100,
                 "recent": 195
               }
             },
@@ -419,7 +416,7 @@
       },
       {
         "name": "bd",
-        "observed_at": "2026-12-12T00:04:40.120191941+00:00",
+        "observed_at": "2026-12-12T00:19:36.296550121+00:00",
         "staleness": "fresh",
         "payload": [
           {
@@ -1221,50 +1218,6 @@
             "updated_at": "2026-12-11T17:24:19Z"
           },
           {
-            "acceptance_criteria": "- Tests: first escalation creates a ticket with fingerprint; duplicate appends a note; closed match creates a new ticket; e2e failure carries found_by: e2e.",
-            "comment_count": 0,
-            "created_at": "2026-12-11T14:44:43Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T14:44:43Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.25",
-                "metadata": "{}",
-                "type": "parent-child"
-              }
-            ],
-            "dependency_count": 0,
-            "dependent_count": 0,
-            "description": "## Why\nG7 (issue-review ALIGN-004): everything outside the closed escalation list becomes a ticket; no ticket implemented it. Q8 also files e2e failures as bugs with `found_by: e2e`.\n\n## Behaviour\n- One filing path in wai: non-G7 escalations and e2e failures become bd tickets via `bd create`.\n- Fingerprint = repo + finding kind + location (normalised); stored in ticket metadata. An existing open ticket with the same fingerprint gets a note appended instead of a duplicate.\n- e2e failures carry `found_by: e2e` and `escaped_from` when attributable.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 90,
-            "id": "wai-vqd8.25",
-            "issue_type": "task",
-            "labels": [
-              "complexity:m",
-              "egrp",
-              "g7",
-              "phase-4",
-              "pipeline"
-            ],
-            "metadata": {
-              "base_commit": "b568482eb61092f0aee7bfe318f875dc0c7027de",
-              "estimate_minutes": 90,
-              "files": [
-                "src/commands/pipeline/orchestration/"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[issue-review 2026-12-11]\nRed gate (write/observe first): `duplicate_escalation_does_not_create_second_ticket` via `cargo test`\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\n[epic-review 2026-12-11] Added Q8 e2e-failure filing; labelled phase-4.",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "status": "open",
-            "title": "Arbiter: non-G7 escalations become de-duplicated bd tickets (fingerprint) instead of blocking (EGRP G7)",
-            "updated_at": "2026-12-11T19:32:19Z"
-          },
-          {
             "acceptance_criteria": "- Verdict creates the bug with both provenance fields.",
             "comment_count": 0,
             "created_at": "2026-12-11T14:44:34Z",
@@ -1365,175 +1318,6 @@
             "status": "blocked",
             "title": "Arbiter: human digest render — G7 items, manual scenarios, audit sample, metrics (slice 2)",
             "updated_at": "2026-12-11T19:32:13Z"
-          },
-          {
-            "acceptance_criteria": "- Breaker demotes; override can only lower.",
-            "comment_count": 0,
-            "created_at": "2026-12-11T14:44:28Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T14:44:28Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.18",
-                "metadata": "{}",
-                "type": "parent-child"
-              },
-              {
-                "created_at": "2026-12-11T14:44:28Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.10",
-                "issue_id": "wai-vqd8.18",
-                "metadata": "{}",
-                "type": "blocks"
-              }
-            ],
-            "dependency_count": 1,
-            "dependent_count": 1,
-            "description": "## Why\nQ7/G8 breaker: main red > 24h, or an escape on a frozen scenario, demotes a level; the human can only lower a level (monotone rule). Split from wai-vqd8.10.\n\n## Behaviour\n- Breaker evaluation: main red > 24h (from CI/test status source decided in wai-vqd8.9) or an escape whose scenario is frozen (ah check core) → demote one level and raise a G7 item.\n- `wai autonomy lower <repo> <lane> [--to L<n>]` lowers only; any attempt to raise or set equal is rejected with an error.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 90,
-            "id": "wai-vqd8.18",
-            "issue_type": "task",
-            "labels": [
-              "complexity:l",
-              "egrp",
-              "phase-4",
-              "pipeline"
-            ],
-            "metadata": {
-              "base_commit": "b568482eb61092f0aee7bfe318f875dc0c7027de",
-              "estimate_minutes": 90,
-              "files": [
-                "src/commands/pipeline/"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[issue-review 2026-12-11]\nRed gate (write/observe first): `human_override_cannot_raise_level` via `cargo test`\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\n[epic-review 2026-12-11] Behaviour written out (split had none).",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "status": "open",
-            "title": "Arbiter: breaker (main red >24h, frozen-scenario escape) + monotone `lower` override CLI (EGRP Q7) (slice 2)",
-            "updated_at": "2026-12-11T19:32:12Z"
-          },
-          {
-            "acceptance_criteria": "- Tests: over N draws the sample rate matches the level rate within a statistical bound; sampled tickets recorded; no deterministic seed exposed.",
-            "comment_count": 0,
-            "created_at": "2026-12-11T14:33:34Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T14:33:34Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.10",
-                "issue_id": "wai-vqd8.11",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:33:34Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.11",
-                "metadata": "{}",
-                "type": "parent-child"
-              }
-            ],
-            "dependency_count": 1,
-            "dependent_count": 2,
-            "description": "## Why\nQ7: the human's remaining duty on shipped work is a random audit sample at the level rate (L0 20% → L1 10% → L2 5%); sampling must be unpredictable.\n\n## Behaviour\n- At ship, wai draws an audit decision per shipped ticket with probability = current level rate for its (repo × lane), from an OS-seeded CSPRNG (no deterministic schedule, no seed an agent can read beforehand).\n- Sampled tickets are recorded (ticket id, level, timestamp) in the metrics store for the digest (wai-vqd8.19).\n- Digest rendering is wai-vqd8.19; verdict handling is wai-vqd8.20.\n\n## Anti-goals\n- Digest, verdicts, breaker.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 90,
-            "id": "wai-vqd8.11",
-            "issue_type": "task",
-            "labels": [
-              "complexity:m",
-              "egrp",
-              "phase-4",
-              "pipeline"
-            ],
-            "metadata": {
-              "base_commit": "d98a004a222df461d90dfe338651ba10bbd329f3",
-              "estimate_minutes": 90,
-              "files": [
-                "src/commands/pipeline/audit.rs"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[issue-review 2026-12-11]\nRed gate (write/observe first): `audit_sample_rate_matches_level` via `cargo test`\nAnti-goal: Sampling must be unpredictable (no deterministic schedule).\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\n[epic-review 2026-12-11] Digest + escaped-verdict scope removed (owned by .19/.20); espectacular-k3c.3 prerequisite moved to the digest (manual scenarios); dependency on breaker .18 dropped.",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "status": "open",
-            "title": "Arbiter: unpredictable audit sampler at the level rate (EGRP Q1/Q7) (slice 1)",
-            "updated_at": "2026-12-11T19:32:12Z"
-          },
-          {
-            "acceptance_criteria": "- Tests for each transition and the monotone rule.",
-            "comment_count": 0,
-            "created_at": "2026-12-11T14:33:33Z",
-            "created_by": "charly vibes",
-            "dependencies": [
-              {
-                "created_at": "2026-12-11T14:33:33Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.9",
-                "issue_id": "wai-vqd8.10",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:44:25Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.17",
-                "issue_id": "wai-vqd8.10",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:33:33Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8.8",
-                "issue_id": "wai-vqd8.10",
-                "metadata": "{}",
-                "type": "blocks"
-              },
-              {
-                "created_at": "2026-12-11T14:33:33Z",
-                "created_by": "charly vibes",
-                "depends_on_id": "wai-vqd8",
-                "issue_id": "wai-vqd8.10",
-                "metadata": "{}",
-                "type": "parent-child"
-              }
-            ],
-            "dependency_count": 3,
-            "dependent_count": 3,
-            "description": "## Why\nTurns measured escape rates into reduced human involvement.\n\n## Behaviour\n- Implement per design: thresholds (L0→L1 20 tickets/0 escapes; L1→L2 50 tickets/<3%; demote on >2% or breaker); `wai autonomy lower <repo> <lane>` only lowers.\n\n## Anti-goals\n- Stay within this ticket's scope; follow-ups get their own tickets.\n\nProtocol: EGRP v0.3 (~/para/projects/autonomy-protocol/docs/egrp-v0.3.md); decisions: ~/para/projects/autonomy-protocol/docs/grill-decisions.org; evidence: ~/para/projects/autonomy-protocol/docs/research-finding-undetected-failure-modes.md.",
-            "estimated_minutes": 120,
-            "id": "wai-vqd8.10",
-            "issue_type": "task",
-            "labels": [
-              "complexity:l",
-              "egrp",
-              "phase-4",
-              "pipeline"
-            ],
-            "metadata": {
-              "base_commit": "b568482eb61092f0aee7bfe318f875dc0c7027de",
-              "estimate_minutes": 120,
-              "files": [
-                "src/commands/pipeline/"
-              ],
-              "lane": "afk"
-            },
-            "notes": "[issue-review 2026-12-11]\nRed gate (write/observe first): `level_promotes_after_20_clean_tickets` via `cargo test`\nAnti-goal: Human override may only lower a level.\nRegression suite (pass-to-pass): `cargo test` full run must stay green.\n[epic-review 2026-12-11] Inputs: escape rate (wai-vqd8.8) and META (wai-vqd8.17) from the wai-vqd8.28 metrics store.",
-            "owner": "charly.vibes@proton.me",
-            "parent": "wai-vqd8",
-            "priority": 2,
-            "status": "open",
-            "title": "Arbiter: autonomy level transitions + thresholds per (repo × lane) (EGRP Q7) (slice 1)",
-            "updated_at": "2026-12-11T19:32:36Z"
           },
           {
             "comment_count": 0,
@@ -4078,19 +3862,19 @@
       },
       {
         "name": "git",
-        "observed_at": "2026-12-12T00:04:40.167550342+00:00",
+        "observed_at": "2026-12-12T00:19:36.329404954+00:00",
         "staleness": "fresh",
         "payload": {
-          "ahead": 10,
+          "ahead": 11,
           "behind": 0,
           "branch": "main",
-          "dirty_files": 23,
+          "dirty_files": 9,
           "upstream_detail": null
         }
       },
       {
         "name": "openspec",
-        "observed_at": "2026-12-12T00:04:40.490448977+00:00",
+        "observed_at": "2026-12-12T00:19:36.610984780+00:00",
         "staleness": "fresh",
         "payload": {
           "active_changes": 22,

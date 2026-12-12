@@ -31,6 +31,10 @@ fn scaffold_pipeline_run(topic: &str) -> (TempDir, String) {
     let tmp = TempDir::new().unwrap_or_else(|e| panic!("unwrap failed: {e}"));
     init_workspace(tmp.path());
     create_project(tmp.path(), "proj");
+    // Claim gate (wai-vqd8.7/.16): the walk must carry a real claim —
+    // ticket-tagged artifact + passing batch review + ledger metadata.
+    claim_ticket_ledger(tmp.path(), "wai-claim-1");
+    write_passing_batch_review(tmp.path(), "proj", "wai-claim-1");
 
     let out = wai_cmd(tmp.path())
         .args(["pipeline", "init", "epic-orchestrator"])
@@ -93,7 +97,12 @@ fn add_after_next_tags_artifact_with_current_step() {
     // Advance past claim: the claim step's structural gate needs one research
     // artifact tagged with the claim step.
     let out = wai_cmd(dir)
-        .args(["add", "research", "ORIENT: selected ticket"])
+        .args([
+            "add",
+            "research",
+            "--tags=ticket:wai-claim-1",
+            "ORIENT: selected ticket",
+        ])
         .output()
         .unwrap_or_else(|e| panic!("add should run: {e}"));
     assert!(out.status.success(), "add failed: {out:?}");
@@ -138,7 +147,12 @@ fn add_before_next_tags_artifact_with_then_current_step() {
 
     // Record a gates-style artifact while still at step 0 (claim)...
     let out = wai_cmd(dir)
-        .args(["add", "research", "GATES: recorded before advancing"])
+        .args([
+            "add",
+            "research",
+            "--tags=ticket:wai-claim-1",
+            "GATES: recorded before advancing",
+        ])
         .output()
         .unwrap_or_else(|e| panic!("add should run: {e}"));
     assert!(out.status.success(), "add failed: {out:?}");
@@ -178,7 +192,12 @@ fn next_persists_run_state_before_printing_new_step_prompt() {
     let dir = tmp.path();
 
     let out = wai_cmd(dir)
-        .args(["add", "research", "ORIENT: selected ticket"])
+        .args([
+            "add",
+            "research",
+            "--tags=ticket:wai-claim-1",
+            "ORIENT: selected ticket",
+        ])
         .output()
         .unwrap_or_else(|e| panic!("add should run: {e}"));
     assert!(out.status.success(), "add failed: {out:?}");

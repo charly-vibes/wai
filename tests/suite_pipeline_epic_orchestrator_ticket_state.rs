@@ -236,6 +236,9 @@ fn epic_walk_setup(tmp: &std::path::Path) -> EpicWalk {
 
 /// CLAIM: write the state file and clear the claim gate.
 fn epic_walk_claim(tmp: &std::path::Path, ctx: &EpicWalk) {
+    // Pass-0 claim recheck (wai-vqd8.16): the claimed ticket's ledger entry
+    // carries the required metadata; base_commit is the fixture's HEAD.
+    claim_ticket_ledger(tmp, "wai-test-child");
     // The agent writes the per-ticket state file at claim (create if absent).
     fs::create_dir_all(
         ctx.state_path
