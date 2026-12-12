@@ -69,6 +69,7 @@ pub fn run(cli: Cli, guide: &Guide) -> Result<()> {
         Some(Commands::Resource(cmd)) => dispatch_resource(cmd),
         Some(Commands::Feedback(args)) => feedback::run(args),
         Some(Commands::Pipeline(cmd)) => pipeline::run(cmd),
+        Some(Commands::Audit(cmd)) => pipeline::audit::run_audit(cmd),
         Some(Commands::Autonomy(cmd)) => pipeline::levels::run_autonomy(cmd),
         Some(Commands::Artifacts(cmd)) => artifacts::run(cmd),
         Some(Commands::Matrix(cmd)) => matrix::run(cmd),
@@ -90,14 +91,20 @@ pub fn run(cli: Cli, guide: &Guide) -> Result<()> {
             no_llm,
             json,
         }) => why::run(query, no_llm, json, cli.verbose.raw_count()),
-        Some(Commands::Reflect(mut args)) => {
-            args.verbose = cli.verbose.raw_count();
-            reflect::run(args)
-        }
+        Some(Commands::Reflect(args)) => reflect::run(verbose_args(args, cli.verbose.raw_count())),
         Some(Commands::Completions { shell }) => run_completions(shell),
         Some(Commands::External(args)) => run_external_command(args, guide),
         None => show_welcome(),
     }
+}
+
+/// Reflect subcommand always inherits the global verbosity count.
+fn verbose_args(
+    mut args: crate::commands::reflect::ReflectArgs,
+    verbose: u8,
+) -> crate::commands::reflect::ReflectArgs {
+    args.verbose = verbose;
+    args
 }
 
 fn run_external_command(args: Vec<String>, guide: &Guide) -> Result<()> {

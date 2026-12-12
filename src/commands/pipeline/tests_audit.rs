@@ -1,5 +1,5 @@
 //! Purpose: unit tests for the ship-time audit sampler (wai-vqd8.11, EGRP
-//! Q1/Q7).
+//! Q1/Q7) and the human verdict on a sampled ticket (wai-vqd8.20).
 //! Responsibilities: pin the level-rate table bounds (rate 0 never samples,
 //! rate 1 always samples, L0 pinned at 20%), the statistical match of the
 //! drawn sample frequency to the level rate over many draws, the recorded
@@ -7,12 +7,20 @@
 //! writer, run id), the per-ship `audit_batch` totals for sampled and
 //! unsampled ships, the round-trip through the real validating append
 //! chokepoint with hash-chain verification, and the absence of any seed-like
-//! file after sampling.
+//! file after sampling; for verdicts, rejection of unsampled tickets (no
+//! record, no bug), `good` recording the event only, `escaped` recording
+//! the event and filing a bd bug with both provenance fields, duplicate
+//! `escaped` verdicts appending a note instead of a duplicate bug
+//! (fingerprint), and `--note` landing in the record.
 //! Rationale: unpredictability is the sampler's contract (no deterministic
 //! schedule, no readable seed), so bounds and a seeded test-local xorshift
 //! stand in for the OS CSPRNG while every recorded observation is observed
-//! through the same append chokepoint and verified loader production uses.
+//! through the same append chokepoint and verified loader production uses;
+//! bd is never invoked for real — a recording runner that mimics `bd
+//! create` in the ledger stands in for the CLI.
 
+use std::cell::RefCell;
+use std::io::Write as _;
 use std::path::Path;
 
 use tempfile::TempDir;
@@ -20,8 +28,9 @@ use tempfile::TempDir;
 use crate::commands::pipeline::PipelineRun;
 use crate::commands::pipeline::audit::{self, Random};
 use crate::commands::pipeline::metrics::store::{
-    self, GateOutcomePayload, GateVerdict, Payload, PendingEvent,
+    self, AuditVerdict, EventKind, GateOutcomePayload, GateVerdict, Payload, PendingEvent,
 };
+use crate::commands::pipeline::orchestration::BdRunner;
 
 /// Non-zero xorshift seed — zero collapses xorshift to all-zero draws.
 const SEED: u64 = 0x9E37_79B9_7F4A_7C15;
@@ -209,4 +218,199 @@ fn sampling_writes_no_seed_file() {
     let mut written = after;
     written.sort();
     assert_eq!(written, expected);
+}
+
+// ─── verdicts (wai-vqd8.20) ──────────────────────────────────────────────────
+
+/// bd runner that records every invocation and mimics `bd create` by
+/// appending the created ticket to the project ledger, so the fingerprint
+/// de-dup sees prior creates exactly like real bd; nothing spawns `bd`.
+struct RecordingBd {
+    calls: RefCell<Vec<Vec<String>>>,
+}
+
+impl BdRunner for RecordingBd {
+    fn run(&self, project_root: &Path, args: &[String]) -> Result<String, String> {
+        self.calls.borrow_mut().push(args.to_vec());
+        if args.first().map(String::as_str) == Some("create") {
+            record_create(project_root, args)?;
+        }
+        Ok(r#"{"id": "wai-esc1"}"#.to_string())
+    }
+}
+
+/// The parsed `--metadata` value of a recorded bd call.
+fn created_metadata(args: &[String]) -> serde_json::Value {
+    let position = args
+        .iter()
+        .position(|arg| arg == "--metadata")
+        .unwrap_or_else(|| panic!("no --metadata argument in {args:?}"));
+    serde_json::from_str(&args[position + 1]).unwrap()
+}
+
+/// Append the created ticket to `.beads/issues.jsonl` like real bd does.
+fn record_create(project_root: &Path, args: &[String]) -> Result<(), String> {
+    let metadata = created_metadata(args);
+    let beads = project_root.join(".beads");
+    std::fs::create_dir_all(&beads).map_err(|e| e.to_string())?;
+    let record = serde_json::json!({
+        "_type": "issue",
+        "id": "wai-esc1",
+        "status": "open",
+        "metadata": metadata,
+    });
+    let file = beads.join("issues.jsonl");
+    let mut open = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(file)
+        .map_err(|e| e.to_string())?;
+    writeln!(open, "{record}").map_err(|e| e.to_string())
+}
+
+/// Seed one sampled ship draw (rate 1.0) for the fixture run's ticket.
+fn seed_sampled(dir: &TempDir) {
+    let run = run_fixture();
+    audit::record_ship_with(dir.path(), &run, 1.0, &mut XorShift(SEED)).unwrap();
+}
+
+/// Run a verdict through the recording runner: (runner, outcome).
+fn try_verdict(
+    dir: &TempDir,
+    verdict: AuditVerdict,
+    note: Option<&str>,
+) -> (RecordingBd, Result<(), miette::Report>) {
+    let bd = RecordingBd {
+        calls: RefCell::new(Vec::new()),
+    };
+    let call = audit::VerdictCall {
+        project_root: dir.path(),
+        ticket: "wai-vqd8.11",
+        verdict,
+        note,
+    };
+    let outcome = audit::record_verdict_with(&call, &bd);
+    (bd, outcome)
+}
+
+/// Every recorded `audit_sample` payload in store order.
+fn sample_payloads(events: &[store::Event]) -> Vec<store::AuditSamplePayload> {
+    events
+        .iter()
+        .filter_map(|event| match store::payload_of(event) {
+            Ok(Payload::AuditSample(sample)) => Some(sample),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn verdict_on_unsampled_ticket_is_rejected_without_record() {
+    let dir = root();
+    let run = run_fixture();
+    audit::record_ship_with(dir.path(), &run, 0.0, &mut XorShift(SEED)).unwrap();
+    let (bd, outcome) = try_verdict(&dir, AuditVerdict::Good, None);
+    let error = format!("{}", outcome.unwrap_err());
+    assert!(
+        error.contains("wai-vqd8.11"),
+        "error names the ticket: {error}"
+    );
+    assert!(
+        bd.calls.borrow().is_empty(),
+        "no bug may be filed for an unsampled ticket"
+    );
+    let events = store::load_events(dir.path()).unwrap();
+    assert_eq!(events.len(), 2, "only the draw + batch may exist");
+    assert!(
+        !events
+            .iter()
+            .any(|event| event.kind == EventKind::AuditSample)
+    );
+}
+
+#[test]
+fn good_verdict_records_event_only() {
+    let dir = root();
+    seed_sampled(&dir);
+    let (bd, outcome) = try_verdict(&dir, AuditVerdict::Good, None);
+    outcome.unwrap();
+    assert!(bd.calls.borrow().is_empty(), "good must not file a bug");
+    let events = store::load_events(dir.path()).unwrap();
+    assert_eq!(events.len(), 3);
+    let samples = sample_payloads(&events);
+    assert_eq!(samples.len(), 1);
+    assert_eq!(samples[0].verdict, AuditVerdict::Good);
+    assert_eq!(samples[0].ticket, "wai-vqd8.11");
+    let sample = events
+        .iter()
+        .find(|e| e.kind == EventKind::AuditSample)
+        .unwrap();
+    assert_eq!(sample.writer, "pipeline::audit");
+    assert!(chrono::DateTime::parse_from_rfc3339(&sample.ts).is_ok());
+}
+
+#[test]
+fn escaped_verdict_files_bug_with_provenance() {
+    let dir = root();
+    seed_sampled(&dir);
+    let (bd, outcome) = try_verdict(&dir, AuditVerdict::Escaped, Some("gate missed it"));
+    outcome.unwrap();
+    let calls = bd.calls.borrow();
+    assert_eq!(calls.len(), 1, "exactly one create");
+    let args = &calls[0];
+    assert_eq!(args[0], "create");
+    let title = &args[args.iter().position(|a| a == "--title").unwrap() + 1];
+    assert!(
+        title.contains("wai-vqd8.11"),
+        "title names the ticket: {title}"
+    );
+    let body_idx = args.iter().position(|a| a == "--description").unwrap();
+    assert!(
+        args[body_idx + 1].contains("wai-vqd8.11"),
+        "body names the audited ticket"
+    );
+    let metadata = created_metadata(args);
+    assert_eq!(metadata["found_by"], "human");
+    assert_eq!(metadata["escaped_from"], "wai-vqd8.11");
+    let events = store::load_events(dir.path()).unwrap();
+    let samples = sample_payloads(&events);
+    assert_eq!(samples.len(), 1);
+    assert_eq!(samples[0].verdict, AuditVerdict::Escaped);
+}
+
+#[test]
+fn duplicate_escaped_verdict_appends_note_not_new_bug() {
+    let dir = root();
+    seed_sampled(&dir);
+    let (_, first) = try_verdict(&dir, AuditVerdict::Escaped, None);
+    first.unwrap();
+    let (bd, second) = try_verdict(&dir, AuditVerdict::Escaped, Some("still escaped"));
+    second.unwrap();
+    let calls = bd.calls.borrow();
+    assert_eq!(calls.len(), 1, "no second create");
+    assert_eq!(calls[0][0], "update");
+    let note_idx = calls[0].iter().position(|a| a == "--append-notes").unwrap();
+    let note = &calls[0][note_idx + 1];
+    assert!(
+        note.contains("wai-vqd8.11"),
+        "note names the ticket: {note}"
+    );
+    let ledger = std::fs::read_to_string(dir.path().join(".beads/issues.jsonl")).unwrap();
+    assert_eq!(ledger.lines().count(), 1, "exactly one filed bug");
+    assert_eq!(
+        sample_payloads(&store::load_events(dir.path()).unwrap()).len(),
+        2
+    );
+}
+
+#[test]
+fn verdict_note_lands_in_record() {
+    let dir = root();
+    seed_sampled(&dir);
+    let (_, outcome) = try_verdict(&dir, AuditVerdict::Good, Some("looked solid"));
+    outcome.unwrap();
+    let events = store::load_events(dir.path()).unwrap();
+    let samples = sample_payloads(&events);
+    assert_eq!(samples.len(), 1);
+    assert_eq!(samples[0].note.as_deref(), Some("looked solid"));
 }

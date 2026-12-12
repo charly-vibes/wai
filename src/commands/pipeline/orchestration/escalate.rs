@@ -14,10 +14,9 @@
 //! in a ticket; a silent duplicate hides real work and a re-filed closed
 //! finding must stay visible, so only open-fingerprint matches de-dup.
 //!
-//! Test-only for now (wai-vqd8.25): the filing path ships before its
-//! production callers. Follow-up tickets that wire real escalations into
-//! the gates un-gate this module by dropping the `#[cfg(test)]` on
-//! `mod escalate;` in orchestration/mod.rs.
+//! Production callers: the audit verdict command (wai-vqd8.20) files an
+//! `escaped` verdict through this path; further gate escalations wire in
+//! via later tickets.
 
 use std::path::Path;
 
@@ -70,10 +69,9 @@ pub(crate) trait BdRunner {
     fn run(&self, project_root: &Path, args: &[String]) -> std::result::Result<String, String>;
 }
 
-/// Production runner: spawns `bd` like every other wai bd invocation.
-/// Constructed by production callers (follow-up tickets); tests use the
-/// recording runner, so the allow keeps the seam's production half compiled.
-#[allow(dead_code)]
+/// Production runner: spawns `bd` like every other wai bd invocation; the
+/// audit verdict command (wai-vqd8.20) constructs it. Tests use a
+/// recording runner instead of spawning the CLI.
 pub(crate) struct BdCli;
 
 impl BdRunner for BdCli {

@@ -388,6 +388,19 @@ pub enum Commands {
     #[command(subcommand)]
     Autonomy(AutonomyCommands),
 
+    /// Record the human audit verdict on a sampled ticket (EGRP Q7)
+    ///
+    /// Verdicts apply only to tickets the ship-time sampler drew (a
+    /// sampled `audit_draw` in the metrics store): `good` records the
+    /// verdict, `escaped` also files a bd bug with found_by: human and
+    /// escaped_from: <ticket>, de-duplicated by fingerprint.
+    ///
+    /// EXAMPLES
+    ///   wai audit verdict wai-vqd8.20 good
+    ///   wai audit verdict wai-vqd8.20 escaped --note "gate missed the flake"
+    #[command(subcommand)]
+    Audit(AuditCommands),
+
     /// Manage the decision matrix (Design in Practice) for a project
     ///
     /// A plain directory tree under .wai/projects/<project>/designs/matrix/

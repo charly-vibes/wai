@@ -205,6 +205,8 @@ pub(crate) struct AuditSamplePayload {
     pub(crate) verdict: AuditVerdict,
     pub(crate) level: String,
     pub(crate) sampler: String,
+    /// The human's free-text observation, when one was supplied.
+    pub(crate) note: Option<String>,
 }
 
 /// `audit_draw`: one ship-time audit decision over one shipped ticket

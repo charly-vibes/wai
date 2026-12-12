@@ -761,3 +761,31 @@ pub enum AutonomyCommands {
         json: bool,
     },
 }
+
+/// Audit verdict verbs (wai-vqd8.20, EGRP Q7): the human's answer to a
+/// ship-time audit sample.
+#[derive(Subcommand)]
+pub enum AuditCommands {
+    /// Record the human verdict on a sampled ticket
+    ///
+    /// The verdict applies only to tickets the ship-time sampler drew — a
+    /// sampled `audit_draw` event in the metrics store; anything else is
+    /// rejected with no record. `good` closes the sample; `escaped` also
+    /// files a bd bug (found_by: human, escaped_from: <ticket>)
+    /// de-duplicated by fingerprint.
+    ///
+    /// EXAMPLES
+    ///   wai audit verdict wai-vqd8.20 good
+    ///   wai audit verdict wai-vqd8.20 escaped --note "gate missed the flake"
+    Verdict {
+        /// Ticket the sample was drawn over
+        ticket: String,
+
+        /// good | escaped
+        verdict: String,
+
+        /// Free-text observation recorded with the verdict
+        #[arg(long, value_name = "TEXT")]
+        note: Option<String>,
+    },
+}

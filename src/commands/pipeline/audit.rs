@@ -1,14 +1,19 @@
-//! Purpose: the ship-time audit sampler (wai-vqd8.11, EGRP Q1/Q7) — when a
-//! pipeline's ship step completes, one unpredictable audit decision per
-//! shipped ticket at the (repo × lane) level rate, recorded in the metrics
-//! store.
+//! Purpose: the ship-time audit sampler and verdict recorder (wai-vqd8.11,
+//! wai-vqd8.20, EGRP Q1/Q7) — when a pipeline's ship step completes, one
+//! unpredictable audit decision per shipped ticket at the (repo × lane)
+//! level rate, recorded in the metrics store, and the human's verdict on a
+//! sampled ticket recorded as an `audit_sample` event.
 //! Responsibilities: the pinned level-rate table (L0 20% → L1 10% → L2 5%,
 //! every lane at L0 until the levels state of wai-vqd8.10 lands), the OS
 //! CSPRNG draw source (getrandom — no readable seed, no deterministic
 //! schedule, no seed file ever written), the exact-bounds Bernoulli draw,
-//! and one `audit_draw` event per shipped ticket plus one `audit_batch`
-//! totals record per ship, appended through the store's single chokepoint;
-//! sampling failure never blocks a ship (the caller warns).
+//! one `audit_draw` event per shipped ticket plus one `audit_batch` totals
+//! record per ship, appended through the store's single chokepoint; and
+//! the `wai audit verdict` command — verdicts apply only to sampled
+//! tickets, `good` records the event, `escaped` records it and files the
+//! bd bug through the escalation path (found_by: human, escaped_from:
+//! ticket, de-duplicated by fingerprint). Sampling failure never blocks a
+//! ship (the caller warns).
 //! Rationale: the human's remaining ship-time duty is a random audit (Q7),
 //! and unpredictability is the control against gaming — so the decision is
 //! drawn from OS entropy at draw time, and the recorded events, not the
@@ -17,10 +22,15 @@
 
 use std::path::Path;
 
+use miette::{Result, bail, miette};
+
+use crate::cli::AuditCommands;
 use crate::commands::pipeline::metrics::store::{
-    self, AppendError, AuditBatchPayload, AuditDrawPayload, Payload, PendingEvent,
+    self, AppendError, AuditBatchPayload, AuditDrawPayload, AuditSamplePayload, AuditVerdict,
+    Payload, PendingEvent,
 };
 use crate::commands::pipeline::model::PipelineRun;
+use crate::commands::pipeline::orchestration::{BdCli, BdRunner, Escalation, Filing, escalate};
 
 /// Audit rate per autonomy level, indexed L0..L2 (EGRP Q7 pinned constants).
 const LEVEL_RATES: [f64; 3] = [0.20, 0.10, 0.05];
@@ -34,6 +44,14 @@ const SHIP_STEP_IDS: [&str; 2] = ["ship-close", "ship"];
 
 /// Dotted wai code-path id stamped as the events' writer.
 const WRITER: &str = "pipeline::audit";
+
+/// Sampler id stamped on `audit_sample` verdicts: the ship-time sampler
+/// that drew the audited ticket.
+const SAMPLER: &str = "pipeline::audit";
+
+/// Finding kind stamped on escape tickets filed from audit verdicts; the
+/// fingerprint (repo + kind + ticket) de-duplicates repeat filings.
+const ESCAPE_KIND: &str = "audit-escape";
 
 /// One shipped ticket's audit draw, scoped to a run's ship.
 struct ShipDraw<'a> {
@@ -162,4 +180,153 @@ fn append_batch(ship: &ShipDraw, total: usize, sampled: usize) -> Result<(), App
             payload: Payload::AuditBatch(AuditBatchPayload { total, sampled }),
         },
     )
+}
+
+// ─── verdicts (wai-vqd8.20) ──────────────────────────────────────────────────
+
+/// One verdict invocation, bundled so parameter lists stay small.
+pub(crate) struct VerdictCall<'a> {
+    pub(crate) project_root: &'a Path,
+    pub(crate) ticket: &'a str,
+    pub(crate) verdict: AuditVerdict,
+    pub(crate) note: Option<&'a str>,
+}
+
+/// The sampled draw a verdict attaches to: the draw's level and the
+/// (repo × lane) envelope of its `audit_draw` event.
+struct DrawRef {
+    level: String,
+    repo: String,
+    lane: String,
+}
+
+/// `wai audit verdict`: record the human verdict on a sampled ticket.
+pub fn run_audit(cmd: AuditCommands) -> Result<()> {
+    match cmd {
+        AuditCommands::Verdict {
+            ticket,
+            verdict,
+            note,
+        } => cmd_verdict(&ticket, &verdict, note.as_deref()),
+    }
+}
+
+/// Record `ticket`'s verdict; `escaped` also files the bd bug. The bd
+/// runner is a parameter so tests record instead of spawning the CLI.
+pub(crate) fn record_verdict_with(call: &VerdictCall, bd: &dyn BdRunner) -> Result<()> {
+    let draw = sampled_draw(call.project_root, call.ticket)?.ok_or_else(|| {
+        miette!(
+            "ticket {} is not in the audit sample: no sampled audit_draw \
+             event was recorded; verdicts apply only to sampled tickets",
+            call.ticket
+        )
+    })?;
+    append_verdict(call, &draw)?;
+    match call.verdict {
+        AuditVerdict::Good => println!("recorded good verdict for {}", call.ticket),
+        AuditVerdict::Escaped => {
+            let filing = escalate(call.project_root, &escape(call, &draw), bd)?;
+            report_filing(call.ticket, &filing);
+        }
+    }
+    Ok(())
+}
+
+fn cmd_verdict(ticket: &str, raw_verdict: &str, note: Option<&str>) -> Result<()> {
+    let project_root = crate::commands::require_project()?;
+    let call = VerdictCall {
+        project_root: &project_root,
+        ticket,
+        verdict: parse_verdict(raw_verdict)?,
+        note,
+    };
+    record_verdict_with(&call, &BdCli)
+}
+
+/// Parse the CLI verdict word into the store's verdict enum.
+fn parse_verdict(raw: &str) -> Result<AuditVerdict> {
+    match raw.trim() {
+        "good" => Ok(AuditVerdict::Good),
+        "escaped" => Ok(AuditVerdict::Escaped),
+        other => {
+            bail!("unknown verdict {other:?}: expected good|escaped");
+        }
+    }
+}
+
+/// Latest sampled `audit_draw` for `ticket`, if the sampler drew it.
+fn sampled_draw(project_root: &Path, ticket: &str) -> Result<Option<DrawRef>> {
+    let mut latest = None;
+    for event in store::load_events(project_root)? {
+        let payload = store::payload_of(&event).map_err(|e| miette!("{e}"))?;
+        if let Payload::AuditDraw(draw) = payload
+            && draw.sampled
+            && draw.ticket == ticket
+        {
+            latest = Some(DrawRef {
+                level: draw.level,
+                repo: event.repo.unwrap_or_default(),
+                lane: event.lane.unwrap_or_default(),
+            });
+        }
+    }
+    Ok(latest)
+}
+
+/// Append the human's verdict as an `audit_sample` event through the
+/// chokepoint: ticket, verdict, note in the payload, `at` on the envelope.
+fn append_verdict(call: &VerdictCall, draw: &DrawRef) -> Result<(), AppendError> {
+    store::append(
+        call.project_root,
+        PendingEvent {
+            writer: WRITER.to_string(),
+            run_id: None,
+            repo: Some(draw.repo.clone()),
+            lane: Some(draw.lane.clone()),
+            payload: Payload::AuditSample(AuditSamplePayload {
+                ticket: call.ticket.to_string(),
+                verdict: call.verdict,
+                level: draw.level.clone(),
+                sampler: SAMPLER.to_string(),
+                note: call.note.map(str::to_string),
+            }),
+        },
+    )
+}
+
+/// The bd escalation for an escaped verdict: human-found, linked to the
+/// audited ticket, de-duplicated per ticket by fingerprint.
+fn escape(call: &VerdictCall, draw: &DrawRef) -> Escalation {
+    let mut body = vec![
+        format!(
+            "Human audit verdict on sampled ticket {}: escaped.",
+            call.ticket
+        ),
+        format!(
+            "Audited ticket: {} (level {}, lane {}).",
+            call.ticket, draw.level, draw.lane
+        ),
+    ];
+    if let Some(note) = call.note {
+        body.push(format!("Note: {note}"));
+    }
+    Escalation {
+        repo: draw.repo.clone(),
+        kind: ESCAPE_KIND.to_string(),
+        location: call.ticket.to_string(),
+        title: format!("Audit escape: {} (human-found)", call.ticket),
+        body_pieces: body,
+        found_by: Some("human".to_string()),
+        escaped_from: Some(call.ticket.to_string()),
+    }
+}
+
+/// One line: what the escape filing did with the verdict.
+fn report_filing(ticket: &str, filing: &Filing) {
+    match filing {
+        Filing::Created(id) => println!("recorded escaped verdict for {ticket}; filed {id}"),
+        Filing::Noted(id) => {
+            println!("recorded escaped verdict for {ticket}; noted on existing bug {id}")
+        }
+    }
 }

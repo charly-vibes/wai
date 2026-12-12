@@ -5,7 +5,7 @@ use miette::Result;
 use crate::cli::PipelineCommands;
 use crate::context::current_context;
 
-mod audit;
+pub(crate) mod audit;
 mod canary;
 mod definition;
 mod findings;

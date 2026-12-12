@@ -3,7 +3,6 @@
 
 mod advance;
 mod current;
-#[cfg(test)]
 mod escalate;
 mod gc;
 mod overlap;
@@ -19,6 +18,7 @@ pub(crate) use advance::{cmd_approve, cmd_bypass, cmd_lock, cmd_next, record_han
 pub(crate) use current::{
     clear_complete_pipeline_run, pipeline_current_status, resolve_active_run_id, run_is_incomplete,
 };
+pub(crate) use escalate::{BdCli, BdRunner, Escalation, Filing, escalate};
 pub(crate) use gc::cmd_gc;
 pub(crate) use gc::{find_stale_runs, stale_threshold_days};
 pub(crate) use overlap::overlap;
