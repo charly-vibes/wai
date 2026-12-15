@@ -290,7 +290,7 @@ fn tdd_ro5_template_enables_severity_audit_on_verify() {
 fn installed_tdd_ro5_template_matches_builtin() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let builtin = std::fs::read(root.join("src/templates/tdd-ro5.toml")).unwrap();
-    let installed = std::fs::read(root.join(".wai/resources/pipelines/tdd-ro5.toml")).unwrap();
+    let installed = std::fs::read(root.join(".ddl/wai/resources/pipelines/tdd-ro5.toml")).unwrap();
     assert_eq!(
         builtin, installed,
         "the installed pipeline must mirror the built-in template"
