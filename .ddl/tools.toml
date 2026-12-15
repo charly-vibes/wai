@@ -10,9 +10,9 @@
 # Repo-local gate tool, outside the fleet pins but registry-managed:
 # the ah-check ratchet gate (scripts/ah_check_ratchet.py) runs it.
 ah = "0.13.0"
-bajan = "0.4.1"
+bajan = "0.4.2"
 bd = "1.3.4"
-ddl = "0.15.0"
+ddl = "0.15.1"
 dont = "0.2.2"
 kaya = "0.4.2"
 openspec = "2.1.0"
