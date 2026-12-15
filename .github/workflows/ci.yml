@@ -63,15 +63,20 @@ jobs:
           tar -xzf ddl_0.14.2_linux_amd64.tar.gz
           sudo mv ddl /usr/local/bin/ddl
 
+      # Invoke the bootstrapped binary by absolute path: the runner PATH can
+      # resolve a preinstalled `ddl` ahead of /usr/local/bin, and only 0.14.2
+      # understands `sync`.
       - name: Verify locked environment (§4, from .ddl/tools.lock)
-        run: ddl sync --locked
+        run: |
+          /usr/local/bin/ddl --version
+          /usr/local/bin/ddl sync --locked
 
       - name: Provision the declared environment (store + shims)
         env:
           DDL_ALLOW_UNVERIFIED_RELEASE: "1"
         run: |
           for t in ah bajan bd dont kaya openspec podras pretender sad testaruda wai; do
-            ddl install "$t"
+            /usr/local/bin/ddl install "$t"
           done
           echo "$HOME/.ddl/shims" >> "$GITHUB_PATH"
       # §4 dogfood: installed tools must run, not just install
@@ -80,7 +85,7 @@ jobs:
           DO_NOT_TRACK: "1"
         run: |
           bd --version >/dev/null
-          ddl status >/dev/null
+          /usr/local/bin/ddl status >/dev/null
           testaruda --version >/dev/null
       # Run the exact same command as local development
       # DDL-43g: smoke our own live Pages URL — a 404'd book must fail this
