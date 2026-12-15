@@ -16,7 +16,7 @@ pre-commit:
     run: python3 scripts/ah_check_ratchet.py
 # ah:managed:end
 
-  parallel: true
+  parallel: false
   commands:
 # sad:managed:start
     sad-check:
