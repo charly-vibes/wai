@@ -1,5 +1,6 @@
 //! `wai plugin` command: list, enable, disable, and trust plugins.
 
+use genesis::digest::Digest;
 use miette::Result;
 use owo_colors::OwoColorize;
 use std::path::Path;
@@ -203,7 +204,7 @@ fn trust_list(context: &CliContext) -> Result<()> {
         println!("    Approve a plugin with: `wai plugin trust <name>`");
     } else {
         for e in entries {
-            println!("    {} {}", "•".dimmed(), e.digest.dimmed());
+            println!("    {} {}", "•".dimmed(), e.digest.to_string().dimmed());
             println!(
                 "        {} plugin: {}  hook: {}  command: {}",
                 "↳".dimmed(),
@@ -217,9 +218,15 @@ fn trust_list(context: &CliContext) -> Result<()> {
     Ok(())
 }
 
-fn trust_revoke(context: &CliContext, digest: &str) -> Result<()> {
+fn trust_revoke(context: &CliContext, digest_str: &str) -> Result<()> {
+    let digest: Digest =
+        digest_str
+            .parse()
+            .map_err(|e| crate::error::WaiError::PluginTrustError {
+                message: format!("invalid digest '{digest_str}': {e}"),
+            })?;
     let mut store = TrustStore::load();
-    let removed = store.revoke(digest);
+    let removed = store.revoke(&digest);
     store
         .save()
         .map_err(|e| crate::error::WaiError::PluginTrustError { message: e })?;
@@ -233,7 +240,7 @@ fn trust_revoke(context: &CliContext, digest: &str) -> Result<()> {
         println!(
             "  {} Revoked approval for digest {}",
             "✓".green(),
-            digest.dimmed()
+            digest.to_string().dimmed()
         );
     } else {
         println!("  {} No approval found for digest {}", "○".dimmed(), digest);
@@ -267,7 +274,7 @@ fn trust_approve(
     }
 
     let mut store = TrustStore::load();
-    let approved = approve_hooks(&mut store, target, &name, hook.as_deref());
+    let approved = approve_hooks(&mut store, target, &name, hook.as_deref())?;
     if approved.is_empty() {
         return Err(crate::error::WaiError::PluginTrustError {
             message: format!("plugin '{name}' defines no hooks"),
@@ -293,7 +300,7 @@ fn trust_approve(
             "✓".green(),
             hook_name,
             name,
-            &digest[..digest.len().min(16)]
+            digest.to_string().chars().take(16).collect::<String>()
         );
     }
     Ok(())
@@ -304,7 +311,7 @@ fn approve_hooks(
     target: &plugin::ActivePlugin,
     name: &str,
     hook_filter: Option<&str>,
-) -> Vec<(String, String)> {
+) -> Result<Vec<(String, Digest)>> {
     let mut approved = Vec::new();
     for hook_name in target.def.hooks.keys() {
         if let Some(h) = hook_filter
@@ -313,7 +320,8 @@ fn approve_hooks(
             continue;
         }
         if let Some(hook_def) = target.def.hooks.get(hook_name) {
-            let digest = plugin::compute_hook_digest(&target.def, hook_name, hook_def);
+            let digest = plugin::compute_hook_digest(&target.def, hook_name, hook_def)
+                .map_err(|e| miette::miette!("failed to build hook digest: {e}"))?;
             store.approve(TrustEntry {
                 plugin_name: name.to_string(),
                 hook_name: hook_name.clone(),
@@ -324,5 +332,5 @@ fn approve_hooks(
             approved.push((hook_name.clone(), digest));
         }
     }
-    approved
+    Ok(approved)
 }

@@ -1,6 +1,7 @@
 use chrono::Utc;
+use genesis::digest::{Digest, DigestAlgo, DigestError};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
+use sha2::{Digest as _, Sha256};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -12,14 +13,18 @@ pub struct FreshnessSidecar {
     pub tracked: Vec<TrackedEntry>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
 pub struct TrackedEntry {
     pub path: String,
     pub mtime: u64,
-    pub hash: String,
+    pub hash: Digest,
 }
 
-pub fn write_sidecar(artifact_path: &Path, repo_root: &Path, tracks: &[String]) {
+pub fn write_sidecar(
+    artifact_path: &Path,
+    repo_root: &Path,
+    tracks: &[String],
+) -> Result<(), DigestError> {
     let mut entries = Vec::new();
     for track in tracks {
         let abs = repo_root.join(track);
@@ -27,13 +32,15 @@ pub fn write_sidecar(artifact_path: &Path, repo_root: &Path, tracks: &[String]) 
             entries.push(TrackedEntry {
                 path: track.clone(),
                 mtime: mtime_secs(&abs),
-                hash: hash_file(&abs),
+                hash: hash_file(&abs)?,
             });
         } else {
+            // Placeholder for a missing file: is_stale checks existence before
+            // comparing hashes, so this digest is never used for staleness.
             entries.push(TrackedEntry {
                 path: track.clone(),
                 mtime: 0,
-                hash: "missing".to_string(),
+                hash: digest_of_hex(sha256_hex(b""))?,
             });
         }
     }
@@ -51,6 +58,7 @@ pub fn write_sidecar(artifact_path: &Path, repo_root: &Path, tracks: &[String]) 
     if let Ok(toml_str) = toml::to_string(&sidecar) {
         let _ = fs::write(sidecar_path, toml_str);
     }
+    Ok(())
 }
 
 pub fn read_sidecar(artifact_path: &Path) -> Option<FreshnessSidecar> {
@@ -78,7 +86,8 @@ pub fn is_stale(repo_root: &Path, sidecar: &FreshnessSidecar) -> (bool, Vec<Stri
             changed.push(entry.path.clone());
             continue;
         }
-        if hash_file(&abs) != entry.hash {
+        // A digest we could not compute counts as changed (fail closed).
+        if !hash_file(&abs).is_ok_and(|h| h == entry.hash) {
             changed.push(entry.path.clone());
         }
     }
@@ -94,15 +103,23 @@ fn mtime_secs(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
-fn hash_file(path: &Path) -> String {
+fn sha256_hex(content: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(content);
+    format!("{:x}", hasher.finalize())
+}
+
+fn digest_of_hex(hex: String) -> Result<Digest, DigestError> {
+    Digest::new(DigestAlgo::Sha256, &hex)
+}
+
+fn hash_file(path: &Path) -> Result<Digest, DigestError> {
     let content = fs::read(path).unwrap_or_default();
     let normalized: Vec<u8> = content
         .split(|&b| b == b'\r')
         .flat_map(|chunk| chunk.iter().copied())
         .collect();
-    let mut hasher = Sha256::new();
-    hasher.update(&normalized);
-    format!("sha256:{:x}", hasher.finalize())
+    digest_of_hex(sha256_hex(&normalized))
 }
 
 // ── Frontmatter parsing ───────────────────────────────────────────────────────
@@ -281,4 +298,51 @@ fn parse_decision_point(content: &str) -> Option<String> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// SHA-256 Digest of `content`, built exactly as `hash_file` does.
+    fn digest_of(content: &[u8]) -> Digest {
+        digest_of_hex(sha256_hex(content))
+            .unwrap_or_else(|e| panic!("self-computed hex must validate: {e}"))
+    }
+
+    #[test]
+    fn digest_serializes_as_algo_hex_string() {
+        let entry = TrackedEntry {
+            path: "src/lib.rs".to_string(),
+            mtime: 0,
+            hash: digest_of(b"hello"),
+        };
+        let toml_str =
+            toml::to_string(&entry).unwrap_or_else(|e| panic!("toml serialize failed: {e}"));
+        assert!(
+            toml_str.contains(&format!("hash = \"sha256:{}\"", entry.hash.hex())),
+            "sidecar must carry the uniform algo:hex form, got: {toml_str}"
+        );
+        let parsed: TrackedEntry =
+            toml::from_str(&toml_str).unwrap_or_else(|e| panic!("toml deserialize failed: {e}"));
+        assert_eq!(parsed, entry, "Digest must round-trip through serde");
+    }
+
+    #[test]
+    fn digest_equality_is_algo_and_hex() {
+        let a = digest_of(b"same input");
+        let b = digest_of(b"same input");
+        assert_eq!(a, b, "same input must produce an equal Digest");
+        let c = digest_of(b"different input");
+        assert_ne!(a, c, "different input must not compare equal");
+
+        // Equality covers both algorithm and digits: the Display form parses
+        // back to an equal Digest carrying the Sha256 algorithm.
+        let reparsed: Digest = a
+            .to_string()
+            .parse()
+            .unwrap_or_else(|e| panic!("display form must parse: {e}"));
+        assert_eq!(a, reparsed);
+        assert_eq!(a.algo(), DigestAlgo::Sha256);
+    }
 }

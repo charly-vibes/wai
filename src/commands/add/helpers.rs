@@ -115,7 +115,8 @@ pub(super) fn write_artifact(
     let artifact_path = dir.join(filename);
     std::fs::write(&artifact_path, file_content).into_diagnostic()?;
     if !tracks.is_empty() {
-        crate::freshness::write_sidecar(&artifact_path, project_root, tracks);
+        crate::freshness::write_sidecar(&artifact_path, project_root, tracks)
+            .map_err(|e| miette::miette!("failed to write freshness sidecar: {e}"))?;
     }
     Ok(())
 }

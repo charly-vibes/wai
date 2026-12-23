@@ -1,3 +1,4 @@
+use genesis::digest::{Digest, DigestError};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::Path;
@@ -22,7 +23,7 @@ const TRUST_STORE_FILE: &str = "plugin-trust.toml";
 pub struct TrustEntry {
     pub plugin_name: String,
     pub hook_name: String,
-    pub digest: String,
+    pub digest: Digest,
     pub command: String,
     pub approved_at: String,
 }
@@ -61,8 +62,8 @@ impl TrustStore {
     }
 
     /// Check whether a digest is approved.
-    pub fn is_approved(&self, digest: &str) -> bool {
-        self.entries.iter().any(|e| e.digest == digest)
+    pub fn is_approved(&self, digest: &Digest) -> bool {
+        self.entries.iter().any(|e| &e.digest == digest)
     }
 
     /// Approve a digest. Replaces any existing entry with the same digest.
@@ -72,9 +73,9 @@ impl TrustStore {
     }
 
     /// Revoke a digest.
-    pub fn revoke(&mut self, digest: &str) -> bool {
+    pub fn revoke(&mut self, digest: &Digest) -> bool {
         let len = self.entries.len();
-        self.entries.retain(|e| e.digest != digest);
+        self.entries.retain(|e| &e.digest != digest);
         self.entries.len() < len
     }
 
@@ -102,11 +103,15 @@ pub fn trust_store_path() -> PathBuf {
     data_dir.join(TRUST_STORE_FILE)
 }
 
-/// Compute a SHA-256 digest for a plugin hook.
+/// Compute a SHA-256 digest for a plugin hook, in the uniform `algo:hex` form.
 /// The digest covers the plugin name, all commands, the hook name, and the hook command.
 /// Any change to these inputs produces a different digest.
-pub fn compute_hook_digest(plugin: &PluginDef, hook_name: &str, hook: &HookDef) -> String {
-    use sha2::Digest;
+pub fn compute_hook_digest(
+    plugin: &PluginDef,
+    hook_name: &str,
+    hook: &HookDef,
+) -> Result<Digest, DigestError> {
+    use sha2::Digest as _;
 
     let mut hasher = sha2::Sha256::new();
     hasher.update(plugin.name.as_bytes());
@@ -117,7 +122,10 @@ pub fn compute_hook_digest(plugin: &PluginDef, hook_name: &str, hook: &HookDef) 
     hasher.update(hook_name.as_bytes());
     hasher.update(hook.command.as_bytes());
     hasher.update(hook.inject_as.as_bytes());
-    format!("{:x}", hasher.finalize())
+    Digest::new(
+        genesis::digest::DigestAlgo::Sha256,
+        &format!("{:x}", hasher.finalize()),
+    )
 }
 
 /// Whether a plugin is built-in or user-defined.
@@ -336,7 +344,12 @@ pub fn run_hooks(project_root: &Path, event: &str) -> Vec<HookOutput> {
                     }
                 }
                 PluginSource::Custom => {
-                    let digest = compute_hook_digest(&plugin.def, event, hook);
+                    // A self-computed digest can only fail on a bug here;
+                    // fail closed by skipping the hook like an untrusted one.
+                    let Ok(digest) = compute_hook_digest(&plugin.def, event, hook) else {
+                        warn_skipped_hook(&plugin.def.name, event, &hook.inject_as);
+                        continue;
+                    };
                     if trust_store.is_approved(&digest) {
                         if let Some(output) = execute_hook(project_root, hook) {
                             outputs.push(output);

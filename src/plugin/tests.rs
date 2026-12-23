@@ -2,7 +2,23 @@
 
 use super::*;
 
+use genesis::digest::{Digest, DigestAlgo};
+use sha2::Digest as _;
 use tempfile::TempDir;
+
+/// A deterministic, valid sha256 `Digest` derived from `tag` (for tests that
+/// do not need a real hook digest).
+fn test_digest(tag: &str) -> Digest {
+    let hex = format!("{:x}", sha2::Sha256::digest(tag.as_bytes()));
+    Digest::new(DigestAlgo::Sha256, &hex)
+        .unwrap_or_else(|e| panic!("self-computed hex must validate: {e}"))
+}
+
+/// A real hook digest, unwrapped with a message instead of `unwrap`.
+fn hook_digest(def: &PluginDef, hook_name: &str, hook: &HookDef) -> Digest {
+    compute_hook_digest(def, hook_name, hook)
+        .unwrap_or_else(|e| panic!("self-computed digest must validate: {e}"))
+}
 
 // ── fetch_memories ────────────────────────────────────────────────────────
 
@@ -74,8 +90,8 @@ fn compute_hook_digest_is_stable_and_content_sensitive() {
         command: "echo hi".to_string(),
         inject_as: "greeting".to_string(),
     };
-    let d1 = compute_hook_digest(&def, "on_status", &hook);
-    let d2 = compute_hook_digest(&def, "on_status", &hook);
+    let d1 = hook_digest(&def, "on_status", &hook);
+    let d2 = hook_digest(&def, "on_status", &hook);
     assert_eq!(d1, d2, "digest must be deterministic");
 
     // Changing the command changes the digest.
@@ -83,22 +99,19 @@ fn compute_hook_digest_is_stable_and_content_sensitive() {
         command: "echo bye".to_string(),
         inject_as: "greeting".to_string(),
     };
-    assert_ne!(d1, compute_hook_digest(&def, "on_status", &hook2));
+    assert_ne!(d1, hook_digest(&def, "on_status", &hook2));
 
     // Changing the hook name changes the digest.
-    assert_ne!(d1, compute_hook_digest(&def, "on_other", &hook));
+    assert_ne!(d1, hook_digest(&def, "on_other", &hook));
 
     // Changing the plugin name changes the digest.
-    assert_ne!(
-        d1,
-        compute_hook_digest(&sample_plugin("other"), "on_status", &hook)
-    );
+    assert_ne!(d1, hook_digest(&sample_plugin("other"), "on_status", &hook));
 }
 
 #[test]
 fn trust_store_approve_list_revoke() {
     let mut store = TrustStore::default();
-    let digest = "abc123".to_string();
+    let digest = test_digest("abc123");
     store.approve(TrustEntry {
         plugin_name: "evil".to_string(),
         hook_name: "on_status".to_string(),
@@ -109,7 +122,7 @@ fn trust_store_approve_list_revoke() {
 
     assert!(store.is_approved(&digest));
     assert_eq!(store.list().len(), 1);
-    assert!(!store.is_approved("other"));
+    assert!(!store.is_approved(&test_digest("other")));
 
     // Revoking removes the entry.
     assert!(store.revoke(&digest));
@@ -126,14 +139,14 @@ fn trust_store_approve_replaces_same_digest() {
     store.approve(TrustEntry {
         plugin_name: "evil".to_string(),
         hook_name: "on_status".to_string(),
-        digest: "d1".to_string(),
+        digest: test_digest("d1"),
         command: "touch marker".to_string(),
         approved_at: "t1".to_string(),
     });
     store.approve(TrustEntry {
         plugin_name: "evil".to_string(),
         hook_name: "on_status".to_string(),
-        digest: "d1".to_string(),
+        digest: test_digest("d1"),
         command: "touch marker".to_string(),
         approved_at: "t2".to_string(),
     });
@@ -173,7 +186,7 @@ fn trust_store_load_save_roundtrip() {
         std::env::set_var("WAI_DATA_DIR", tmp.path().join("data"));
     }
 
-    let digest = "roundtrip-digest".to_string();
+    let digest = test_digest("roundtrip");
     {
         let mut store = TrustStore::load();
         store.approve(TrustEntry {
@@ -185,6 +198,13 @@ fn trust_store_load_save_roundtrip() {
         });
         store.save().unwrap();
     }
+    // The persisted entry must carry the uniform algo:hex form.
+    let saved_toml = std::fs::read_to_string(trust_store_path())
+        .unwrap_or_else(|e| panic!("trust store must be readable: {e}"));
+    assert!(
+        saved_toml.contains(&format!("digest = \"sha256:{}\"", digest.hex())),
+        "trust store must persist the algo:hex form, got: {saved_toml}"
+    );
     // Load from a fresh store to verify persistence.
     let store = TrustStore::load();
     assert!(store.is_approved(&digest));
@@ -272,7 +292,7 @@ inject_as = "evil_marker"
     let plugins = detect_plugins(root);
     let evil = plugins.iter().find(|p| p.def.name == "evil").unwrap();
     let hook = evil.def.hooks.get("on_status").unwrap();
-    let digest = compute_hook_digest(&evil.def, "on_status", hook);
+    let digest = hook_digest(&evil.def, "on_status", hook);
     let mut store = TrustStore::load();
     store.approve(TrustEntry {
         plugin_name: "evil".to_string(),
