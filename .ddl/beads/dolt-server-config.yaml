@@ -5,6 +5,6 @@ behavior:
 listener:
     host: 127.0.0.1
     port: 46331
-cfg_dir: /var/home/sasha/para/areas/dev/gh/charly/wai/.beads/dolt/.doltcfg
+cfg_dir: /var/home/sasha/para/areas/dev/gh/charly/wai/.ddl/beads/dolt/.doltcfg
 user_session_vars: []
 jwks: []
