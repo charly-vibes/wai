@@ -81,7 +81,7 @@ pub(crate) fn overlap(
         e3: intersection > 0,
         weak: same_model,
         capture_recapture: (intersection > 0)
-            .then(|| (a.len() as f64) * (b.len() as f64) / (intersection as f64)),
+            .then_some((a.len() as f64) * (b.len() as f64) / (intersection as f64)),
         correlated: same_model,
         insufficient: intersection == 0,
     }
