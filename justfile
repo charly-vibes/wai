@@ -98,10 +98,15 @@ fmt-check:
 # === CI Commands ===
 
 # Full CI pipeline
-ci: fmt-check lint test build-release
+ci: fmt-check lint test build-release standard-gate
     pretender check --diff-only
     @echo "✅ CI pipeline passed"
 
+# Fleet standard gate (fleet rollout DDL-3jm9): enrolled in `ddl gates standard`.
+# Accepted gaps live in .ddl/standard.toml with an expiry; delete them as
+# they are fixed. Runs here and via the lefthook pre-push chain.
+standard-gate:
+    ddl gates standard
 # Pre-push checks (fast gate)
 pre-push: fmt-check lint test
     @echo "✅ Pre-push checks passed"
