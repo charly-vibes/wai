@@ -1,20 +1,3 @@
-# This Repo
-
-This is the **wai source code repository** — the Rust CLI (`src/`) is the wai tool itself.
-
-The repo also **dogfoods wai**: `.wai/` tracks wai's own development using wai. This means `.wai/projects/` holds active feature work, beads issues track wai's own tasks, and openspec manages its change proposals.
-
-## Two Kinds of Work
-
-When creating or evaluating tickets, distinguish:
-
-| Type | Description | Touches |
-|------|-------------|---------|
-| **Tool work** | Adding or changing wai functionality | `src/`, `tests/`, `Cargo.toml`, openspec |
-| **Repo maintenance** | Workflows, scripts, docs, wai artifacts | `.wai/`, `CLAUDE.md`, `scripts/`, `.github/` |
-
-Tool tickets require Rust implementation and typically need an openspec change first (`openspec/AGENTS.md`). Maintenance tickets do not touch `src/`.
-
 <!-- WAI:START --># Workflow Tools
 
 This project uses **wai** to track the *why* behind decisions — research,
@@ -87,6 +70,8 @@ Keep this managed block so `wai init` can refresh the instructions.
 <!-- provenance: generator=wai version=0.13.0 source=WAI sha=80b47407 -->
 <!-- WAI:END -->
 
+@AGENTS.md
+
 <!-- WAI:REFLECT:REF:START -->
 ## Accumulated Project Patterns
 
@@ -96,21 +81,4 @@ context before starting research or creating tickets.
 
 > **Before research or ticket creation**: always run `wai search "<topic>"` to
 > check for known patterns. Do not rediscover what is already documented.
-
-
-<!-- provenance: generator=wai version=0.13.0 source=WAI:REFLECT:REF sha=73879972 -->
 <!-- WAI:REFLECT:REF:END -->
-
-<!-- ah:managed:start -->
-## espectacular
-
-Run `ah check` to verify spec-test correspondence before committing.
-
-- `ah check` — validate all deployed specs
-- `ah check --changes <name>` — validate with a change overlay
-- `ah init` — set up or refresh espectacular project files
-- `ah doctor` — diagnose setup issues
-- `ah explain <topic>` — playbook guidance for finding kinds and suggested actions
-- `ah doctor --enable <adapter>` — write adapter config into .espectacular/config.toml
-- `ah signals` — emit dont drift signals
-<!-- ah:managed:end -->

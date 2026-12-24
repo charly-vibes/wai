@@ -63,7 +63,7 @@ pub(crate) fn recall_fold(events: &[Event]) -> RecallReport {
     let per_model = per_model
         .into_iter()
         .map(|(reviewer_model, (injected, hits))| RecallModelReport {
-            recall: (injected > 0).then(|| hits as f64 / injected as f64),
+            recall: (injected > 0).then_some(hits as f64 / injected as f64),
             injected,
             hits,
             reviewer_model,

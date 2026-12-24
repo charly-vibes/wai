@@ -66,7 +66,7 @@ impl MetaAcc {
 
     fn rate(&self) -> Option<f64> {
         let reviews = self.reviews();
-        (reviews > 0).then(|| self.findings as f64 / reviews as f64)
+        (reviews > 0).then_some(self.findings as f64 / reviews as f64)
     }
 }
 

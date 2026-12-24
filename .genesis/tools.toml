@@ -1,17 +1,3 @@
-[tools.espectacular]
-description = "Spec-test correspondence enforcer"
-
-[tools.espectacular.detector]
-type = "directory"
-path = ".espectacular"
-
-[tools.wai]
-description = "Workflow manager for AI-assisted development"
-
-[tools.wai.detector]
-type = "directory"
-path = ".wai"
-
 [tools.testaruda]
 description = "Language-agnostic test selection engine"
 
@@ -32,3 +18,17 @@ description = "A program analysis tool for verifying compliance with laws and po
 [tools.vampiro.detector]
 type = "directory"
 path = ".vampiro"
+
+[tools.espectacular]
+description = "Spec-test correspondence enforcer"
+
+[tools.espectacular.detector]
+type = "directory"
+path = ".espectacular"
+
+[tools.wai]
+description = "Workflow manager for AI-assisted development"
+
+[tools.wai.detector]
+type = "directory"
+path = ".wai"
