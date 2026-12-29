@@ -7,6 +7,16 @@ and this project adheres to [Calendar Versioning](https://calver.org/) (YYYY.M.M
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-29
+
+### Added
+
+- **`wai agents-doc`**: prints the static version-locked agent guide
+  (trigger line + always-on rules + orientation body) per the fleet's
+  agents-doc contract (genesis-ucv8) — `ddl agents sync` captures it into
+  `.ddl/agents/wai.md` and re-homes the WAI root block onto its `always`
+  section.
+
 ## [2026.12.2] - 2026-12-12
 
 ### Added
