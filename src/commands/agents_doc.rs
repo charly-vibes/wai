@@ -59,11 +59,9 @@ Read it at the start of your first session or when you need detailed guidance.
 /// to EVERY session.
 const GUIDE_ALWAYS: &str = "\
 <!-- always -->
-- Run `wai sync` then `wai status` at session start to orient yourself.
-- Apply TDD and Tidy First throughout — failing test, then pass, then tidy.
-- Run `wai search \"<topic>\"` before writing new content.
-- Near ~40% context: stop and recommend `wai close` then `/clear`.
-- Before any edit: `wai pipeline current --json`; resume an active run instead of ad-hoc work.
+- `wai sync` + `wai status` at session start; `wai search` before new content.
+- TDD and Tidy First throughout — failing test, then pass, then tidy.
+- ~40% context: `wai close` then `/clear`. Before edits: `wai pipeline current --json`.
 <!-- /always -->
 ";
 
