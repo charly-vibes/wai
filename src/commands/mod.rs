@@ -12,6 +12,7 @@ use genesis::guide::Guide;
 use genesis::suggestions::SuggestionEngine;
 
 mod add;
+mod agents_doc;
 mod artifacts;
 mod close;
 mod config_cmd;
@@ -42,6 +43,7 @@ mod why;
 pub fn run(cli: Cli, guide: &Guide) -> Result<()> {
     match cli.command {
         Some(Commands::Init { name, no_commit }) => init::run(name, no_commit),
+        Some(Commands::AgentsDoc) => agents_doc::run(),
         Some(Commands::Status) => status::run(cli.verbose.raw_count()),
         Some(Commands::New(cmd)) => new::run(cmd),
         Some(Commands::Add(cmd)) => add::run(cmd),

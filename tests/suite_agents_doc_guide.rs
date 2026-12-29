@@ -58,11 +58,23 @@ fn agents_doc_has_exactly_one_always_section() {
 }
 
 #[test]
-fn agents_doc_always_carries_push_authorization_rule() {
+fn agents_doc_always_carries_the_per_session_rules() {
     let stdout = agents_doc_stdout();
+    let open = stdout.find("<!-- always -->").expect("opener present");
+    let close = stdout.find("<!-- /always -->").expect("closer present");
+    let always = &stdout[open..close];
+    let bullets: Vec<&str> = always.lines().filter(|l| l.starts_with("- ")).collect();
     assert!(
-        stdout.contains("Push, deploy, or release — always get explicit authorization"),
-        "the always section must carry the push-authorization rule verbatim"
+        (1..=6).contains(&bullets.len()),
+        "always section holds 1–6 bullet rules, got {bullets:?}"
+    );
+    assert!(
+        stdout.contains("TDD and Tidy First"),
+        "the always rules require TDD and Tidy First"
+    );
+    assert!(
+        stdout.contains("wai pipeline current --json"),
+        "the always rules require a pipeline check before edits"
     );
 }
 

@@ -415,6 +415,17 @@ pub enum Commands {
     #[command(subcommand)]
     Artifacts(ArtifactsCommands),
 
+    /// Print the version-matched agent guide for ddl agents sync
+    #[command(
+        about = "Print the version-matched agent guide for ddl agents sync",
+        long_about = "Prints the static wai agent guide to stdout: a leading `trigger:` line,\n\
+            the orientation body, and exactly one `<!-- always -->` section. Pure\n\
+            stdout — never reads or writes files, ignores repository state.\n\n\
+            USAGE\n\
+              wai agents-doc"
+    )]
+    AgentsDoc,
+
     /// Generate shell completions
     Completions {
         /// Shell to generate completions for (bash, zsh, fish, powershell, elvish)

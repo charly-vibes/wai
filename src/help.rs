@@ -809,6 +809,7 @@ const MAIN_HELP_QUICKSTART: &str = "QUICK START:\n\
 
 const MAIN_HELP_COMMANDS: &str = "COMMANDS:\n\
   add       Add artifacts (research, plans, designs, reviews) to a project\n\
+  agents-doc Print the version-matched agent guide for ddl agents sync\n\
   close     Wrap up a session and save handoff\n\
   config    Manage agent configuration files\n\
   doctor    Diagnose workspace health\n\
